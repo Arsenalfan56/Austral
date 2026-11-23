@@ -119,6 +119,39 @@
         }
 
         /* =========================================
+           NUEVO: ESTILOS PARA EL OJO DE CONTRASEÑA
+           ========================================= */
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 40px; /* Deja espacio para el icono */
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+
+        .toggle-password:hover {
+            color: #4a7c8c;
+        }
+
+        .toggle-password svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* =========================================
            ENLACE OLVIDÉ CONTRASEÑA
            ========================================= */
         .forgot-password {
@@ -255,7 +288,6 @@
             </div>
             {% endif %}
 
-            <!-- CORREGIDO: action apunta a 'login' -->
             <form action="{% url 'login' %}" method="post" id="login-form">
                 {% csrf_token %}
 
@@ -267,19 +299,26 @@
 
                 <div class="form-group">
                     <label for="id_password">Contraseña:</label>
-                    {{ form.password }}
+                    <!-- NUEVO: Contenedor relativo para el ojo -->
+                    <div class="password-wrapper">
+                        {{ form.password }}
+                        <span class="toggle-password" onclick="togglePassword()">
+                            <!-- Icono de ojo abierto -->
+                            <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <!-- Icono de ojo tachado (oculto por defecto) -->
+                            <svg id="eye-off-icon" style="display: none;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                        </span>
+                    </div>
                     {{ form.password.errors }}
                     <input type="hidden" name="next" value="{{ next }}">
                 </div>
 
-                <!-- CORREGIDO: Apunta a 'password_reset' en lugar de 'admin_password_reset' -->
                 <div class="forgot-password">
                     <a href="{% url 'password_reset' %}">¿Olvidaste tu contraseña?</a>
                 </div>
 
                 <div class="buttons-row">
                     <button type="submit" class="btn-login">Iniciar sesión</button>
-                    <!-- CORREGIDO: Apunta a 'logistica:registro' asumiendo que tienes esa ruta -->
                     <a href="{% url 'logistica:registro' %}" class="btn-register">➕ Nueva cuenta</a>
                 </div>
             </form>
@@ -290,5 +329,24 @@
             <strong>Austral V&T ERP</strong> &copy; Sistema de gestión
         </div>
     </div>
+
+    <!-- NUEVO: Script para la lógica del ojo -->
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('id_password');
+            const eyeIcon = document.getElementById('eye-icon');
+            const eyeOffIcon = document.getElementById('eye-off-icon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.style.display = 'none';
+                eyeOffIcon.style.display = 'block';
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.style.display = 'block';
+                eyeOffIcon.style.display = 'none';
+            }
+        }
+    </script>
 </body>
 </html>
