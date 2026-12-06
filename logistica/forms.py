@@ -162,6 +162,15 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
             
             cleaned_data['equipo'] = equipo
             cleaned_data['codigo_serial'] = serial
+
+            # 🔧 NUEVA VALIDACIÓN: Evitar duplicar el diagnóstico para el mismo equipo
+            existe_diagnostico = DiagnosticoPredictivo.objects.filter(
+                equipo=equipo, 
+                codigo_serial=serial
+            ).exclude(pk=self.instance.pk).exists()
+
+            if existe_diagnostico:
+                raise forms.ValidationError(f"El equipo {equipo} (S/N: {serial}) ya tiene un Diagnóstico Predictivo registrado. No se puede duplicar.")
             
             if cliente:
                 registro = RegistroCalibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_serial=serial).first()
@@ -262,6 +271,15 @@ class RegistroInformeForm(forms.ModelForm):
             
             cleaned_data['equipo'] = equipo
             cleaned_data['codigo_serial'] = serial
+
+            # 🔧 NUEVA VALIDACIÓN: Evitar duplicar el informe para el mismo equipo
+            existe_informe = RegistroInforme.objects.filter(
+                equipo=equipo, 
+                codigo_serial=serial
+            ).exclude(pk=self.instance.pk).exists()
+
+            if existe_informe:
+                raise forms.ValidationError(f"El equipo {equipo} (S/N: {serial}) ya tiene un Registro de Informe. No se puede duplicar la métrica de tiempo.")
             
             qs = DiagnosticoPredictivo.objects.filter(equipo=equipo, fecha_fin__isnull=False)
             if cliente:
