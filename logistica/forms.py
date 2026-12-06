@@ -12,28 +12,48 @@ from .models import RegistroCalibracion, OrdenVibracion, DiagnosticoPredictivo, 
 
 class RegistroCalibracionForm(forms.ModelForm):
     codigo_serial = forms.CharField(
-        max_length=5,  # <-- Cambiado a 5
+        max_length=5,
         required=True,
         label="Código Serial",
-        widget=forms.TextInput(attrs={'placeholder': 'Ej: 12345'}) # <-- Placeholder actualizado
+        widget=forms.TextInput(attrs={'placeholder': 'Ej: 12345'})
     )
     
     class Meta:
         model = RegistroCalibracion
         fields = '__all__'
 
+    # 🔧 NUEVA VALIDACIÓN: Evitar duplicados en Órdenes de Vibración
+    def clean_codigo_serial(self):
+        codigo_serial = self.cleaned_data.get('codigo_serial')
+        if codigo_serial:
+            # Buscamos si el serial ya existe en la otra tabla
+            existe_en_vibracion = OrdenVibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
+            if existe_en_vibracion:
+                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en una Orden de Vibración. No se puede duplicar el activo.")
+        return codigo_serial
+
 
 class OrdenVibracionForm(forms.ModelForm):
     codigo_serial = forms.CharField(
-        max_length=5,  # <-- Cambiado a 5
+        max_length=5,
         required=True,
         label="Código Serial",
-        widget=forms.TextInput(attrs={'placeholder': 'Ej: 12345'}) # <-- Placeholder actualizado
+        widget=forms.TextInput(attrs={'placeholder': 'Ej: 12345'})
     )
     
     class Meta:
         model = OrdenVibracion
         fields = '__all__'
+
+    # 🔧 NUEVA VALIDACIÓN: Evitar duplicados en Registros de Calibración
+    def clean_codigo_serial(self):
+        codigo_serial = self.cleaned_data.get('codigo_serial')
+        if codigo_serial:
+            # Buscamos si el serial ya existe en la otra tabla
+            existe_en_calibracion = RegistroCalibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
+            if existe_en_calibracion:
+                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en un Registro de Calibración. No se puede duplicar el activo.")
+        return codigo_serial
 
 
 # ==========================================
@@ -95,7 +115,6 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
 
     class Meta:
         model = DiagnosticoPredictivo
-        # 🔧 CORRECCIÓN: Agregar 'codigo_serial' a fields
         fields = ['equipo', 'codigo_serial', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin']
         widgets = {
             'cliente': forms.Select(attrs={'id': 'id_cliente', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
@@ -177,7 +196,6 @@ class RegistroInformeForm(forms.ModelForm):
 
     class Meta:
         model = RegistroInforme
-        # 🔧 CORRECCIÓN: Agregar 'codigo_serial' a fields (quitamos 'titulo')
         fields = ['equipo', 'codigo_serial', 'cliente', 'servicio', 'hora_inicio', 'hora_fin']
         widgets = {
             'cliente': forms.Select(attrs={'id': 'id_cliente_informe', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
