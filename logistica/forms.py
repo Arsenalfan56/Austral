@@ -2,6 +2,7 @@
 from django import forms
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.utils import timezone  # 🔧 IMPORTANTE: Agregado para validar fechas futuras
 import re
 from .models import RegistroCalibracion, OrdenVibracion, DiagnosticoPredictivo, RegistroInforme
 
@@ -154,6 +155,13 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
         if fecha_inicio and fecha_fin and fecha_fin < fecha_inicio:
             raise forms.ValidationError("La fecha de fin no puede ser anterior a la fecha de inicio.")
         
+        # 🔧 NUEVA VALIDACIÓN: No permitir fechas futuras
+        ahora = timezone.now()
+        if fecha_inicio and fecha_inicio > ahora:
+            raise forms.ValidationError("La fecha de inicio del diagnóstico no puede ser una fecha futura. Registre el diagnóstico cuando ya haya comenzado.")
+        if fecha_fin and fecha_fin > ahora:
+            raise forms.ValidationError("La fecha de fin del diagnóstico no puede ser una fecha futura. Registre el diagnóstico cuando ya haya finalizado.")
+        
         if equipo_valor:
             partes = equipo_valor.split('|')
             equipo = partes[0]
@@ -163,7 +171,7 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
             cleaned_data['equipo'] = equipo
             cleaned_data['codigo_serial'] = serial
 
-            # 🔧 NUEVA VALIDACIÓN: Evitar duplicar el diagnóstico para el mismo equipo
+            # 🔧 VALIDACIÓN: Evitar duplicar el diagnóstico para el mismo equipo
             existe_diagnostico = DiagnosticoPredictivo.objects.filter(
                 equipo=equipo, 
                 codigo_serial=serial
@@ -263,6 +271,13 @@ class RegistroInformeForm(forms.ModelForm):
         if hora_inicio and hora_fin and hora_fin < hora_inicio:
             raise forms.ValidationError("La hora de fin no puede ser anterior a la hora de inicio.")
         
+        # 🔧 NUEVA VALIDACIÓN: No permitir horas futuras
+        ahora = timezone.now()
+        if hora_inicio and hora_inicio > ahora:
+            raise forms.ValidationError("La hora de inicio del informe no puede ser en el futuro.")
+        if hora_fin and hora_fin > ahora:
+            raise forms.ValidationError("La hora de fin del informe no puede ser en el futuro.")
+        
         if equipo_valor:
             partes = equipo_valor.split('|')
             equipo = partes[0]
@@ -272,7 +287,7 @@ class RegistroInformeForm(forms.ModelForm):
             cleaned_data['equipo'] = equipo
             cleaned_data['codigo_serial'] = serial
 
-            # 🔧 NUEVA VALIDACIÓN: Evitar duplicar el informe para el mismo equipo
+            # 🔧 VALIDACIÓN: Evitar duplicar el informe para el mismo equipo
             existe_informe = RegistroInforme.objects.filter(
                 equipo=equipo, 
                 codigo_serial=serial
