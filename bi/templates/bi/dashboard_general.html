@@ -172,6 +172,17 @@
         const fechaInicio = document.getElementById("fecha_inicio");
         const fechaFin = document.getElementById("fecha_fin");
 
+        // 1. NUEVO: Obtener la fecha de HOY formateada como YYYY-MM-DD
+        const hoy = new Date();
+        const year = hoy.getFullYear();
+        const month = String(hoy.getMonth() + 1).padStart(2, '0');
+        const day = String(hoy.getDate()).padStart(2, '0');
+        const fechaMaxima = `${year}-${month}-${day}`;
+
+        // 2. NUEVO: Aplicar el límite máximo a ambos calendarios
+        fechaInicio.setAttribute("max", fechaMaxima);
+        fechaFin.setAttribute("max", fechaMaxima);
+
         function actualizarLimite() {
             if (fechaInicio.value) {
                 // El calendario de "Hasta" no permitirá elegir fechas anteriores a "Desde"
@@ -182,7 +193,7 @@
                     fechaFin.value = ""; 
                 }
             } else {
-                // Si se limpia la fecha inicio, quitamos el límite
+                // Si se limpia la fecha inicio, quitamos el límite min
                 fechaFin.removeAttribute("min");
             }
         }
