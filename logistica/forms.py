@@ -22,14 +22,18 @@ class RegistroCalibracionForm(forms.ModelForm):
         model = RegistroCalibracion
         fields = '__all__'
 
-    # 🔧 NUEVA VALIDACIÓN: Evitar duplicados en Órdenes de Vibración
     def clean_codigo_serial(self):
         codigo_serial = self.cleaned_data.get('codigo_serial')
         if codigo_serial:
-            # Buscamos si el serial ya existe en la otra tabla
+            # 1. Verificar si ya existe en la MISMA tabla (Calibración)
+            existe_en_calibracion = RegistroCalibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
+            # 2. Verificar si ya existe en la OTRA tabla (Vibración)
             existe_en_vibracion = OrdenVibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
+            
+            if existe_en_calibracion:
+                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en otro equipo de Calibración.")
             if existe_en_vibracion:
-                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en una Orden de Vibración. No se puede duplicar el activo.")
+                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en una Orden de Vibración.")
         return codigo_serial
 
 
@@ -45,14 +49,18 @@ class OrdenVibracionForm(forms.ModelForm):
         model = OrdenVibracion
         fields = '__all__'
 
-    # 🔧 NUEVA VALIDACIÓN: Evitar duplicados en Registros de Calibración
     def clean_codigo_serial(self):
         codigo_serial = self.cleaned_data.get('codigo_serial')
         if codigo_serial:
-            # Buscamos si el serial ya existe en la otra tabla
+            # 1. Verificar si ya existe en la MISMA tabla (Vibración)
+            existe_en_vibracion = OrdenVibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
+            # 2. Verificar si ya existe en la OTRA tabla (Calibración)
             existe_en_calibracion = RegistroCalibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
+            
+            if existe_en_vibracion:
+                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en otra Orden de Vibración.")
             if existe_en_calibracion:
-                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en un Registro de Calibración. No se puede duplicar el activo.")
+                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en un Registro de Calibración.")
         return codigo_serial
 
 
@@ -130,7 +138,6 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
             choices=opciones, label="Equipo", required=True,
             widget=forms.Select(attrs={'id': 'id_equipo', 'onchange': 'actualizarClienteYServicio(this.value);'})
         )
-        # Campo oculto para el código serial (se llena desde el JS)
         self.fields['codigo_serial'] = forms.CharField(
             required=False, widget=forms.HiddenInput(attrs={'id': 'id_codigo_serial'})
         )
