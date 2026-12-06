@@ -76,10 +76,13 @@ import dj_database_url
 DATABASES = {
         'default': dj_database_url.config(
         default=os.environ.get('DATABASE_URL'),
-        conn_max_age=600,
+        conn_max_age=0,  # <--- CAMBIO 1: Cambiado de 600 a 0 para evitar que Neon cierre la conexión
         ssl_require=True
     )
 }
+
+# <--- CAMBIO 2: Agregado para que funcione correctamente con el Pooler de Neon
+DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 
 
 # Password validation
@@ -104,8 +107,6 @@ USE_TZ = True
 import os 
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-# Elimina esta línea:
-# STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # Y agrega esta configuración en su lugar:
 STORAGES = {
@@ -127,7 +128,6 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-# ===== CONFIGURACIÓN DE LOGIN =====
 # ===== CONFIGURACIÓN DE LOGIN =====
 LOGIN_URL = 'login'
 # A dónde te manda después de poner tu usuario y contraseña:
@@ -152,7 +152,7 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = '09racl@gmail.com'                         
 EMAIL_HOST_PASSWORD = 'rzlt rewd tact yatl'                       
-DEFAULT_FROM_EMAIL = 'Austral V&T ERP <09racl@gmail.com>'     
+DEFAULT_FROM_EMAIL = 'Austral V&T ERP <09racl@gmail.com>'    
 # settings.py
 # Forzar que Django Admin use siempre el modo claro
 # ===== FORZAR MODO CLARO EN EL ADMIN (Django 5/6) =====
