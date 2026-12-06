@@ -11,8 +11,11 @@ from .models import (
     OrdenVibracion, DiagnosticoPredictivo, RegistroInforme
 )
 
-# Importamos los formularios personalizados
-from .forms import DiagnosticoPredictivoForm, RegistroInformeForm
+# Importamos los formularios personalizados (¡AGREGAMOS LOS DOS QUE FALTABAN!)
+from .forms import (
+    DiagnosticoPredictivoForm, RegistroInformeForm, 
+    RegistroCalibracionForm, OrdenVibracionForm
+)
 
 
 # ==========================================
@@ -44,6 +47,7 @@ admin.site.register(User, UserAdmin)
 # ==========================================
 @admin.register(RegistroCalibracion)
 class RegistroCalibracionAdmin(admin.ModelAdmin):
+    form = RegistroCalibracionForm  # <--- ¡AQUÍ ESTÁ LA MAGIA! Le decimos que use tu validación
     list_display = ('equipo', 'codigo_serial', 'cliente', 'tiene_precision', 'tiene_confiabilidad', 'cumple_estandares', 'es_efectiva')
     list_editable = ('tiene_precision', 'tiene_confiabilidad', 'cumple_estandares')
     list_filter = ('es_efectiva', 'cliente')
@@ -75,6 +79,7 @@ class RegistroCalibracionAdmin(admin.ModelAdmin):
 
 @admin.register(OrdenVibracion)
 class OrdenVibracionAdmin(admin.ModelAdmin):
+    form = OrdenVibracionForm  # <--- ¡AQUÍ ESTÁ LA MAGIA! Le decimos que use tu validación
     list_display = (
         'equipo', 
         'codigo_serial', 
@@ -144,7 +149,6 @@ class RegistroInformeAdmin(admin.ModelAdmin):
     list_filter = ('cliente', 'servicio', 'hora_inicio')
     search_fields = ('titulo', 'equipo', 'cliente', 'codigo_serial')
     
-    # AQUÍ EL AJUSTE: Agregamos 'titulo' para que se pueda ver en la pantalla de detalle
     readonly_fields = ('tiempo_generacion_horas', 'titulo')
     
     date_hierarchy = 'hora_inicio'
