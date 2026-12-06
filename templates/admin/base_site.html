@@ -5,6 +5,14 @@
 
 {% block extrastyle %}
 <style>
+    /* =========================================
+       OCULTAR BOTÓN "GUARDAR Y CONTINUAR EDITANDO"
+       ========================================= */
+    input[name="_continue"], 
+    .submit-row input[name="_continue"] {
+        display: none !important;
+    }
+
     #changelist .actions {
         display: flex !important;
         align-items: center !important;
@@ -216,12 +224,10 @@
         color: #ffffff !important;
     }
 
-    .submit-row input[name="_addanother"], 
-    .submit-row input[name="_continue"] {
+    .submit-row input[name="_addanother"] {
         background-color: #64748b !important;
     }
-    .submit-row input[name="_addanother"]:hover, 
-    .submit-row input[name="_continue"]:hover {
+    .submit-row input[name="_addanother"]:hover {
         background-color: #475569 !important;
     }
 
@@ -274,7 +280,8 @@
         background-color: #2c3e50 !important;
         color: #ffffff !important;
     }
-        /* =========================================
+    
+    /* =========================================
        MENSAJES DEL SISTEMA (success, warning, error)
        ========================================= */
     .messagelist li,
@@ -317,7 +324,7 @@
 function actualizarClienteYServicio(equipoSeleccionado) {
     const clienteSelect = document.getElementById('id_cliente');
     const servicioSelect = document.getElementById('id_servicio');
-    const serialInput = document.getElementById('id_codigo_serial');  // 🔧 CORRECCIÓN: Obtener el campo oculto del serial
+    const serialInput = document.getElementById('id_codigo_serial');
     
     if (!equipoSeleccionado || !clienteSelect || !servicioSelect) {
         return;
@@ -332,7 +339,6 @@ function actualizarClienteYServicio(equipoSeleccionado) {
                 servicioSelect.value = data.servicio;
                 servicioSelect.dispatchEvent(new Event('change', { bubbles: true }));
                 
-                // 🔧 CORRECCIÓN: Asignar el código serial al campo oculto
                 if (serialInput && data.codigo_serial) {
                     serialInput.value = data.codigo_serial;
                 }
@@ -345,7 +351,7 @@ function actualizarClienteYServicio(equipoSeleccionado) {
 function actualizarClienteYServicioInforme(equipoSeleccionado) {
     const clienteSelect = document.getElementById('id_cliente_informe');
     const servicioSelect = document.getElementById('id_servicio_informe');
-    const serialInput = document.getElementById('id_codigo_serial_informe');  // 🔧 CORRECCIÓN: Obtener el campo oculto del serial
+    const serialInput = document.getElementById('id_codigo_serial_informe');
     
     if (!equipoSeleccionado || !clienteSelect || !servicioSelect) {
         return;
@@ -360,7 +366,6 @@ function actualizarClienteYServicioInforme(equipoSeleccionado) {
                 servicioSelect.value = data.servicio;
                 servicioSelect.dispatchEvent(new Event('change', { bubbles: true }));
                 
-                // 🔧 CORRECCIÓN: Asignar el código serial al campo oculto
                 if (serialInput && data.codigo_serial) {
                     serialInput.value = data.codigo_serial;
                 }
@@ -448,12 +453,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
 {% block userlinks %}
     <a href="/bi/" style="color:#f5dd5d; font-weight:bold; margin-right:10px; text-decoration: none;">📊 Dashboard BI</a>
+    
     {% if user.has_usable_password %}
         <a href="{% url 'admin:password_change' %}" style="color:#f5dd5d; text-decoration: none;">{% translate 'Cambiar contraseña' %}</a> / 
     {% endif %}
+    
     <form id="logout-form" method="post" action="{% url 'admin:logout' %}" style="display:inline;">
         {% csrf_token %}
-        <button type="submit" style="background:none; border:none; color:#f5dd5d; cursor:pointer; padding:0; font-size:inherit; font-family:inherit;">
+        <button type="submit" style="background: none; border: none; color: #f5dd5d; font-weight: 500; cursor: pointer; font-family: inherit; font-size: inherit; padding: 0; text-decoration: none;">
             {% translate 'Cerrar sesión' %}
         </button>
     </form>
