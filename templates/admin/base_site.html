@@ -236,10 +236,8 @@
         box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
     }
     #site-name a, #site-name a:link, #site-name a:visited {
-        color: #ffffff !important;
-        font-weight: bold !important;
-        font-size: 20px !important;
-        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+        /* Se quitan los estilos por defecto para que el logo personalizado brille */
+        text-decoration: none !important;
     }
     #user-tools a, #user-tools a:link, #user-tools a:visited, #user-tools button {
         color: #f5dd5d !important;
@@ -441,67 +439,48 @@ document.addEventListener('DOMContentLoaded', function() {
 
 {% block branding %}
 <style>
-    /* Contenedor del logo idéntico a la web */
-    .custom-austral-logo {
+    /* Estilos exactos para replicar el logo del cuadro azul */
+    .austral-logo-exacto {
         display: flex;
         align-items: center;
         text-decoration: none !important;
+        gap: 12px; /* Separación entre texto e ícono */
         padding: 5px 0;
     }
     
-    .custom-austral-text {
-        color: #ffffff !important;
+    .austral-texto-exacto {
+        color: #6fa8dc !important; /* Color celeste exacto de la web */
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        font-size: 34px;
-        font-weight: 800; /* Letra extra gruesa */
-        letter-spacing: -1px;
-        line-height: 1;
-        margin-right: 12px; /* Separación entre texto e ícono */
+        font-size: 38px !important;
+        font-weight: 800 !important; /* Letra extra gruesa */
+        letter-spacing: -1.5px !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
     
-    /* Texto pequeño V&T ERP para mantener el nombre del sistema */
-    .custom-erp-text {
-        color: #e2e8f0 !important;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 1px;
-        margin-left: 15px;
-        border-left: 1px solid #ffffff;
-        padding-left: 15px;
-        line-height: 1;
-    }
-
-    /* Efecto hover para que cambie a amarillo como los demás links */
-    .custom-austral-logo:hover .custom-austral-text {
-        color: #f5dd5d !important;
+    /* Efecto hover: cambia a blanco al pasar el mouse */
+    .austral-logo-exacto:hover .austral-texto-exacto {
+        color: #ffffff !important;
     }
 </style>
 
 <div id="site-name">
-    <a href="{% url 'admin:index' %}" class="custom-austral-logo">
+    <a href="{% url 'admin:index' %}" class="austral-logo-exacto">
         
-        <!-- Texto "Austral" primero (como en la web) -->
-        <span class="custom-austral-text">Austral</span>
+        <!-- Texto "Austral" -->
+        <span class="austral-texto-exacto">Austral</span>
         
-        <!-- Ícono SVG dibujado a la perfección basándome en tu imagen -->
-        <svg width="38" height="38" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <!-- Fondo naranja circular exacto -->
-            <circle cx="50" cy="50" r="48" fill="#F08C00"/>
+        <!-- Ícono SVG exacto (naranja con remolino blanco) -->
+        <svg width="44" height="44" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <!-- Círculo naranja de fondo -->
+            <circle cx="50" cy="50" r="48" fill="#e67e22"/>
             
-            <!-- Turbina/Remolino blanco: Parte izquierda superior -->
-            <path d="M 50 2 C 23.5 2 2 23.5 2 50 C 2 76.5 23.5 98 50 98 C 30 98 15 80 15 50 C 15 25 30 8 50 2 Z" fill="#FFFFFF"/>
-            
-            <!-- Turbina/Remolino blanco: Parte derecha inferior -->
-            <path d="M 50 98 C 76.5 98 98 76.5 98 50 C 98 23.5 76.5 2 50 2 C 70 2 85 20 85 50 C 85 75 70 92 50 98 Z" fill="#FFFFFF"/>
-            
-            <!-- Punto central para dar el efecto de entrelazado -->
-            <circle cx="50" cy="50" r="6" fill="#F08C00" />
+            <!-- Remolino/Turbina blanca -->
+            <path d="M 50 12 C 75 12 92 32 92 50 C 92 68 75 88 50 88 C 65 88 78 70 78 50 C 78 32 65 12 50 12 Z" fill="#ffffff"/>
+            <path d="M 50 88 C 25 88 8 68 8 50 C 8 32 25 12 50 12 C 35 12 22 30 22 50 C 22 68 35 88 50 88 Z" fill="#ffffff"/>
         </svg>
 
-        <!-- Mantenemos el V&T ERP a un lado para no perder la identidad del software -->
-        <span class="custom-erp-text">V&T ERP</span>
-        
     </a>
 </div>
 {% endblock %}
