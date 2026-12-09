@@ -48,13 +48,16 @@
             background-color: #4a7c8c;
             padding: 30px 30px 25px;
             text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Centra el logo */
         }
 
-        .login-header h1 {
-            color: #ffffff;
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
+        /* NUEVO ESTILO PARA EL LOGO */
+        .login-header img {
+            max-height: 55px; /* Ajusta el tamaño si es necesario */
+            width: auto;
+            margin-bottom: 12px;
         }
 
         .login-header p {
@@ -96,6 +99,7 @@
             margin-bottom: 7px;
         }
 
+        /* Estilos para los inputs generados por Django */
         .form-group input[type="text"],
         .form-group input[type="password"],
         .form-group input[type="email"] {
@@ -165,30 +169,6 @@
             background-color: #3b6373;
         }
 
-        .btn-register {
-            flex: 1;
-            padding: 12px 15px;
-            background-color: #28a745 !important;
-            color: #ffffff !important;
-            text-decoration: none !important;
-            border-radius: 7px;
-            font-size: 15px;
-            font-weight: 600;
-            text-align: center;
-            transition: background-color 0.2s ease;
-            display: inline-block;
-            border: none;
-        }
-
-        .btn-register:hover,
-        .btn-register:visited,
-        .btn-register:link,
-        .btn-register:active {
-            background-color: #218838 !important;
-            color: #ffffff !important;
-            text-decoration: none !important;
-        }
-
         /* =========================================
            MENSAJES DE ERROR
            ========================================= */
@@ -223,13 +203,24 @@
         .login-footer strong {
             color: #4a7c8c;
         }
+        
+        /* Para que los errores de Django se vean bien */
+        .errorlist {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 5px;
+            padding-left: 15px;
+        }
     </style>
 </head>
 <body>
     <div class="login-card">
-        <!-- Encabezado -->
+        <!-- Encabezado con el Logo -->
         <div class="login-header">
-            <h1>Austral V&T ERP</h1>
+            
+            <!-- ⚠️ AQUÍ VA TU ENLACE DE IMAGEN -->
+            <img src="https://www.austral.com.ve/wp-content/uploads/2026/03/austral-blanco-web2.png" alt="Austral Logo">
+            
             <p>Sistema de gestión integral de servicios</p>
         </div>
 
@@ -255,16 +246,15 @@
             </div>
             {% endif %}
 
-            <!-- CORREGIDO: action apunta a 'login' -->
             <form action="{% url 'login' %}" method="post" id="login-form">
                 {% csrf_token %}
-
+                
                 <div class="form-group">
-                    <label for="id_username">Nombre de usuario:</label>
+                    <label for="id_username">Usuario:</label>
                     {{ form.username }}
                     {{ form.username.errors }}
                 </div>
-
+                
                 <div class="form-group">
                     <label for="id_password">Contraseña:</label>
                     {{ form.password }}
@@ -272,22 +262,19 @@
                     <input type="hidden" name="next" value="{{ next }}">
                 </div>
 
-                <!-- CORREGIDO: Apunta a 'password_reset' en lugar de 'admin_password_reset' -->
                 <div class="forgot-password">
-                    <a href="{% url 'password_reset' %}">¿Olvidaste tu contraseña?</a>
+                    <a href="{% url 'admin_password_reset' %}">¿Olvidaste tu contraseña?</a>
                 </div>
 
                 <div class="buttons-row">
                     <button type="submit" class="btn-login">Iniciar sesión</button>
-                    <!-- CORREGIDO: Apunta a 'logistica:registro' asumiendo que tienes esa ruta -->
-                    <a href="{% url 'logistica:registro' %}" class="btn-register">➕ Nueva cuenta</a>
                 </div>
             </form>
         </div>
 
         <!-- Pie de página -->
         <div class="login-footer">
-            <strong>Austral V&T ERP</strong> &copy; Sistema de gestión
+            &copy; 2026 <strong>Austral V&T</strong>. Todos los derechos reservados.
         </div>
     </div>
 </body>
