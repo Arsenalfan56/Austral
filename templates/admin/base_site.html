@@ -236,7 +236,6 @@
         box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
     }
     #site-name a, #site-name a:link, #site-name a:visited {
-        /* Se quitan los estilos por defecto para que el logo personalizado brille */
         text-decoration: none !important;
     }
     #user-tools a, #user-tools a:link, #user-tools a:visited, #user-tools button {
@@ -439,48 +438,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
 {% block branding %}
 <style>
-    /* Estilos exactos para replicar el logo del cuadro azul */
-    .austral-logo-exacto {
+    /* Contenedor del logo */
+    .austral-branding-exacto {
         display: flex;
         align-items: center;
         text-decoration: none !important;
-        gap: 12px; /* Separación entre texto e ícono */
         padding: 5px 0;
     }
     
-    .austral-texto-exacto {
-        color: #6fa8dc !important; /* Color celeste exacto de la web */
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        font-size: 38px !important;
-        font-weight: 800 !important; /* Letra extra gruesa */
-        letter-spacing: -1.5px !important;
-        line-height: 1 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    
-    /* Efecto hover: cambia a blanco al pasar el mouse */
-    .austral-logo-exacto:hover .austral-texto-exacto {
-        color: #ffffff !important;
+    /* La imagen se ajustará automáticamente al alto del header */
+    .austral-branding-exacto img {
+        height: 45px; /* Ajusta este valor si necesitas que sea más grande o pequeño */
+        width: auto;
+        object-fit: contain;
     }
 </style>
 
 <div id="site-name">
-    <a href="{% url 'admin:index' %}" class="austral-logo-exacto">
-        
-        <!-- Texto "Austral" -->
-        <span class="austral-texto-exacto">Austral</span>
-        
-        <!-- Ícono SVG exacto (naranja con remolino blanco) -->
-        <svg width="44" height="44" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <!-- Círculo naranja de fondo -->
-            <circle cx="50" cy="50" r="48" fill="#e67e22"/>
-            
-            <!-- Remolino/Turbina blanca -->
-            <path d="M 50 12 C 75 12 92 32 92 50 C 92 68 75 88 50 88 C 65 88 78 70 78 50 C 78 32 65 12 50 12 Z" fill="#ffffff"/>
-            <path d="M 50 88 C 25 88 8 68 8 50 C 8 32 25 12 50 12 C 35 12 22 30 22 50 C 22 68 35 88 50 88 Z" fill="#ffffff"/>
-        </svg>
-
+    <a href="{% url 'admin:index' %}" class="austral-branding-exacto">
+        <!-- ⚠️ REEMPLAZA 'TU_ENLACE_AQUI' CON EL ENLACE QUE COPIASTE DE TU PÁGINA WEB -->
+        <img src="https://www.austral.com.ve/wp-content/uploads/2026/03/austral-blanco-web2.png" alt="Austral V&T ERP">
     </a>
 </div>
 {% endblock %}
