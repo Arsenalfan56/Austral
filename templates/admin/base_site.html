@@ -441,62 +441,67 @@ document.addEventListener('DOMContentLoaded', function() {
 
 {% block branding %}
 <style>
-    /* CSS exclusivo para renderizar el logo como en la página web */
-    .austral-branding {
+    /* Contenedor del logo idéntico a la web */
+    .custom-austral-logo {
         display: flex;
         align-items: center;
         text-decoration: none !important;
-        gap: 12px;
         padding: 5px 0;
     }
     
-    .austral-branding h1 {
-        margin: 0;
-        display: flex;
-        align-items: baseline;
+    .custom-austral-text {
+        color: #ffffff !important;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 34px;
+        font-weight: 800; /* Letra extra gruesa */
+        letter-spacing: -1px;
+        line-height: 1;
+        margin-right: 12px; /* Separación entre texto e ícono */
+    }
+    
+    /* Texto pequeño V&T ERP para mantener el nombre del sistema */
+    .custom-erp-text {
+        color: #e2e8f0 !important;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        margin-left: 15px;
+        border-left: 1px solid #ffffff;
+        padding-left: 15px;
         line-height: 1;
     }
-    
-    .austral-text {
-        color: #ffffff !important;
-        font-size: 32px !important;
-        font-weight: 800 !important;
-        letter-spacing: -1px !important;
-    }
-    
-    .austral-erp-text {
-        color: #e2e8f0 !important;
-        font-size: 14px !important;
-        font-weight: 400 !important;
-        margin-left: 8px;
-        letter-spacing: 0.5px !important;
-    }
-    
-    /* Efecto hover idéntico al de los links del menú */
-    .austral-branding:hover .austral-text {
-        color: #f5dd5d !important; 
+
+    /* Efecto hover para que cambie a amarillo como los demás links */
+    .custom-austral-logo:hover .custom-austral-text {
+        color: #f5dd5d !important;
     }
 </style>
 
 <div id="site-name">
-    <a href="{% url 'admin:index' %}" class="austral-branding">
+    <a href="{% url 'admin:index' %}" class="custom-austral-logo">
         
-        <!-- SVG puro: Dibuja el ícono de engranaje naranja y blanco -->
-        <svg width="42" height="42" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <!-- El anillo exterior segmentado (simula el engranaje) -->
-            <circle cx="50" cy="50" r="38" fill="none" stroke="#f39c12" stroke-width="12" stroke-dasharray="50 25" stroke-linecap="round" />
-            <!-- El centro blanco -->
-            <circle cx="50" cy="50" r="16" fill="#ffffff" />
-            <!-- Detalle extra para que parezca girar o tener volumen -->
-            <circle cx="50" cy="50" r="8" fill="#f39c12" />
+        <!-- Texto "Austral" primero (como en la web) -->
+        <span class="custom-austral-text">Austral</span>
+        
+        <!-- Ícono SVG dibujado a la perfección basándome en tu imagen -->
+        <svg width="38" height="38" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <!-- Fondo naranja circular exacto -->
+            <circle cx="50" cy="50" r="48" fill="#F08C00"/>
+            
+            <!-- Turbina/Remolino blanco: Parte izquierda superior -->
+            <path d="M 50 2 C 23.5 2 2 23.5 2 50 C 2 76.5 23.5 98 50 98 C 30 98 15 80 15 50 C 15 25 30 8 50 2 Z" fill="#FFFFFF"/>
+            
+            <!-- Turbina/Remolino blanco: Parte derecha inferior -->
+            <path d="M 50 98 C 76.5 98 98 76.5 98 50 C 98 23.5 76.5 2 50 2 C 70 2 85 20 85 50 C 85 75 70 92 50 98 Z" fill="#FFFFFF"/>
+            
+            <!-- Punto central para dar el efecto de entrelazado -->
+            <circle cx="50" cy="50" r="6" fill="#F08C00" />
         </svg>
 
-        <!-- Textos del logo -->
-        <h1>
-            <span class="austral-text">Austral</span>
-            <span class="austral-erp-text">V&T ERP</span>
-        </h1>
+        <!-- Mantenemos el V&T ERP a un lado para no perder la identidad del software -->
+        <span class="custom-erp-text">V&T ERP</span>
+        
     </a>
 </div>
 {% endblock %}
