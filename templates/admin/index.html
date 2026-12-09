@@ -11,7 +11,16 @@
         .list-group-item { border-left: none; border-right: none; }
         .badge { font-size: 0.85em; padding: 6px 10px; }
         
-        /* --- CSS NUEVO PARA LIMPIAR EL DISEÑO --- */
+        /* --- NUEVO: Forzar texto blanco en el botón verde --- */
+        a.btn-success {
+            color: #ffffff !important;
+        }
+        a.btn-success:hover {
+            color: #ffffff !important;
+            background-color: #157347 !important;
+        }
+
+        /* --- CSS PARA LIMPIAR EL DISEÑO --- */
         /* Ocultar el menú lateral gris de Django */
         #nav-sidebar {
             display: none !important;
