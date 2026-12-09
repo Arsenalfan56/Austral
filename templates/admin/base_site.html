@@ -440,9 +440,20 @@ document.addEventListener('DOMContentLoaded', function() {
 {% endblock %}
 
 {% block branding %}
-<h1 id="site-name">
-    <a href="{% url 'admin:index' %}">Austral V&T ERP</a>
-</h1>
+<!-- INICIO DEL CAMBIO: Logo de Austral -->
+<a href="{% url 'admin:index' %}" style="display: flex; align-items: center; text-decoration: none;">
+    
+    <!-- ⚠️ CAMBIA AQUÍ LA RUTA DE TU LOGO. 
+         Asegúrate de tener el archivo en tu carpeta static. Ej: static/img/logo-austral.png -->
+    <img src="{% static 'img/logo-austral.png' %}" 
+         alt="Logo Austral" 
+         style="height: 40px; margin-right: 12px; object-fit: contain;">
+         
+    <h1 id="site-name" style="margin: 0; line-height: 1;">
+        Austral V&T ERP
+    </h1>
+</a>
+<!-- FIN DEL CAMBIO -->
 {% endblock %}
 
 {% block nav-global %}{% endblock %}
