@@ -440,20 +440,65 @@ document.addEventListener('DOMContentLoaded', function() {
 {% endblock %}
 
 {% block branding %}
-<!-- INICIO DEL CAMBIO: Logo de Austral -->
-<a href="{% url 'admin:index' %}" style="display: flex; align-items: center; text-decoration: none;">
+<style>
+    /* CSS exclusivo para renderizar el logo como en la página web */
+    .austral-branding {
+        display: flex;
+        align-items: center;
+        text-decoration: none !important;
+        gap: 12px;
+        padding: 5px 0;
+    }
     
-    <!-- ⚠️ CAMBIA AQUÍ LA RUTA DE TU LOGO. 
-         Asegúrate de tener el archivo en tu carpeta static. Ej: static/img/logo-austral.png -->
-    <img src="{% static 'img/logo-austral.png' %}" 
-         alt="Logo Austral" 
-         style="height: 40px; margin-right: 12px; object-fit: contain;">
-         
-    <h1 id="site-name" style="margin: 0; line-height: 1;">
-        Austral V&T ERP
-    </h1>
-</a>
-<!-- FIN DEL CAMBIO -->
+    .austral-branding h1 {
+        margin: 0;
+        display: flex;
+        align-items: baseline;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1;
+    }
+    
+    .austral-text {
+        color: #ffffff !important;
+        font-size: 32px !important;
+        font-weight: 800 !important;
+        letter-spacing: -1px !important;
+    }
+    
+    .austral-erp-text {
+        color: #e2e8f0 !important;
+        font-size: 14px !important;
+        font-weight: 400 !important;
+        margin-left: 8px;
+        letter-spacing: 0.5px !important;
+    }
+    
+    /* Efecto hover idéntico al de los links del menú */
+    .austral-branding:hover .austral-text {
+        color: #f5dd5d !important; 
+    }
+</style>
+
+<div id="site-name">
+    <a href="{% url 'admin:index' %}" class="austral-branding">
+        
+        <!-- SVG puro: Dibuja el ícono de engranaje naranja y blanco -->
+        <svg width="42" height="42" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <!-- El anillo exterior segmentado (simula el engranaje) -->
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#f39c12" stroke-width="12" stroke-dasharray="50 25" stroke-linecap="round" />
+            <!-- El centro blanco -->
+            <circle cx="50" cy="50" r="16" fill="#ffffff" />
+            <!-- Detalle extra para que parezca girar o tener volumen -->
+            <circle cx="50" cy="50" r="8" fill="#f39c12" />
+        </svg>
+
+        <!-- Textos del logo -->
+        <h1>
+            <span class="austral-text">Austral</span>
+            <span class="austral-erp-text">V&T ERP</span>
+        </h1>
+    </a>
+</div>
 {% endblock %}
 
 {% block nav-global %}{% endblock %}
