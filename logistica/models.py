@@ -6,6 +6,7 @@ from django.core.validators import RegexValidator
 import qrcode
 from io import BytesIO
 from django.core.files import File
+import random  # 🔧 IMPORTANTE: Importado para generar el código aleatorio
 
 
 # ==========================================
@@ -197,7 +198,6 @@ class OrdenVibracion(models.Model):
     
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE_VIBRACION, verbose_name="Cliente", default='pdvsa')
 
-    # CAMPOS DE CHECKLIST (Basados en Fase II - Cuadros 14, 15 y 18)
     diagnostico_completo = models.BooleanField(default=False, verbose_name="¿El diagnóstico está completo?")
     cumple_estandares = models.BooleanField(default=False, verbose_name="¿Cumple con los estándares establecidos?")
     registro_estructurado = models.BooleanField(default=False, verbose_name="¿El técnico realizó un registro estructurado del servicio?")
@@ -241,11 +241,21 @@ class DiagnosticoPredictivo(models.Model):
         ('vibracion', 'Orden de Vibración'),
     ]
 
+    # 🔧 NUEVO CAMPO: Código de Orden aleatorio
+    codigo_orden = models.CharField(
+        max_length=5, 
+        unique=True, 
+        editable=False, 
+        blank=True, 
+        null=True,
+        verbose_name="Código de Orden"
+    )
+
     equipo = models.CharField(max_length=150, verbose_name="Equipo")
     
     codigo_serial = models.CharField(
         max_length=5, 
-        verbose_name="Código Serial", 
+        verbose_name="Código Serial Original", 
         blank=True, 
         null=True,
         validators=[
@@ -263,20 +273,25 @@ class DiagnosticoPredictivo(models.Model):
     fecha_inicio = models.DateTimeField(verbose_name="Fecha y Hora de Inicio", help_text="Marque el día y la hora exacta en que comenzó el diagnóstico.")
     fecha_fin = models.DateTimeField(verbose_name="Fecha y Hora de Fin", help_text="Marque el día y la hora en que finalizó el diagnóstico.")
 
-    # 🔧 Campo cambiado a minutos
     tiempo_total_minutos = models.FloatField(default=0, editable=False, verbose_name="Tiempo total (Minutos)")
 
     def save(self, *args, **kwargs):
+        # 🔧 Generación del código aleatorio de 5 dígitos
+        if not self.codigo_orden:
+            nuevo_codigo = str(random.randint(10000, 99999))
+            while DiagnosticoPredictivo.objects.filter(codigo_orden=nuevo_codigo).exists():
+                nuevo_codigo = str(random.randint(10000, 99999))
+            self.codigo_orden = nuevo_codigo
+
         if self.fecha_inicio and self.fecha_fin:
             diferencia = self.fecha_fin - self.fecha_inicio
-            # Convertir segundos a minutos
             self.tiempo_total_minutos = round(diferencia.total_seconds() / 60, 2)
         else:
             self.tiempo_total_minutos = 0
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Diagnóstico: {self.equipo} ({self.codigo_serial or 'S/N'}) - {self.get_cliente_display()}"
+        return f"Orden {self.codigo_orden} - {self.equipo}"
 
     class Meta:
         verbose_name = "Diagnóstico Predictivo"
@@ -305,14 +320,22 @@ class RegistroInforme(models.Model):
         ('vibracion', 'Orden de Vibración'),
     ]
 
-    # CAMBIO: editable=False hace que no se muestre en el formulario, se llena solo en el save()
+    # 🔧 NUEVO CAMPO: Código de Orden aleatorio
+    codigo_orden = models.CharField(
+        max_length=5, 
+        unique=True, 
+        editable=False, 
+        blank=True, 
+        null=True,
+        verbose_name="Código de Orden"
+    )
+
     titulo = models.CharField(max_length=200, verbose_name="Título del informe", editable=False, blank=True)
-    
     equipo = models.CharField(max_length=150, verbose_name="Equipo", blank=True)
     
     codigo_serial = models.CharField(
         max_length=5, 
-        verbose_name="Código Serial",
+        verbose_name="Código Serial Original",
         validators=[
             RegexValidator(
                 regex=r'^\d{5}$',
@@ -334,13 +357,18 @@ class RegistroInforme(models.Model):
     tiempo_generacion_horas = models.FloatField(default=0, editable=False, verbose_name="Tiempo de generación (h)")
 
     def save(self, *args, **kwargs):
-        # Generación automática del Título
+        # 🔧 Generación del código aleatorio de 5 dígitos
+        if not self.codigo_orden:
+            nuevo_codigo = str(random.randint(10000, 99999))
+            while RegistroInforme.objects.filter(codigo_orden=nuevo_codigo).exists():
+                nuevo_codigo = str(random.randint(10000, 99999))
+            self.codigo_orden = nuevo_codigo
+
         if self.servicio and self.equipo and self.cliente:
             nombre_servicio = self.get_servicio_display()
             nombre_cliente = self.get_cliente_display()
             self.titulo = f"Informe de {nombre_servicio} a {self.equipo} de {nombre_cliente}"
 
-        # Lógica del tiempo de generación
         if self.hora_fin:
             diferencia = self.hora_fin - self.hora_inicio
             self.tiempo_generacion_horas = round(diferencia.total_seconds() / 3600, 2)
@@ -348,7 +376,7 @@ class RegistroInforme(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.titulo
+        return f"Informe {self.codigo_orden} - {self.titulo}"
 
     class Meta:
         verbose_name = "Registro de Informe"
