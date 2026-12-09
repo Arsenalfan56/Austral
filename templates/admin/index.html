@@ -10,6 +10,24 @@
         .card-header { padding: 15px 20px; }
         .list-group-item { border-left: none; border-right: none; }
         .badge { font-size: 0.85em; padding: 6px 10px; }
+        
+        /* --- CSS NUEVO PARA LIMPIAR EL DISEÑO --- */
+        /* Ocultar el menú lateral gris de Django */
+        #nav-sidebar {
+            display: none !important;
+        }
+        /* Ocultar el botón de las flechitas (<<) */
+        #toggle-nav-sidebar {
+            display: none !important;
+        }
+        /* Hacer que el contenido principal ocupe todo el ancho */
+        .main {
+            margin-left: 0 !important;
+        }
+        /* Dar un poco de espacio al contenedor principal */
+        .main > #content {
+            padding: 20px;
+        }
     </style>
 {% endblock %}
 
@@ -77,7 +95,7 @@
                     </ul>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
+        </div> <!-- Cierre de la columna derecha -->
+    </div> <!-- Cierre del row -->
+</div> <!-- Cierre del container-fluid -->
 {% endblock %}
