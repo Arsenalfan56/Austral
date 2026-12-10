@@ -6,67 +6,30 @@ from django.utils import timezone
 import re
 from .models import RegistroCalibracion, OrdenVibracion, DiagnosticoPredictivo, RegistroInforme
 
-
 # ==========================================
 # FORMULARIOS EXISTENTES (Modelo)
 # ==========================================
 
 class RegistroCalibracionForm(forms.ModelForm):
-    codigo_serial = forms.CharField(
-        max_length=5,
-        required=True,
-        label="Código Serial",
-        widget=forms.TextInput(attrs={'placeholder': 'Ej: 12345'})
-    )
+    # 🔧 SE ELIMINÓ LA DEFINICIÓN MANUAL DE 'codigo_serial'
     
     class Meta:
         model = RegistroCalibracion
         fields = '__all__'
 
-    def clean_codigo_serial(self):
-        codigo_serial = self.cleaned_data.get('codigo_serial')
-        if codigo_serial:
-            existe_en_calibracion = RegistroCalibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
-            existe_en_vibracion = OrdenVibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
-            
-            if existe_en_calibracion:
-                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en otro equipo de Calibración.")
-            if existe_en_vibracion:
-                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en una Orden de Vibración.")
-        return codigo_serial
-
-
 class OrdenVibracionForm(forms.ModelForm):
-    codigo_serial = forms.CharField(
-        max_length=5,
-        required=True,
-        label="Código Serial",
-        widget=forms.TextInput(attrs={'placeholder': 'Ej: 12345'})
-    )
+    # 🔧 SE ELIMINÓ LA DEFINICIÓN MANUAL DE 'codigo_serial'
     
     class Meta:
         model = OrdenVibracion
         fields = '__all__'
 
-    def clean_codigo_serial(self):
-        codigo_serial = self.cleaned_data.get('codigo_serial')
-        if codigo_serial:
-            existe_en_vibracion = OrdenVibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
-            existe_en_calibracion = RegistroCalibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
-            
-            if existe_en_vibracion:
-                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en otra Orden de Vibración.")
-            if existe_en_calibracion:
-                raise ValidationError(f"El código serial '{codigo_serial}' ya está registrado en un Registro de Calibración.")
-        return codigo_serial
-
-
 def _construir_opciones_equipos_y_clientes():
     combinaciones = set()
     for reg in RegistroCalibracion.objects.all():
-        combinaciones.add((reg.equipo, reg.cliente, reg.codigo_serial or ''))
+        combinaciones.add((reg.equipo, reg.cliente, reg.codigo_orden or ''))
     for ord_v in OrdenVibracion.objects.all():
-        combinaciones.add((ord_v.equipo, ord_v.cliente, ord_v.codigo_serial or ''))
+        combinaciones.add((ord_v.equipo, ord_v.cliente, ord_v.codigo_orden or ''))
     
     mapa_equipos = {}
     for code, name in RegistroCalibracion.OPCIONES_EQUIPO_CALIBRACION:
@@ -79,13 +42,13 @@ def _construir_opciones_equipos_y_clientes():
         mapa_clientes[code] = name
     
     opciones = []
-    for equipo, cliente, serial in combinaciones:
+    for equipo, cliente, codigo in combinaciones:
         if equipo and cliente:
             nombre_equipo = mapa_equipos.get(equipo, equipo)
             nombre_cliente = mapa_clientes.get(cliente, cliente)
-            serial_txt = f" (S/N: {serial})" if serial else ""
-            valor = f"{equipo}|{cliente}|{serial}"
-            texto = f"{nombre_equipo} - {nombre_cliente}{serial_txt}"
+            codigo_txt = f" (Orden: {codigo})" if codigo else ""
+            valor = f"{equipo}|{cliente}|{codigo}"
+            texto = f"{nombre_equipo} - {nombre_cliente}{codigo_txt}"
             opciones.append((valor, texto))
     
     opciones.sort(key=lambda x: x[1])
@@ -108,7 +71,8 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
 
     class Meta:
         model = DiagnosticoPredictivo
-        fields = ['equipo', 'codigo_serial', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin']
+        # 🔧 Cambiamos 'codigo_serial' por 'codigo_orden'
+        fields = ['equipo', 'codigo_orden', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin']
         widgets = {
             'cliente': forms.Select(attrs={'id': 'id_cliente', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
             'servicio': forms.Select(attrs={'id': 'id_servicio', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
@@ -123,8 +87,10 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
             choices=opciones, label="Equipo", required=True,
             widget=forms.Select(attrs={'id': 'id_equipo', 'onchange': 'actualizarClienteYServicio(this.value);'})
         )
-        self.fields['codigo_serial'] = forms.CharField(
-            required=False, widget=forms.HiddenInput(attrs={'id': 'id_codigo_serial'})
+        
+        # 🔧 Cambiamos el ID del input oculto a 'id_codigo_orden'
+        self.fields['codigo_orden'] = forms.CharField(
+            required=False, widget=forms.HiddenInput(attrs={'id': 'id_codigo_orden'})
         )
 
         if self.instance and self.instance.fecha_inicio:
@@ -141,34 +107,34 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
         
         ahora = timezone.now()
         if fecha_inicio and fecha_inicio > ahora:
-            raise forms.ValidationError("La fecha de inicio del diagnóstico no puede ser una fecha futura. Registre el diagnóstico cuando ya haya comenzado.")
+            raise forms.ValidationError("La fecha de inicio del diagnóstico no puede ser una fecha futura.")
         if fecha_fin and fecha_fin > ahora:
-            raise forms.ValidationError("La fecha de fin del diagnóstico no puede ser una fecha futura. Registre el diagnóstico cuando ya haya finalizado.")
+            raise forms.ValidationError("La fecha de fin del diagnóstico no puede ser una fecha futura.")
         
         if equipo_valor:
             partes = equipo_valor.split('|')
             equipo = partes[0]
             cliente = partes[1] if len(partes) > 1 else None
-            serial = partes[2] if len(partes) > 2 else None
+            codigo = partes[2] if len(partes) > 2 else None
             
             cleaned_data['equipo'] = equipo
-            cleaned_data['codigo_serial'] = serial
+            cleaned_data['codigo_orden'] = codigo
 
             existe_diagnostico = DiagnosticoPredictivo.objects.filter(
                 equipo=equipo, 
-                codigo_serial=serial
+                codigo_orden=codigo
             ).exclude(pk=self.instance.pk).exists()
 
             if existe_diagnostico:
-                raise forms.ValidationError(f"El equipo {equipo} (S/N: {serial}) ya tiene un Diagnóstico Predictivo registrado. No se puede duplicar.")
+                raise forms.ValidationError(f"El equipo {equipo} (Orden: {codigo}) ya tiene un Diagnóstico Predictivo registrado. No se puede duplicar.")
             
             if cliente:
-                registro = RegistroCalibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_serial=serial).first()
+                registro = RegistroCalibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_orden=codigo).first()
                 if registro:
                     cleaned_data['cliente'] = registro.cliente
                     cleaned_data['servicio'] = 'calibracion'
                     return cleaned_data
-                orden = OrdenVibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_serial=serial).first()
+                orden = OrdenVibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_orden=codigo).first()
                 if orden:
                     cleaned_data['cliente'] = orden.cliente
                     cleaned_data['servicio'] = 'vibracion'
@@ -198,7 +164,8 @@ class RegistroInformeForm(forms.ModelForm):
 
     class Meta:
         model = RegistroInforme
-        fields = ['equipo', 'codigo_serial', 'cliente', 'servicio', 'hora_inicio', 'hora_fin']
+        # 🔧 Cambiamos 'codigo_serial' por 'codigo_orden'
+        fields = ['equipo', 'codigo_orden', 'cliente', 'servicio', 'hora_inicio', 'hora_fin']
         widgets = {
             'cliente': forms.Select(attrs={'id': 'id_cliente_informe', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
             'servicio': forms.Select(attrs={'id': 'id_servicio_informe', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
@@ -213,13 +180,15 @@ class RegistroInformeForm(forms.ModelForm):
             choices=opciones, label="Equipo", required=True,
             widget=forms.Select(attrs={'id': 'id_equipo_informe', 'onchange': 'actualizarClienteYServicioInforme(this.value); verificarDiagnostico(this.value);'})
         )
-        self.fields['codigo_serial'] = forms.CharField(
-            required=False, widget=forms.HiddenInput(attrs={'id': 'id_codigo_serial_informe'})
+        
+        # 🔧 Cambiamos el ID del input oculto a 'id_codigo_orden_informe'
+        self.fields['codigo_orden'] = forms.CharField(
+            required=False, widget=forms.HiddenInput(attrs={'id': 'id_codigo_orden_informe'})
         )
 
         equipo_valor = None
         if self.instance and self.instance.equipo:
-            equipo_valor = f"{self.instance.equipo}|{self.instance.cliente}|{self.instance.codigo_serial or ''}"
+            equipo_valor = f"{self.instance.equipo}|{self.instance.cliente}|{self.instance.codigo_orden or ''}"
         elif self.data.get('equipo'):
             equipo_valor = self.data.get('equipo')
         
@@ -227,13 +196,13 @@ class RegistroInformeForm(forms.ModelForm):
             partes = equipo_valor.split('|')
             equipo = partes[0]
             cliente = partes[1] if len(partes) > 1 else None
-            serial = partes[2] if len(partes) > 2 else None
+            codigo = partes[2] if len(partes) > 2 else None
             
             qs = DiagnosticoPredictivo.objects.filter(equipo=equipo, fecha_fin__isnull=False)
             if cliente:
                 qs = qs.filter(cliente=cliente)
-            if serial:
-                qs = qs.filter(codigo_serial=serial)
+            if codigo:
+                qs = qs.filter(codigo_orden=codigo)
             ultimo_diagnostico = qs.order_by('-fecha_fin').first()
             
             if ultimo_diagnostico and ultimo_diagnostico.fecha_fin:
@@ -259,29 +228,29 @@ class RegistroInformeForm(forms.ModelForm):
             partes = equipo_valor.split('|')
             equipo = partes[0]
             cliente = partes[1] if len(partes) > 1 else None
-            serial = partes[2] if len(partes) > 2 else None
+            codigo = partes[2] if len(partes) > 2 else None
             
             cleaned_data['equipo'] = equipo
-            cleaned_data['codigo_serial'] = serial
+            cleaned_data['codigo_orden'] = codigo
 
             existe_informe = RegistroInforme.objects.filter(
                 equipo=equipo, 
-                codigo_serial=serial
+                codigo_orden=codigo
             ).exclude(pk=self.instance.pk).exists()
 
             if existe_informe:
-                raise forms.ValidationError(f"El equipo {equipo} (S/N: {serial}) ya tiene un Registro de Informe. No se puede duplicar la métrica de tiempo.")
+                raise forms.ValidationError(f"El equipo {equipo} (Orden: {codigo}) ya tiene un Registro de Informe. No se puede duplicar la métrica de tiempo.")
             
             qs = DiagnosticoPredictivo.objects.filter(equipo=equipo, fecha_fin__isnull=False)
             if cliente:
                 qs = qs.filter(cliente=cliente)
-            if serial:
-                qs = qs.filter(codigo_serial=serial)
+            if codigo:
+                qs = qs.filter(codigo_orden=codigo)
             ultimo_diagnostico = qs.order_by('-fecha_fin').first()
             
             if not ultimo_diagnostico:
                 raise forms.ValidationError(
-                    f"No existe un Diagnóstico Predictivo para este equipo (S/N: {serial or 'N/A'}). "
+                    f"No existe un Diagnóstico Predictivo para este equipo (Orden: {codigo or 'N/A'}). "
                     "Por favor, regístrelo primero en 'Diagnósticos Predictivos'."
                 )
             
@@ -291,12 +260,12 @@ class RegistroInformeForm(forms.ModelForm):
                 )
             
             if cliente:
-                registro = RegistroCalibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_serial=serial).first()
+                registro = RegistroCalibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_orden=codigo).first()
                 if registro:
                     cleaned_data['cliente'] = registro.cliente
                     cleaned_data['servicio'] = 'calibracion'
                     return cleaned_data
-                orden = OrdenVibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_serial=serial).first()
+                orden = OrdenVibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_orden=codigo).first()
                 if orden:
                     cleaned_data['cliente'] = orden.cliente
                     cleaned_data['servicio'] = 'vibracion'
