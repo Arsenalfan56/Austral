@@ -2,7 +2,7 @@
 from django import forms
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from django.utils import timezone  # 🔧 IMPORTANTE: Agregado para validar fechas futuras
+from django.utils import timezone
 import re
 from .models import RegistroCalibracion, OrdenVibracion, DiagnosticoPredictivo, RegistroInforme
 
@@ -26,9 +26,7 @@ class RegistroCalibracionForm(forms.ModelForm):
     def clean_codigo_serial(self):
         codigo_serial = self.cleaned_data.get('codigo_serial')
         if codigo_serial:
-            # 1. Verificar si ya existe en la MISMA tabla (Calibración)
             existe_en_calibracion = RegistroCalibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
-            # 2. Verificar si ya existe en la OTRA tabla (Vibración)
             existe_en_vibracion = OrdenVibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
             
             if existe_en_calibracion:
@@ -53,9 +51,7 @@ class OrdenVibracionForm(forms.ModelForm):
     def clean_codigo_serial(self):
         codigo_serial = self.cleaned_data.get('codigo_serial')
         if codigo_serial:
-            # 1. Verificar si ya existe en la MISMA tabla (Vibración)
             existe_en_vibracion = OrdenVibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
-            # 2. Verificar si ya existe en la OTRA tabla (Calibración)
             existe_en_calibracion = RegistroCalibracion.objects.filter(codigo_serial=codigo_serial).exclude(pk=self.instance.pk).exists()
             
             if existe_en_vibracion:
@@ -65,15 +61,7 @@ class OrdenVibracionForm(forms.ModelForm):
         return codigo_serial
 
 
-# ==========================================
-# FUNCIÓN AUXILIAR PARA CONSTRUIR COMBOS
-# ==========================================
-
 def _construir_opciones_equipos_y_clientes():
-    """
-    Devuelve una lista de tuplas (valor, texto) para el combo de equipos.
-    El valor es 'equipo|cliente|codigo_serial' y el texto es legible.
-    """
     combinaciones = set()
     for reg in RegistroCalibracion.objects.all():
         combinaciones.add((reg.equipo, reg.cliente, reg.codigo_serial or ''))
@@ -103,10 +91,6 @@ def _construir_opciones_equipos_y_clientes():
     opciones.sort(key=lambda x: x[1])
     return opciones
 
-
-# ==========================================
-# FORMULARIO DE DIAGNÓSTICO PREDICTIVO (CORREGIDO)
-# ==========================================
 
 class DiagnosticoPredictivoForm(forms.ModelForm):
     fecha_inicio = forms.DateTimeField(
@@ -155,7 +139,6 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
         if fecha_inicio and fecha_fin and fecha_fin < fecha_inicio:
             raise forms.ValidationError("La fecha de fin no puede ser anterior a la fecha de inicio.")
         
-        # 🔧 NUEVA VALIDACIÓN: No permitir fechas futuras
         ahora = timezone.now()
         if fecha_inicio and fecha_inicio > ahora:
             raise forms.ValidationError("La fecha de inicio del diagnóstico no puede ser una fecha futura. Registre el diagnóstico cuando ya haya comenzado.")
@@ -171,7 +154,6 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
             cleaned_data['equipo'] = equipo
             cleaned_data['codigo_serial'] = serial
 
-            # 🔧 VALIDACIÓN: Evitar duplicar el diagnóstico para el mismo equipo
             existe_diagnostico = DiagnosticoPredictivo.objects.filter(
                 equipo=equipo, 
                 codigo_serial=serial
@@ -195,10 +177,6 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
         
         return cleaned_data
 
-
-# ==========================================
-# FORMULARIO DE REGISTRO DE INFORME (CORREGIDO)
-# ==========================================
 
 class RegistroInformeForm(forms.ModelForm):
     hora_inicio = forms.DateTimeField(
@@ -271,7 +249,6 @@ class RegistroInformeForm(forms.ModelForm):
         if hora_inicio and hora_fin and hora_fin < hora_inicio:
             raise forms.ValidationError("La hora de fin no puede ser anterior a la hora de inicio.")
         
-        # 🔧 NUEVA VALIDACIÓN: No permitir horas futuras
         ahora = timezone.now()
         if hora_inicio and hora_inicio > ahora:
             raise forms.ValidationError("La hora de inicio del informe no puede ser en el futuro.")
@@ -287,7 +264,6 @@ class RegistroInformeForm(forms.ModelForm):
             cleaned_data['equipo'] = equipo
             cleaned_data['codigo_serial'] = serial
 
-            # 🔧 VALIDACIÓN: Evitar duplicar el informe para el mismo equipo
             existe_informe = RegistroInforme.objects.filter(
                 equipo=equipo, 
                 codigo_serial=serial
@@ -330,10 +306,6 @@ class RegistroInformeForm(forms.ModelForm):
         return cleaned_data
 
 
-# ==========================================
-# FORMULARIO DE REGISTRO DE USUARIO
-# ==========================================
-
 class RegistroUsuarioForm(forms.Form):
     nombre_completo = forms.CharField(max_length=150, label="Nombre completo",
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Rubén Pérez'}))
@@ -374,6 +346,3 @@ class RegistroUsuarioForm(forms.Form):
         password2 = cleaned_data.get('password2')
         if password1 and password2 and password1 != password2:
             raise ValidationError("Las contraseñas no coinciden.")
-        if password1 and len(password1) < 8:
-            raise ValidationError("La contraseña debe tener al menos 8 caracteres.")
-        return cleaned_data
