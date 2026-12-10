@@ -42,22 +42,20 @@
         }
 
         /* =========================================
-           ENCABEZADO
+           ENCABEZADO (SOLO TEXTO)
            ========================================= */
         .login-header {
             background-color: #4a7c8c;
-            padding: 30px 30px 25px;
+            padding: 35px 30px 25px;
             text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
         }
 
-        .logo-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 10px;
+        .login-header h1 {
+            color: #ffffff;
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
         }
 
         .login-header p {
@@ -65,7 +63,6 @@
             font-size: 15px !important;
             font-weight: 500 !important;
             opacity: 1 !important;
-            margin-top: 5px;
             letter-spacing: 0.3px;
         }
 
@@ -264,12 +261,9 @@
 <body>
     <div class="login-card">
         
-        <!-- ENCABEZADO CON LA IMAGEN -->
+        <!-- ENCABEZADO LIMPIO (SOLO TEXTO) -->
         <div class="login-header">
-            <div class="logo-container" style="background-color: #ffffff; padding: 10px 25px; border-radius: 8px;">
-                <!-- 👇 CAMBIA ESTE ENLACE POR EL DE TU IMAGEN 👇 -->
-                <img src="https://www.austral.com.ve/wp-content/uploads/2026/03/austral-blanco-web2.png" alt="Austral Logo" style="max-height: 50px; width: auto; object-fit: contain;">
-            </div>
+            <h1>Austral</h1>
             <p>Sistema de gestión integral de servicios</p>
         </div>
 
@@ -333,6 +327,7 @@
         </div>
     </div>
 
+    <!-- Script para el ojo de la contraseña -->
     <script>
         function togglePassword() {
             const passwordInput = document.getElementById('id_password');
