@@ -11,7 +11,7 @@ from .models import (
     OrdenVibracion, DiagnosticoPredictivo, RegistroInforme
 )
 
-# Importamos los formularios personalizados (¡AGREGAMOS LOS DOS QUE FALTABAN!)
+# Importamos los formularios personalizados
 from .forms import (
     DiagnosticoPredictivoForm, RegistroInformeForm, 
     RegistroCalibracionForm, OrdenVibracionForm
@@ -47,7 +47,7 @@ admin.site.register(User, UserAdmin)
 # ==========================================
 @admin.register(RegistroCalibracion)
 class RegistroCalibracionAdmin(admin.ModelAdmin):
-    form = RegistroCalibracionForm  # <--- ¡AQUÍ ESTÁ LA MAGIA! Le decimos que use tu validación
+    form = RegistroCalibracionForm
     list_display = ('equipo', 'codigo_serial', 'cliente', 'tiene_precision', 'tiene_confiabilidad', 'cumple_estandares', 'es_efectiva')
     list_editable = ('tiene_precision', 'tiene_confiabilidad', 'cumple_estandares')
     list_filter = ('es_efectiva', 'cliente')
@@ -79,7 +79,7 @@ class RegistroCalibracionAdmin(admin.ModelAdmin):
 
 @admin.register(OrdenVibracion)
 class OrdenVibracionAdmin(admin.ModelAdmin):
-    form = OrdenVibracionForm  # <--- ¡AQUÍ ESTÁ LA MAGIA! Le decimos que use tu validación
+    form = OrdenVibracionForm
     list_display = (
         'equipo', 
         'codigo_serial', 
@@ -121,10 +121,11 @@ class OrdenVibracionAdmin(admin.ModelAdmin):
 @admin.register(DiagnosticoPredictivo)
 class DiagnosticoPredictivoAdmin(admin.ModelAdmin):
     form = DiagnosticoPredictivoForm
-    list_display = ('id', 'equipo', 'codigo_serial', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin', 'tiempo_total_minutos')
+    # 🔧 AQUÍ CAMBIAMOS 'codigo_serial' POR 'codigo_orden'
+    list_display = ('codigo_orden', 'equipo', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin', 'tiempo_total_minutos')
     list_filter = ('cliente', 'servicio', 'fecha_inicio')
-    search_fields = ('equipo', 'cliente', 'codigo_serial')
-    readonly_fields = ('tiempo_total_minutos',)
+    search_fields = ('equipo', 'cliente', 'codigo_orden', 'codigo_serial')
+    readonly_fields = ('tiempo_total_minutos', 'codigo_orden') # Hacemos que el código de orden sea de solo lectura
     date_hierarchy = 'fecha_inicio'
 
 
@@ -135,11 +136,11 @@ class DiagnosticoPredictivoAdmin(admin.ModelAdmin):
 class RegistroInformeAdmin(admin.ModelAdmin):
     form = RegistroInformeForm
     
+    # 🔧 AQUÍ TAMBIÉN CAMBIAMOS 'codigo_serial' POR 'codigo_orden'
     list_display = (
-        'id', 
+        'codigo_orden', 
         'titulo', 
         'equipo', 
-        'codigo_serial',
         'cliente', 
         'servicio', 
         'fecha_inicio_display',
@@ -147,16 +148,12 @@ class RegistroInformeAdmin(admin.ModelAdmin):
         'tiempo_generacion_horas'
     )
     list_filter = ('cliente', 'servicio', 'hora_inicio')
-    search_fields = ('titulo', 'equipo', 'cliente', 'codigo_serial')
+    search_fields = ('titulo', 'equipo', 'cliente', 'codigo_orden', 'codigo_serial')
     
-    readonly_fields = ('tiempo_generacion_horas', 'titulo')
+    readonly_fields = ('tiempo_generacion_horas', 'titulo', 'codigo_orden')
     
     date_hierarchy = 'hora_inicio'
 
     def fecha_inicio_display(self, obj):
         return obj.hora_inicio
     fecha_inicio_display.short_description = "Fecha y Hora Inicio"
-
-    def fecha_fin_display(self, obj):
-        return obj.hora_fin
-    fecha_fin_display.short_description = "Fecha y Hora de Fin"
