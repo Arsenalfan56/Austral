@@ -5,18 +5,15 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import User
 from django.utils.html import format_html
 
-# Importamos los modelos
 from .models import (
     Equipo, PerfilUsuario, RegistroCalibracion, 
     OrdenVibracion, DiagnosticoPredictivo, RegistroInforme
 )
 
-# Importamos los formularios personalizados
 from .forms import (
     DiagnosticoPredictivoForm, RegistroInformeForm, 
     RegistroCalibracionForm, OrdenVibracionForm
 )
-
 
 # ==========================================
 # 1. CONFIGURACIÓN DE LA FOTO DE PERFIL
@@ -26,7 +23,6 @@ class PerfilUsuarioInline(admin.StackedInline):
     can_delete = False
     verbose_name_plural = 'Información de Perfil (Foto)'
     fields = ('foto', 'telefono', 'nombre_completo')
-
 
 class UserAdmin(BaseUserAdmin):
     inlines = (PerfilUsuarioInline,)
@@ -48,7 +44,8 @@ admin.site.register(User, UserAdmin)
 @admin.register(RegistroCalibracion)
 class RegistroCalibracionAdmin(admin.ModelAdmin):
     form = RegistroCalibracionForm
-    list_display = ('equipo', 'codigo_serial', 'cliente', 'tiene_precision', 'tiene_confiabilidad', 'cumple_estandares', 'es_efectiva')
+    # 🔧 CAMBIAMOS codigo_serial POR codigo_orden
+    list_display = ('equipo', 'codigo_orden', 'cliente', 'tiene_precision', 'tiene_confiabilidad', 'cumple_estandares', 'es_efectiva')
     list_editable = ('tiene_precision', 'tiene_confiabilidad', 'cumple_estandares')
     list_filter = ('es_efectiva', 'cliente')
 
@@ -80,9 +77,10 @@ class RegistroCalibracionAdmin(admin.ModelAdmin):
 @admin.register(OrdenVibracion)
 class OrdenVibracionAdmin(admin.ModelAdmin):
     form = OrdenVibracionForm
+    # 🔧 CAMBIAMOS codigo_serial POR codigo_orden
     list_display = (
         'equipo', 
-        'codigo_serial', 
+        'codigo_orden', 
         'cliente', 
         'diagnostico_completo', 
         'cumple_estandares', 
@@ -121,11 +119,10 @@ class OrdenVibracionAdmin(admin.ModelAdmin):
 @admin.register(DiagnosticoPredictivo)
 class DiagnosticoPredictivoAdmin(admin.ModelAdmin):
     form = DiagnosticoPredictivoForm
-    # 🔧 AQUÍ CAMBIAMOS 'codigo_serial' POR 'codigo_orden'
     list_display = ('codigo_orden', 'equipo', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin', 'tiempo_total_minutos')
     list_filter = ('cliente', 'servicio', 'fecha_inicio')
-    search_fields = ('equipo', 'cliente', 'codigo_orden', 'codigo_serial')
-    readonly_fields = ('tiempo_total_minutos', 'codigo_orden') # Hacemos que el código de orden sea de solo lectura
+    search_fields = ('equipo', 'cliente', 'codigo_orden') # 🔧 ACTUALIZADO
+    readonly_fields = ('tiempo_total_minutos', 'codigo_orden')
     date_hierarchy = 'fecha_inicio'
 
 
@@ -136,7 +133,6 @@ class DiagnosticoPredictivoAdmin(admin.ModelAdmin):
 class RegistroInformeAdmin(admin.ModelAdmin):
     form = RegistroInformeForm
     
-    # 🔧 AQUÍ TAMBIÉN CAMBIAMOS 'codigo_serial' POR 'codigo_orden'
     list_display = (
         'codigo_orden', 
         'titulo', 
@@ -148,7 +144,7 @@ class RegistroInformeAdmin(admin.ModelAdmin):
         'tiempo_generacion_horas'
     )
     list_filter = ('cliente', 'servicio', 'hora_inicio')
-    search_fields = ('titulo', 'equipo', 'cliente', 'codigo_orden', 'codigo_serial')
+    search_fields = ('titulo', 'equipo', 'cliente', 'codigo_orden') # 🔧 ACTUALIZADO
     
     readonly_fields = ('tiempo_generacion_horas', 'titulo', 'codigo_orden')
     
@@ -158,7 +154,6 @@ class RegistroInformeAdmin(admin.ModelAdmin):
         return obj.hora_inicio
     fecha_inicio_display.short_description = "Fecha y Hora Inicio"
 
-    # 🔧 ¡AQUÍ ESTÁ LA SOLUCIÓN! Faltaba esta función
     def fecha_fin_display(self, obj):
         return obj.hora_fin
     fecha_fin_display.short_description = "Fecha y Hora Fin"
