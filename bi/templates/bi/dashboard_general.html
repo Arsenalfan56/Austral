@@ -112,6 +112,7 @@
     </div>
 
     <div class="kpi-grid">
+        <!-- TARJETA 1: TIEMPO DE INFORME (Siempre visible) -->
         <div class="kpi-card {% if kpis.informe.cumple %}ok{% else %}fail{% endif %}">
             <div class="kpi-card-header">
                 <h4>⏱ Tiempo de Informe</h4>
@@ -122,6 +123,8 @@
             <div class="kpi-detalle">Total de informes: <strong>{{ kpis.informe.total }}</strong></div>
         </div>
 
+        <!-- TARJETA 2: CALIBRACIONES (Solo se muestra si hay datos) -->
+        {% if kpis.calibracion.mostrar %}
         <div class="kpi-card {% if kpis.calibracion.cumple %}ok{% else %}fail{% endif %}">
             <div class="kpi-card-header">
                 <h4>🎯 Calibraciones Efectivas</h4>
@@ -131,7 +134,10 @@
             <div class="kpi-criterio">Criterio: {{ kpis.calibracion.criterio }}</div>
             <div class="kpi-detalle">Efectivas: <strong>{{ kpis.calibracion.aprobados }}</strong> de <strong>{{ kpis.calibracion.total }}</strong></div>
         </div>
+        {% endif %}
 
+        <!-- TARJETA 3: VIBRACIONES (Solo se muestra si hay datos) -->
+        {% if kpis.orden.mostrar %}
         <div class="kpi-card {% if kpis.orden.cumple %}ok{% else %}fail{% endif %}">
             <div class="kpi-card-header">
                 <h4>📳 Órdenes de Vibración</h4>
@@ -141,7 +147,9 @@
             <div class="kpi-criterio">Criterio: {{ kpis.orden.criterio }}</div>
             <div class="kpi-detalle">Efectivas: <strong>{{ kpis.orden.aprobados }}</strong> de <strong>{{ kpis.orden.total }}</strong></div>
         </div>
+        {% endif %}
 
+        <!-- TARJETA 4: TIEMPO DE DIAGNÓSTICO (Siempre visible) -->
         <div class="kpi-card {% if kpis.diagnostico.cumple %}ok{% else %}fail{% endif %}">
             <div class="kpi-card-header">
                 <h4>🔬 Tiempo de Diagnóstico</h4>
@@ -172,14 +180,14 @@
         const fechaInicio = document.getElementById("fecha_inicio");
         const fechaFin = document.getElementById("fecha_fin");
 
-        // 1. NUEVO: Obtener la fecha de HOY formateada como YYYY-MM-DD
+        // 1. Obtener la fecha de HOY formateada como YYYY-MM-DD
         const hoy = new Date();
         const year = hoy.getFullYear();
         const month = String(hoy.getMonth() + 1).padStart(2, '0');
         const day = String(hoy.getDate()).padStart(2, '0');
         const fechaMaxima = `${year}-${month}-${day}`;
 
-        // 2. NUEVO: Aplicar el límite máximo a ambos calendarios
+        // 2. Aplicar el límite máximo a ambos calendarios
         fechaInicio.setAttribute("max", fechaMaxima);
         fechaFin.setAttribute("max", fechaMaxima);
 
