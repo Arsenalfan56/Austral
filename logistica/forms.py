@@ -63,7 +63,6 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
 
     class Meta:
         model = DiagnosticoPredictivo
-        # 🔧 VOLVEMOS A INCLUIR 'codigo_orden' AQUÍ
         fields = ['equipo', 'codigo_orden', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin']
         widgets = {
             'cliente': forms.Select(attrs={'id': 'id_cliente', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
@@ -83,6 +82,27 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
         self.fields['codigo_orden'] = forms.CharField(
             required=False, widget=forms.HiddenInput(attrs={'id': 'id_codigo_orden'})
         )
+
+        # 🔧 PRE-CARGAR DATOS SI ESTAMOS EDITANDO O HAY DATOS INICIALES
+        equipo_valor = None
+        if self.instance and self.instance.equipo:
+            equipo_valor = f"{self.instance.equipo}|{self.instance.cliente}|{self.instance.codigo_orden or ''}"
+        elif self.initial.get('equipo'):
+            equipo_valor = self.initial.get('equipo')
+            
+        if equipo_valor:
+            partes = equipo_valor.split('|')
+            equipo = partes[0]
+            cliente = partes[1] if len(partes) > 1 else None
+            codigo = partes[2] if len(partes) > 2 else None
+            
+            if cliente:
+                if RegistroCalibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_orden=codigo).exists():
+                    self.fields['cliente'].initial = cliente
+                    self.fields['servicio'].initial = 'calibracion'
+                elif OrdenVibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_orden=codigo).exists():
+                    self.fields['cliente'].initial = cliente
+                    self.fields['servicio'].initial = 'vibracion'
 
         if self.instance and self.instance.fecha_inicio:
             self.fields['fecha_fin'].widget.attrs['min'] = self.instance.fecha_inicio.strftime('%Y-%m-%dT%H:%M')
@@ -109,7 +129,7 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
             codigo = partes[2] if len(partes) > 2 else None
             
             cleaned_data['equipo'] = equipo
-            cleaned_data['codigo_orden'] = codigo # 🔧 ASIGNAMOS EL CÓDIGO EXTRAÍDO
+            cleaned_data['codigo_orden'] = codigo
 
             existe_diagnostico = DiagnosticoPredictivo.objects.filter(
                 equipo=equipo, 
@@ -155,7 +175,6 @@ class RegistroInformeForm(forms.ModelForm):
 
     class Meta:
         model = RegistroInforme
-        # 🔧 VOLVEMOS A INCLUIR 'codigo_orden' AQUÍ
         fields = ['equipo', 'codigo_orden', 'cliente', 'servicio', 'hora_inicio', 'hora_fin']
         widgets = {
             'cliente': forms.Select(attrs={'id': 'id_cliente_informe', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
@@ -179,8 +198,8 @@ class RegistroInformeForm(forms.ModelForm):
         equipo_valor = None
         if self.instance and self.instance.equipo:
             equipo_valor = f"{self.instance.equipo}|{self.instance.cliente}|{self.instance.codigo_orden or ''}"
-        elif self.data.get('equipo'):
-            equipo_valor = self.data.get('equipo')
+        elif self.initial.get('equipo'):
+            equipo_valor = self.initial.get('equipo')
         
         if equipo_valor:
             partes = equipo_valor.split('|')
@@ -188,6 +207,15 @@ class RegistroInformeForm(forms.ModelForm):
             cliente = partes[1] if len(partes) > 1 else None
             codigo = partes[2] if len(partes) > 2 else None
             
+            # 🔧 PRE-CARGAR CLIENTE Y SERVICIO
+            if cliente:
+                if RegistroCalibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_orden=codigo).exists():
+                    self.fields['cliente'].initial = cliente
+                    self.fields['servicio'].initial = 'calibracion'
+                elif OrdenVibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_orden=codigo).exists():
+                    self.fields['cliente'].initial = cliente
+                    self.fields['servicio'].initial = 'vibracion'
+
             qs = DiagnosticoPredictivo.objects.filter(equipo=equipo, fecha_fin__isnull=False)
             if cliente:
                 qs = qs.filter(cliente=cliente)
@@ -221,7 +249,7 @@ class RegistroInformeForm(forms.ModelForm):
             codigo = partes[2] if len(partes) > 2 else None
             
             cleaned_data['equipo'] = equipo
-            cleaned_data['codigo_orden'] = codigo # 🔧 ASIGNAMOS EL CÓDIGO EXTRAÍDO
+            cleaned_data['codigo_orden'] = codigo
 
             existe_informe = RegistroInforme.objects.filter(
                 equipo=equipo, 
