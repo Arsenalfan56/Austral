@@ -6,20 +6,14 @@ from django.utils import timezone
 import re
 from .models import RegistroCalibracion, OrdenVibracion, DiagnosticoPredictivo, RegistroInforme
 
-# ==========================================
-# FORMULARIOS EXISTENTES (Modelo)
-# ==========================================
-
 class RegistroCalibracionForm(forms.ModelForm):
     class Meta:
         model = RegistroCalibracion
-        # 🔧 CORREGIDO: Se listan los campos explícitamente para evitar incluir 'codigo_orden' y 'es_efectiva'
         fields = ['equipo', 'cliente', 'tiene_precision', 'tiene_confiabilidad', 'cumple_estandares']
 
 class OrdenVibracionForm(forms.ModelForm):
     class Meta:
         model = OrdenVibracion
-        # 🔧 CORREGIDO: Se listan los campos explícitamente para evitar incluir 'codigo_orden' y 'es_efectiva'
         fields = ['equipo', 'cliente', 'diagnostico_completo', 'cumple_estandares', 'registro_estructurado']
 
 def _construir_opciones_equipos_y_clientes():
@@ -69,8 +63,8 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
 
     class Meta:
         model = DiagnosticoPredictivo
-        # 🔧 CORREGIDO: Se eliminó 'codigo_orden' de la lista
-        fields = ['equipo', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin']
+        # 🔧 VOLVEMOS A INCLUIR 'codigo_orden' AQUÍ
+        fields = ['equipo', 'codigo_orden', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin']
         widgets = {
             'cliente': forms.Select(attrs={'id': 'id_cliente', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
             'servicio': forms.Select(attrs={'id': 'id_servicio', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
@@ -86,7 +80,6 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
             widget=forms.Select(attrs={'id': 'id_equipo', 'onchange': 'actualizarClienteYServicio(this.value);'})
         )
         
-        # 🔧 El campo oculto se sigue inyectando manualmente aquí, no depende del modelo directo
         self.fields['codigo_orden'] = forms.CharField(
             required=False, widget=forms.HiddenInput(attrs={'id': 'id_codigo_orden'})
         )
@@ -116,7 +109,7 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
             codigo = partes[2] if len(partes) > 2 else None
             
             cleaned_data['equipo'] = equipo
-            cleaned_data['codigo_orden'] = codigo
+            cleaned_data['codigo_orden'] = codigo # 🔧 ASIGNAMOS EL CÓDIGO EXTRAÍDO
 
             existe_diagnostico = DiagnosticoPredictivo.objects.filter(
                 equipo=equipo, 
@@ -162,8 +155,8 @@ class RegistroInformeForm(forms.ModelForm):
 
     class Meta:
         model = RegistroInforme
-        # 🔧 CORREGIDO: Se eliminó 'codigo_orden' de la lista
-        fields = ['equipo', 'cliente', 'servicio', 'hora_inicio', 'hora_fin']
+        # 🔧 VOLVEMOS A INCLUIR 'codigo_orden' AQUÍ
+        fields = ['equipo', 'codigo_orden', 'cliente', 'servicio', 'hora_inicio', 'hora_fin']
         widgets = {
             'cliente': forms.Select(attrs={'id': 'id_cliente_informe', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
             'servicio': forms.Select(attrs={'id': 'id_servicio_informe', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
@@ -179,7 +172,6 @@ class RegistroInformeForm(forms.ModelForm):
             widget=forms.Select(attrs={'id': 'id_equipo_informe', 'onchange': 'actualizarClienteYServicioInforme(this.value); verificarDiagnostico(this.value);'})
         )
         
-        # 🔧 El campo oculto se sigue inyectando manualmente aquí
         self.fields['codigo_orden'] = forms.CharField(
             required=False, widget=forms.HiddenInput(attrs={'id': 'id_codigo_orden_informe'})
         )
@@ -229,7 +221,7 @@ class RegistroInformeForm(forms.ModelForm):
             codigo = partes[2] if len(partes) > 2 else None
             
             cleaned_data['equipo'] = equipo
-            cleaned_data['codigo_orden'] = codigo
+            cleaned_data['codigo_orden'] = codigo # 🔧 ASIGNAMOS EL CÓDIGO EXTRAÍDO
 
             existe_informe = RegistroInforme.objects.filter(
                 equipo=equipo, 
