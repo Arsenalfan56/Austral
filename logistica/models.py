@@ -6,8 +6,7 @@ from django.core.validators import RegexValidator
 import qrcode
 from io import BytesIO
 from django.core.files import File
-import random  # 🔧 IMPORTANTE: Importado para generar el código aleatorio
-
+import random
 
 # ==========================================
 # MODELOS ORIGINALES (Equipos, QR, Perfil)
@@ -46,7 +45,7 @@ class Equipo(models.Model):
     codigo_serial = models.CharField(
         max_length=5, 
         unique=True, 
-        verbose_name="Código Serial",
+        verbose_name="Código Serial (Equipo Base)",
         validators=[
             RegexValidator(
                 regex=r'^\d{5}$',
@@ -96,7 +95,7 @@ class PerfilUsuario(models.Model):
 
 
 # ==========================================
-# MODELOS NUEVOS PARA EL CAPITULO IV
+# MODELOS DE ÓRDENES
 # ==========================================
 
 class RegistroCalibracion(models.Model):
@@ -124,17 +123,8 @@ class RegistroCalibracion(models.Model):
 
     equipo = models.CharField(max_length=100, choices=OPCIONES_EQUIPO_CALIBRACION, verbose_name="Equipo", default='transmisor_presion')
     
-    codigo_serial = models.CharField(
-        max_length=5,
-        verbose_name="Código Serial",
-        validators=[
-            RegexValidator(
-                regex=r'^\d{5}$',
-                message='El código serial debe contener exactamente 5 números.',
-                code='invalid_serial'
-            )
-        ]
-    )
+    # 🔧 ELIMINAMOS EL CODIGO SERIAL Y AGREGAMOS EL CÓDIGO DE ORDEN GENERADO
+    codigo_orden = models.CharField(max_length=5, unique=True, editable=False, blank=True, null=True, verbose_name="Código de Orden")
     
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE_CALIBRACION, verbose_name="Cliente", default='pdvsa')
     
@@ -145,6 +135,13 @@ class RegistroCalibracion(models.Model):
     es_efectiva = models.BooleanField(default=False, editable=False)
 
     def save(self, *args, **kwargs):
+        # Generación del código aleatorio
+        if not self.codigo_orden:
+            nuevo_codigo = str(random.randint(10000, 99999))
+            while RegistroCalibracion.objects.filter(codigo_orden=nuevo_codigo).exists():
+                nuevo_codigo = str(random.randint(10000, 99999))
+            self.codigo_orden = nuevo_codigo
+
         if self.tiene_precision and self.tiene_confiabilidad and self.cumple_estandares:
             self.es_efectiva = True
         else:
@@ -152,7 +149,7 @@ class RegistroCalibracion(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.get_equipo_display()} - {self.get_cliente_display()} - S/N {self.codigo_serial or 'N/A'}"
+        return f"{self.get_equipo_display()} - {self.get_cliente_display()} - Orden: {self.codigo_orden or 'N/A'}"
 
     class Meta:
         verbose_name = "Registro de Calibración"
@@ -184,17 +181,8 @@ class OrdenVibracion(models.Model):
 
     equipo = models.CharField(max_length=100, choices=OPCIONES_EQUIPO_VIBRACION, verbose_name="Equipo", default='bently_nevada')
     
-    codigo_serial = models.CharField(
-        max_length=5,
-        verbose_name="Código Serial",
-        validators=[
-            RegexValidator(
-                regex=r'^\d{5}$',
-                message='El código serial debe contener exactamente 5 números.',
-                code='invalid_serial'
-            )
-        ]
-    )
+    # 🔧 ELIMINAMOS EL CODIGO SERIAL Y AGREGAMOS EL CÓDIGO DE ORDEN GENERADO
+    codigo_orden = models.CharField(max_length=5, unique=True, editable=False, blank=True, null=True, verbose_name="Código de Orden")
     
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE_VIBRACION, verbose_name="Cliente", default='pdvsa')
 
@@ -205,6 +193,13 @@ class OrdenVibracion(models.Model):
     es_efectiva = models.BooleanField(default=False, editable=False, verbose_name="¿Orden Efectiva?")
 
     def save(self, *args, **kwargs):
+        # Generación del código aleatorio
+        if not self.codigo_orden:
+            nuevo_codigo = str(random.randint(10000, 99999))
+            while OrdenVibracion.objects.filter(codigo_orden=nuevo_codigo).exists():
+                nuevo_codigo = str(random.randint(10000, 99999))
+            self.codigo_orden = nuevo_codigo
+
         if self.diagnostico_completo and self.cumple_estandares and self.registro_estructurado:
             self.es_efectiva = True
         else:
@@ -212,20 +207,14 @@ class OrdenVibracion(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.get_equipo_display()} - {self.get_cliente_display()} - S/N {self.codigo_serial or 'N/A'}"
+        return f"{self.get_equipo_display()} - {self.get_cliente_display()} - Orden: {self.codigo_orden or 'N/A'}"
 
     class Meta:
         verbose_name = "Orden de Vibración"
         verbose_name_plural = "Órdenes de Vibración"
 
 
-# ==========================================
-# MODELO PARA DIAGNÓSTICO PREDICTIVO
-# ==========================================
-
 class DiagnosticoPredictivo(models.Model):
-    """Modelo para diagnósticos predictivos de equipos con control de tiempo"""
-    
     OPCIONES_CLIENTE = [
         ('pdvsa', 'PDVSA'),
         ('pequiven', 'Pequiven'),
@@ -241,42 +230,15 @@ class DiagnosticoPredictivo(models.Model):
         ('vibracion', 'Orden de Vibración'),
     ]
 
-    # 🔧 NUEVO CAMPO: Código de Orden aleatorio
-    codigo_orden = models.CharField(
-        max_length=5, 
-        unique=True, 
-        editable=False, 
-        blank=True, 
-        null=True,
-        verbose_name="Código de Orden"
-    )
-
+    codigo_orden = models.CharField(max_length=5, unique=True, editable=False, blank=True, null=True, verbose_name="Código de Orden")
     equipo = models.CharField(max_length=150, verbose_name="Equipo")
-    
-    codigo_serial = models.CharField(
-        max_length=5, 
-        verbose_name="Código Serial Original", 
-        blank=True, 
-        null=True,
-        validators=[
-            RegexValidator(
-                regex=r'^\d{5}$',
-                message='El código serial debe contener exactamente 5 números.',
-                code='invalid_serial'
-            )
-        ]
-    )
-    
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE, verbose_name="Cliente", default='pdvsa')
     servicio = models.CharField(max_length=20, choices=OPCIONES_SERVICIO, verbose_name="Servicio", default='calibracion')
-
-    fecha_inicio = models.DateTimeField(verbose_name="Fecha y Hora de Inicio", help_text="Marque el día y la hora exacta en que comenzó el diagnóstico.")
-    fecha_fin = models.DateTimeField(verbose_name="Fecha y Hora de Fin", help_text="Marque el día y la hora en que finalizó el diagnóstico.")
-
+    fecha_inicio = models.DateTimeField(verbose_name="Fecha y Hora de Inicio")
+    fecha_fin = models.DateTimeField(verbose_name="Fecha y Hora de Fin")
     tiempo_total_minutos = models.FloatField(default=0, editable=False, verbose_name="Tiempo total (Minutos)")
 
     def save(self, *args, **kwargs):
-        # 🔧 Generación del código aleatorio de 5 dígitos
         if not self.codigo_orden:
             nuevo_codigo = str(random.randint(10000, 99999))
             while DiagnosticoPredictivo.objects.filter(codigo_orden=nuevo_codigo).exists():
@@ -291,20 +253,14 @@ class DiagnosticoPredictivo(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Orden {self.codigo_orden} - {self.equipo}"
+        return f"Diagnóstico {self.codigo_orden} - {self.equipo}"
 
     class Meta:
         verbose_name = "Diagnóstico Predictivo"
         verbose_name_plural = "Diagnósticos Predictivos"
 
 
-# ==========================================
-# MODELO PARA REGISTRO DE INFORMES (KPI DINÁMICO)
-# ==========================================
-
 class RegistroInforme(models.Model):
-    """Modelo para registrar el tiempo de generación de informes"""
-    
     OPCIONES_CLIENTE = [
         ('pdvsa', 'PDVSA'),
         ('pequiven', 'Pequiven'),
@@ -320,44 +276,17 @@ class RegistroInforme(models.Model):
         ('vibracion', 'Orden de Vibración'),
     ]
 
-    # 🔧 NUEVO CAMPO: Código de Orden aleatorio
-    codigo_orden = models.CharField(
-        max_length=5, 
-        unique=True, 
-        editable=False, 
-        blank=True, 
-        null=True,
-        verbose_name="Código de Orden"
-    )
-
+    codigo_orden = models.CharField(max_length=5, unique=True, editable=False, blank=True, null=True, verbose_name="Código de Orden")
     titulo = models.CharField(max_length=200, verbose_name="Título del informe", editable=False, blank=True)
     equipo = models.CharField(max_length=150, verbose_name="Equipo", blank=True)
-    
-    codigo_serial = models.CharField(
-        max_length=5, 
-        verbose_name="Código Serial Original",
-        validators=[
-            RegexValidator(
-                regex=r'^\d{5}$',
-                message='El código serial debe contener exactamente 5 números.',
-                code='invalid_serial'
-            )
-        ]
-    )
-    
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE, verbose_name="Cliente", default='pdvsa')
     servicio = models.CharField(max_length=20, choices=OPCIONES_SERVICIO, verbose_name="Servicio", default='calibracion')
-    
-    diagnostico_previo = models.ForeignKey(
-        DiagnosticoPredictivo, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Diagnóstico Previo"
-    )
-
+    diagnostico_previo = models.ForeignKey(DiagnosticoPredictivo, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Diagnóstico Previo")
     hora_inicio = models.DateTimeField(default=timezone.now, verbose_name="Hora de inicio")
     hora_fin = models.DateTimeField(verbose_name="Hora de fin")
     tiempo_generacion_horas = models.FloatField(default=0, editable=False, verbose_name="Tiempo de generación (h)")
 
     def save(self, *args, **kwargs):
-        # 🔧 Generación del código aleatorio de 5 dígitos
         if not self.codigo_orden:
             nuevo_codigo = str(random.randint(10000, 99999))
             while RegistroInforme.objects.filter(codigo_orden=nuevo_codigo).exists():
