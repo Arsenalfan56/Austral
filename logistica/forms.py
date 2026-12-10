@@ -11,18 +11,16 @@ from .models import RegistroCalibracion, OrdenVibracion, DiagnosticoPredictivo, 
 # ==========================================
 
 class RegistroCalibracionForm(forms.ModelForm):
-    # 🔧 SE ELIMINÓ LA DEFINICIÓN MANUAL DE 'codigo_serial'
-    
     class Meta:
         model = RegistroCalibracion
-        fields = '__all__'
+        # 🔧 CORREGIDO: Se listan los campos explícitamente para evitar incluir 'codigo_orden' y 'es_efectiva'
+        fields = ['equipo', 'cliente', 'tiene_precision', 'tiene_confiabilidad', 'cumple_estandares']
 
 class OrdenVibracionForm(forms.ModelForm):
-    # 🔧 SE ELIMINÓ LA DEFINICIÓN MANUAL DE 'codigo_serial'
-    
     class Meta:
         model = OrdenVibracion
-        fields = '__all__'
+        # 🔧 CORREGIDO: Se listan los campos explícitamente para evitar incluir 'codigo_orden' y 'es_efectiva'
+        fields = ['equipo', 'cliente', 'diagnostico_completo', 'cumple_estandares', 'registro_estructurado']
 
 def _construir_opciones_equipos_y_clientes():
     combinaciones = set()
@@ -71,8 +69,8 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
 
     class Meta:
         model = DiagnosticoPredictivo
-        # 🔧 Cambiamos 'codigo_serial' por 'codigo_orden'
-        fields = ['equipo', 'codigo_orden', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin']
+        # 🔧 CORREGIDO: Se eliminó 'codigo_orden' de la lista
+        fields = ['equipo', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin']
         widgets = {
             'cliente': forms.Select(attrs={'id': 'id_cliente', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
             'servicio': forms.Select(attrs={'id': 'id_servicio', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
@@ -88,7 +86,7 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
             widget=forms.Select(attrs={'id': 'id_equipo', 'onchange': 'actualizarClienteYServicio(this.value);'})
         )
         
-        # 🔧 Cambiamos el ID del input oculto a 'id_codigo_orden'
+        # 🔧 El campo oculto se sigue inyectando manualmente aquí, no depende del modelo directo
         self.fields['codigo_orden'] = forms.CharField(
             required=False, widget=forms.HiddenInput(attrs={'id': 'id_codigo_orden'})
         )
@@ -164,8 +162,8 @@ class RegistroInformeForm(forms.ModelForm):
 
     class Meta:
         model = RegistroInforme
-        # 🔧 Cambiamos 'codigo_serial' por 'codigo_orden'
-        fields = ['equipo', 'codigo_orden', 'cliente', 'servicio', 'hora_inicio', 'hora_fin']
+        # 🔧 CORREGIDO: Se eliminó 'codigo_orden' de la lista
+        fields = ['equipo', 'cliente', 'servicio', 'hora_inicio', 'hora_fin']
         widgets = {
             'cliente': forms.Select(attrs={'id': 'id_cliente_informe', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
             'servicio': forms.Select(attrs={'id': 'id_servicio_informe', 'style': 'pointer-events: none; background-color: #e9ecef;'}),
@@ -181,7 +179,7 @@ class RegistroInformeForm(forms.ModelForm):
             widget=forms.Select(attrs={'id': 'id_equipo_informe', 'onchange': 'actualizarClienteYServicioInforme(this.value); verificarDiagnostico(this.value);'})
         )
         
-        # 🔧 Cambiamos el ID del input oculto a 'id_codigo_orden_informe'
+        # 🔧 El campo oculto se sigue inyectando manualmente aquí
         self.fields['codigo_orden'] = forms.CharField(
             required=False, widget=forms.HiddenInput(attrs={'id': 'id_codigo_orden_informe'})
         )
