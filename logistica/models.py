@@ -122,12 +122,8 @@ class RegistroCalibracion(models.Model):
     ]
 
     equipo = models.CharField(max_length=100, choices=OPCIONES_EQUIPO_CALIBRACION, verbose_name="Equipo", default='transmisor_presion')
-    
-    # 🔧 ELIMINAMOS EL CODIGO SERIAL Y AGREGAMOS EL CÓDIGO DE ORDEN GENERADO
     codigo_orden = models.CharField(max_length=5, unique=True, editable=False, blank=True, null=True, verbose_name="Código de Orden")
-    
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE_CALIBRACION, verbose_name="Cliente", default='pdvsa')
-    
     tiene_precision = models.BooleanField(default=False, verbose_name="¿Tiene precisión?")
     tiene_confiabilidad = models.BooleanField(default=False, verbose_name="¿Tiene confiabilidad?")
     cumple_estandares = models.BooleanField(default=False, verbose_name="¿Cumple estándares?")
@@ -135,7 +131,6 @@ class RegistroCalibracion(models.Model):
     es_efectiva = models.BooleanField(default=False, editable=False)
 
     def save(self, *args, **kwargs):
-        # Generación del código aleatorio
         if not self.codigo_orden:
             nuevo_codigo = str(random.randint(10000, 99999))
             while RegistroCalibracion.objects.filter(codigo_orden=nuevo_codigo).exists():
@@ -180,12 +175,8 @@ class OrdenVibracion(models.Model):
     ]
 
     equipo = models.CharField(max_length=100, choices=OPCIONES_EQUIPO_VIBRACION, verbose_name="Equipo", default='bently_nevada')
-    
-    # 🔧 ELIMINAMOS EL CODIGO SERIAL Y AGREGAMOS EL CÓDIGO DE ORDEN GENERADO
     codigo_orden = models.CharField(max_length=5, unique=True, editable=False, blank=True, null=True, verbose_name="Código de Orden")
-    
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE_VIBRACION, verbose_name="Cliente", default='pdvsa')
-
     diagnostico_completo = models.BooleanField(default=False, verbose_name="¿El diagnóstico está completo?")
     cumple_estandares = models.BooleanField(default=False, verbose_name="¿Cumple con los estándares establecidos?")
     registro_estructurado = models.BooleanField(default=False, verbose_name="¿El técnico realizó un registro estructurado del servicio?")
@@ -193,7 +184,6 @@ class OrdenVibracion(models.Model):
     es_efectiva = models.BooleanField(default=False, editable=False, verbose_name="¿Orden Efectiva?")
 
     def save(self, *args, **kwargs):
-        # Generación del código aleatorio
         if not self.codigo_orden:
             nuevo_codigo = str(random.randint(10000, 99999))
             while OrdenVibracion.objects.filter(codigo_orden=nuevo_codigo).exists():
@@ -230,7 +220,9 @@ class DiagnosticoPredictivo(models.Model):
         ('vibracion', 'Orden de Vibración'),
     ]
 
-    codigo_orden = models.CharField(max_length=5, unique=True, editable=False, blank=True, null=True, verbose_name="Código de Orden")
+    # 🔧 AQUÍ QUITAMOS 'editable=False' PARA QUE EL FORMULARIO LO PUEDA GUARDAR
+    codigo_orden = models.CharField(max_length=5, unique=True, blank=True, null=True, verbose_name="Código de Orden")
+    
     equipo = models.CharField(max_length=150, verbose_name="Equipo")
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE, verbose_name="Cliente", default='pdvsa')
     servicio = models.CharField(max_length=20, choices=OPCIONES_SERVICIO, verbose_name="Servicio", default='calibracion')
@@ -239,6 +231,7 @@ class DiagnosticoPredictivo(models.Model):
     tiempo_total_minutos = models.FloatField(default=0, editable=False, verbose_name="Tiempo total (Minutos)")
 
     def save(self, *args, **kwargs):
+        # Solo genera un código si es que viene vacío (por seguridad)
         if not self.codigo_orden:
             nuevo_codigo = str(random.randint(10000, 99999))
             while DiagnosticoPredictivo.objects.filter(codigo_orden=nuevo_codigo).exists():
@@ -276,7 +269,9 @@ class RegistroInforme(models.Model):
         ('vibracion', 'Orden de Vibración'),
     ]
 
-    codigo_orden = models.CharField(max_length=5, unique=True, editable=False, blank=True, null=True, verbose_name="Código de Orden")
+    # 🔧 AQUÍ TAMBIÉN QUITAMOS 'editable=False'
+    codigo_orden = models.CharField(max_length=5, unique=True, blank=True, null=True, verbose_name="Código de Orden")
+    
     titulo = models.CharField(max_length=200, verbose_name="Título del informe", editable=False, blank=True)
     equipo = models.CharField(max_length=150, verbose_name="Equipo", blank=True)
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE, verbose_name="Cliente", default='pdvsa')
