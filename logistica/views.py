@@ -1,5 +1,4 @@
 # logistica/views.py
-# logistica/views.py
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
@@ -28,17 +27,18 @@ def dashboard_bi(request):
     ordenes_completadas = total_ordenes
     ordenes_pendientes = 0
     
-    tiempo_promedio = OrdenVibracion.objects.filter(
-        tiempo_diagnostico_min__gt=0
-    ).aggregate(prom=Avg('tiempo_diagnostico_min'))['prom'] or 0
+    # Nota: tiempo_diagnostico_min fue reemplazado por tiempo_total_minutos en el modelo actual
+    tiempo_promedio = DiagnosticoPredictivo.objects.filter(
+        tiempo_total_minutos__gt=0
+    ).aggregate(prom=Avg('tiempo_total_minutos'))['prom'] or 0
     
     context = {
         'totales': {
             'equipos': total_equipos,
             'calibraciones': total_calibraciones,
             'ordenes': total_ordenes,
-            'diagnosticos': 0,
-            'informes': 0,
+            'diagnosticos': DiagnosticoPredictivo.objects.count(),
+            'informes': 0, # Ajustar si aplica
         },
         'porcentaje_efectivas': porcentaje_efectivas,
         'calib_efectivas': calib_efectivas,
@@ -136,56 +136,56 @@ def registro_exitoso(request):
 # ==========================================
 def obtener_cliente_por_equipo(request):
     """
-    Vista AJAX que devuelve el cliente, servicio y código serial asociado a un equipo.
-    El parámetro 'equipo' viene como 'equipo|cliente|codigo_serial'.
+    Vista AJAX que devuelve el cliente, servicio y código de orden asociado a un equipo.
+    El parámetro 'equipo' viene como 'equipo|cliente|codigo_orden'.
     """
     equipo_param = request.GET.get('equipo', None)
     if not equipo_param:
         return JsonResponse({'cliente': None, 'servicio': None, 'error': 'No se proporcionó un equipo'}, status=400)
     
-    # Parsear "equipo|cliente|codigo_serial"
+    # Parsear "equipo|cliente|codigo_orden"
     partes = equipo_param.split('|')
     equipo = partes[0] if len(partes) > 0 else None
     cliente_esperado = partes[1] if len(partes) > 1 else None
-    serial_esperado = partes[2] if len(partes) > 2 else None
+    codigo_esperado = partes[2] if len(partes) > 2 else None
     
-    # 1. Buscar en RegistroCalibracion
+    # 1. Buscar en RegistroCalibracion usando codigo_orden
     qs_calibracion = RegistroCalibracion.objects.filter(equipo=equipo)
     if cliente_esperado:
         qs_calibracion = qs_calibracion.filter(cliente=cliente_esperado)
-    if serial_esperado:
-        qs_calibracion = qs_calibracion.filter(codigo_serial=serial_esperado)
+    if codigo_esperado:
+        qs_calibracion = qs_calibracion.filter(codigo_orden=codigo_esperado)
     registro = qs_calibracion.first()
     if registro:
         return JsonResponse({
             'cliente': registro.cliente,
             'servicio': 'calibracion',
-            'codigo_serial': registro.codigo_serial,
+            'codigo_orden': registro.codigo_orden,
             'origen': 'calibracion'
         })
     
-    # 2. Buscar en OrdenVibracion
+    # 2. Buscar en OrdenVibracion usando codigo_orden
     qs_vibracion = OrdenVibracion.objects.filter(equipo=equipo)
     if cliente_esperado:
         qs_vibracion = qs_vibracion.filter(cliente=cliente_esperado)
-    if serial_esperado:
-        qs_vibracion = qs_vibracion.filter(codigo_serial=serial_esperado)
+    if codigo_esperado:
+        qs_vibracion = qs_vibracion.filter(codigo_orden=codigo_esperado)
     orden = qs_vibracion.first()
     if orden:
         return JsonResponse({
             'cliente': orden.cliente,
             'servicio': 'vibracion',
-            'codigo_serial': orden.codigo_serial,
+            'codigo_orden': orden.codigo_orden,
             'origen': 'vibracion'
         })
     
-    # 3. Fallback: buscar sin serial
+    # 3. Fallback: buscar sin codigo de orden
     registro = RegistroCalibracion.objects.filter(equipo=equipo).first()
     if registro:
         return JsonResponse({
             'cliente': registro.cliente,
             'servicio': 'calibracion',
-            'codigo_serial': registro.codigo_serial,
+            'codigo_orden': registro.codigo_orden,
             'origen': 'calibracion'
         })
     
@@ -194,7 +194,7 @@ def obtener_cliente_por_equipo(request):
         return JsonResponse({
             'cliente': orden.cliente,
             'servicio': 'vibracion',
-            'codigo_serial': orden.codigo_serial,
+            'codigo_orden': orden.codigo_orden,
             'origen': 'vibracion'
         })
     
@@ -202,36 +202,30 @@ def obtener_cliente_por_equipo(request):
 
 
 # ==========================================
-# 4. VISTA AJAX PARA VERIFICAR DIAGNÓSTICO (CORREGIDA)
+# 4. VISTA AJAX PARA VERIFICAR DIAGNÓSTICO
 # ==========================================
 def obtener_diagnostico(request):
     """
-    Vista AJAX que verifica si un equipo (identificado por equipo+cliente+serial)
+    Vista AJAX que verifica si un equipo (identificado por equipo+cliente+codigo_orden)
     tiene un Diagnóstico Predictivo con fecha_fin.
-    
-    CORRECCIÓN: Busca tanto por el código del equipo (ej: "transmisor_temperatura")
-    como por el nombre visible (ej: "Transmisor de temperatura"), ya que el campo
-    'equipo' en DiagnosticoPredictivo es un CharField libre y puede guardar cualquiera
-    de los dos formatos.
     """
     equipo_param = request.GET.get('equipo', None)
     if not equipo_param:
         return JsonResponse({'tiene_diagnostico': False, 'error': 'No se proporcionó un equipo'}, status=400)
     
-    # Parsear "equipo|cliente|codigo_serial"
+    # Parsear "equipo|cliente|codigo_orden"
     partes = equipo_param.split('|')
     equipo_codigo = partes[0] if len(partes) > 0 else None
     cliente = partes[1] if len(partes) > 1 else None
-    serial = partes[2] if len(partes) > 2 else None
+    codigo_orden = partes[2] if len(partes) > 2 else None
     
-    # 🔧 CORRECCIÓN CLAVE: Convertir el código al nombre visible
-    # Los mapas de opciones nos dan la relación código -> nombre visible
+    # Convertir el código del equipo al nombre visible
     mapa_equipos = {}
     mapa_equipos.update(dict(RegistroCalibracion.OPCIONES_EQUIPO_CALIBRACION))
     mapa_equipos.update(dict(OrdenVibracion.OPCIONES_EQUIPO_VIBRACION))
     equipo_nombre = mapa_equipos.get(equipo_codigo, equipo_codigo)
     
-    # 🔧 Búsqueda flexible: por código O por nombre visible
+    # Búsqueda por código o por nombre visible
     qs = DiagnosticoPredictivo.objects.filter(
         Q(equipo=equipo_codigo) | Q(equipo=equipo_nombre),
         fecha_fin__isnull=False
@@ -240,16 +234,13 @@ def obtener_diagnostico(request):
     if cliente:
         qs = qs.filter(cliente=cliente)
     
-    # 🔧 Buscar el serial de forma flexible (con o sin espacios)
-    if serial:
-        qs = qs.filter(
-            Q(codigo_serial=serial) | 
-            Q(codigo_serial__iexact=serial.strip())
-        )
+    # 🔧 BUSCAMOS POR codigo_orden EN LUGAR DE codigo_serial
+    if codigo_orden:
+        qs = qs.filter(codigo_orden=codigo_orden)
     
     ultimo_diagnostico = qs.order_by('-fecha_fin').first()
     
-    # 🔧 Fallback: si no se encuentra con serial, intentar sin él
+    # Fallback si no encuentra
     if not ultimo_diagnostico:
         qs_fallback = DiagnosticoPredictivo.objects.filter(
             Q(equipo=equipo_codigo) | Q(equipo=equipo_nombre),
@@ -266,17 +257,12 @@ def obtener_diagnostico(request):
             'debug_equipo_encontrado': ultimo_diagnostico.equipo,
         })
     else:
-        # 🔧 DEBUG: Devolver todos los diagnósticos existentes para depuración
-        todos = list(DiagnosticoPredictivo.objects.values(
-            'id', 'equipo', 'cliente', 'codigo_serial', 'fecha_fin'
-        ))
         return JsonResponse({
             'tiene_diagnostico': False,
             'debug_buscado': {
                 'equipo_codigo': equipo_codigo,
                 'equipo_nombre': equipo_nombre,
                 'cliente': cliente,
-                'serial': serial,
-            },
-            'debug_existentes': todos,
+                'codigo_orden': codigo_orden,
+            }
         })
