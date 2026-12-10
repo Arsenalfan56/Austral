@@ -157,3 +157,8 @@ class RegistroInformeAdmin(admin.ModelAdmin):
     def fecha_inicio_display(self, obj):
         return obj.hora_inicio
     fecha_inicio_display.short_description = "Fecha y Hora Inicio"
+
+    # 🔧 ¡AQUÍ ESTÁ LA SOLUCIÓN! Faltaba esta función
+    def fecha_fin_display(self, obj):
+        return obj.hora_fin
+    fecha_fin_display.short_description = "Fecha y Hora Fin"
