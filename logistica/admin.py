@@ -15,9 +15,6 @@ from .forms import (
     RegistroCalibracionForm, OrdenVibracionForm
 )
 
-# ==========================================
-# 1. CONFIGURACIÓN DE LA FOTO DE PERFIL
-# ==========================================
 class PerfilUsuarioInline(admin.StackedInline):
     model = PerfilUsuario
     can_delete = False
@@ -38,13 +35,9 @@ admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
 
 
-# ==========================================
-# 2. REGISTROS NORMALES (CAPITULO IV)
-# ==========================================
 @admin.register(RegistroCalibracion)
 class RegistroCalibracionAdmin(admin.ModelAdmin):
     form = RegistroCalibracionForm
-    # 🔧 CAMBIAMOS codigo_serial POR codigo_orden
     list_display = ('equipo', 'codigo_orden', 'cliente', 'tiene_precision', 'tiene_confiabilidad', 'cumple_estandares', 'es_efectiva')
     list_editable = ('tiene_precision', 'tiene_confiabilidad', 'cumple_estandares')
     list_filter = ('es_efectiva', 'cliente')
@@ -77,7 +70,6 @@ class RegistroCalibracionAdmin(admin.ModelAdmin):
 @admin.register(OrdenVibracion)
 class OrdenVibracionAdmin(admin.ModelAdmin):
     form = OrdenVibracionForm
-    # 🔧 CAMBIAMOS codigo_serial POR codigo_orden
     list_display = (
         'equipo', 
         'codigo_orden', 
@@ -121,14 +113,12 @@ class DiagnosticoPredictivoAdmin(admin.ModelAdmin):
     form = DiagnosticoPredictivoForm
     list_display = ('codigo_orden', 'equipo', 'cliente', 'servicio', 'fecha_inicio', 'fecha_fin', 'tiempo_total_minutos')
     list_filter = ('cliente', 'servicio', 'fecha_inicio')
-    search_fields = ('equipo', 'cliente', 'codigo_orden') # 🔧 ACTUALIZADO
-    readonly_fields = ('tiempo_total_minutos', 'codigo_orden')
+    search_fields = ('equipo', 'cliente', 'codigo_orden')
+    # 🔧 QUITAMOS 'codigo_orden' DE readonly_fields
+    readonly_fields = ('tiempo_total_minutos',) 
     date_hierarchy = 'fecha_inicio'
 
 
-# ==========================================
-# 3. ADMIN DE REGISTROS DE INFORMES (KPI DINÁMICO)
-# ==========================================
 @admin.register(RegistroInforme)
 class RegistroInformeAdmin(admin.ModelAdmin):
     form = RegistroInformeForm
@@ -144,9 +134,10 @@ class RegistroInformeAdmin(admin.ModelAdmin):
         'tiempo_generacion_horas'
     )
     list_filter = ('cliente', 'servicio', 'hora_inicio')
-    search_fields = ('titulo', 'equipo', 'cliente', 'codigo_orden') # 🔧 ACTUALIZADO
+    search_fields = ('titulo', 'equipo', 'cliente', 'codigo_orden')
     
-    readonly_fields = ('tiempo_generacion_horas', 'titulo', 'codigo_orden')
+    # 🔧 QUITAMOS 'codigo_orden' DE readonly_fields
+    readonly_fields = ('tiempo_generacion_horas', 'titulo')
     
     date_hierarchy = 'hora_inicio'
 
