@@ -253,7 +253,8 @@ def obtener_diagnostico(request):
     if ultimo_diagnostico and ultimo_diagnostico.fecha_fin:
         return JsonResponse({
             'tiene_diagnostico': True,
-            'fecha_fin': ultimo_diagnostico.fecha_fin.strftime('%Y-%m-%dT%H:%M'),
+            # ✅ CORRECCIÓN AQUÍ: Usar isoformat() para enviar la zona horaria correcta (UTC)
+            'fecha_fin': ultimo_diagnostico.fecha_fin.isoformat(),
             'debug_equipo_encontrado': ultimo_diagnostico.equipo,
         })
     else:
