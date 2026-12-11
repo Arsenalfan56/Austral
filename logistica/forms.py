@@ -105,7 +105,8 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
                     self.fields['servicio'].initial = 'vibracion'
 
         if self.instance and self.instance.fecha_inicio:
-            self.fields['fecha_fin'].widget.attrs['min'] = self.instance.fecha_inicio.strftime('%Y-%m-%dT%H:%M')
+            fecha_inicio_local = timezone.localtime(self.instance.fecha_inicio)
+            self.fields['fecha_fin'].widget.attrs['min'] = fecha_inicio_local.strftime('%Y-%m-%dT%H:%M')
 
     def clean(self):
         cleaned_data = super().clean()
@@ -224,8 +225,10 @@ class RegistroInformeForm(forms.ModelForm):
             ultimo_diagnostico = qs.order_by('-fecha_fin').first()
             
             if ultimo_diagnostico and ultimo_diagnostico.fecha_fin:
-                self.fields['hora_inicio'].widget.attrs['min'] = ultimo_diagnostico.fecha_fin.strftime('%Y-%m-%dT%H:%M')
-                self.fields['hora_inicio'].initial = ultimo_diagnostico.fecha_fin.strftime('%Y-%m-%dT%H:%M')
+                # ✅ CORRECCIÓN: Convertir a hora local antes de asignar el mínimo y el valor inicial
+                fecha_fin_local = timezone.localtime(ultimo_diagnostico.fecha_fin)
+                self.fields['hora_inicio'].widget.attrs['min'] = fecha_fin_local.strftime('%Y-%m-%dT%H:%M')
+                self.fields['hora_inicio'].initial = fecha_fin_local.strftime('%Y-%m-%dT%H:%M')
 
     def clean(self):
         cleaned_data = super().clean()
@@ -272,10 +275,13 @@ class RegistroInformeForm(forms.ModelForm):
                     "Por favor, regístrelo primero en 'Diagnósticos Predictivos'."
                 )
             
-            if hora_inicio and ultimo_diagnostico.fecha_fin and hora_inicio < ultimo_diagnostico.fecha_fin:
-                raise forms.ValidationError(
-                    f"La hora de inicio del informe no puede ser anterior a la fecha de fin del diagnóstico ({ultimo_diagnostico.fecha_fin.strftime('%d/%m/%Y %H:%M')})."
-                )
+            if hora_inicio and ultimo_diagnostico.fecha_fin:
+                # ✅ CORRECCIÓN: Convertir a hora local para la validación y el mensaje de error
+                fecha_fin_local = timezone.localtime(ultimo_diagnostico.fecha_fin)
+                if hora_inicio < fecha_fin_local:
+                    raise forms.ValidationError(
+                        f"La hora de inicio del informe no puede ser anterior a la fecha de fin del diagnóstico ({fecha_fin_local.strftime('%d/%m/%Y %H:%M')})."
+                    )
             
             if cliente:
                 registro = RegistroCalibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_orden=codigo).first()
