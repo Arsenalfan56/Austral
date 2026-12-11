@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 from django.core.mail import send_mail
 from django.conf import settings
 from django.utils.html import strip_tags
+from django.utils import timezone  # ✅ IMPORTANTE: Nueva importación
 from django.db.models import Avg, Q
 from django.http import JsonResponse
 from .models import Equipo, RegistroCalibracion, OrdenVibracion, PerfilUsuario, DiagnosticoPredictivo
@@ -27,7 +28,6 @@ def dashboard_bi(request):
     ordenes_completadas = total_ordenes
     ordenes_pendientes = 0
     
-    # Nota: tiempo_diagnostico_min fue reemplazado por tiempo_total_minutos en el modelo actual
     tiempo_promedio = DiagnosticoPredictivo.objects.filter(
         tiempo_total_minutos__gt=0
     ).aggregate(prom=Avg('tiempo_total_minutos'))['prom'] or 0
@@ -38,7 +38,7 @@ def dashboard_bi(request):
             'calibraciones': total_calibraciones,
             'ordenes': total_ordenes,
             'diagnosticos': DiagnosticoPredictivo.objects.count(),
-            'informes': 0, # Ajustar si aplica
+            'informes': 0,
         },
         'porcentaje_efectivas': porcentaje_efectivas,
         'calib_efectivas': calib_efectivas,
@@ -135,21 +135,15 @@ def registro_exitoso(request):
 # 3. VISTA AJAX PARA AUTOCOMPLETAR CLIENTE Y SERVICIO
 # ==========================================
 def obtener_cliente_por_equipo(request):
-    """
-    Vista AJAX que devuelve el cliente, servicio y código de orden asociado a un equipo.
-    El parámetro 'equipo' viene como 'equipo|cliente|codigo_orden'.
-    """
     equipo_param = request.GET.get('equipo', None)
     if not equipo_param:
         return JsonResponse({'cliente': None, 'servicio': None, 'error': 'No se proporcionó un equipo'}, status=400)
     
-    # Parsear "equipo|cliente|codigo_orden"
     partes = equipo_param.split('|')
     equipo = partes[0] if len(partes) > 0 else None
     cliente_esperado = partes[1] if len(partes) > 1 else None
     codigo_esperado = partes[2] if len(partes) > 2 else None
     
-    # 1. Buscar en RegistroCalibracion usando codigo_orden
     qs_calibracion = RegistroCalibracion.objects.filter(equipo=equipo)
     if cliente_esperado:
         qs_calibracion = qs_calibracion.filter(cliente=cliente_esperado)
@@ -164,7 +158,6 @@ def obtener_cliente_por_equipo(request):
             'origen': 'calibracion'
         })
     
-    # 2. Buscar en OrdenVibracion usando codigo_orden
     qs_vibracion = OrdenVibracion.objects.filter(equipo=equipo)
     if cliente_esperado:
         qs_vibracion = qs_vibracion.filter(cliente=cliente_esperado)
@@ -179,7 +172,6 @@ def obtener_cliente_por_equipo(request):
             'origen': 'vibracion'
         })
     
-    # 3. Fallback: buscar sin codigo de orden
     registro = RegistroCalibracion.objects.filter(equipo=equipo).first()
     if registro:
         return JsonResponse({
@@ -205,27 +197,20 @@ def obtener_cliente_por_equipo(request):
 # 4. VISTA AJAX PARA VERIFICAR DIAGNÓSTICO
 # ==========================================
 def obtener_diagnostico(request):
-    """
-    Vista AJAX que verifica si un equipo (identificado por equipo+cliente+codigo_orden)
-    tiene un Diagnóstico Predictivo con fecha_fin.
-    """
     equipo_param = request.GET.get('equipo', None)
     if not equipo_param:
         return JsonResponse({'tiene_diagnostico': False, 'error': 'No se proporcionó un equipo'}, status=400)
     
-    # Parsear "equipo|cliente|codigo_orden"
     partes = equipo_param.split('|')
     equipo_codigo = partes[0] if len(partes) > 0 else None
     cliente = partes[1] if len(partes) > 1 else None
     codigo_orden = partes[2] if len(partes) > 2 else None
     
-    # Convertir el código del equipo al nombre visible
     mapa_equipos = {}
     mapa_equipos.update(dict(RegistroCalibracion.OPCIONES_EQUIPO_CALIBRACION))
     mapa_equipos.update(dict(OrdenVibracion.OPCIONES_EQUIPO_VIBRACION))
     equipo_nombre = mapa_equipos.get(equipo_codigo, equipo_codigo)
     
-    # Búsqueda por código o por nombre visible
     qs = DiagnosticoPredictivo.objects.filter(
         Q(equipo=equipo_codigo) | Q(equipo=equipo_nombre),
         fecha_fin__isnull=False
@@ -234,13 +219,11 @@ def obtener_diagnostico(request):
     if cliente:
         qs = qs.filter(cliente=cliente)
     
-    # 🔧 BUSCAMOS POR codigo_orden EN LUGAR DE codigo_serial
     if codigo_orden:
         qs = qs.filter(codigo_orden=codigo_orden)
     
     ultimo_diagnostico = qs.order_by('-fecha_fin').first()
     
-    # Fallback si no encuentra
     if not ultimo_diagnostico:
         qs_fallback = DiagnosticoPredictivo.objects.filter(
             Q(equipo=equipo_codigo) | Q(equipo=equipo_nombre),
@@ -251,10 +234,14 @@ def obtener_diagnostico(request):
         ultimo_diagnostico = qs_fallback.order_by('-fecha_fin').first()
     
     if ultimo_diagnostico and ultimo_diagnostico.fecha_fin:
+        # ✅ SOLUCIÓN DEFINITIVA:
+        # 1. Convertimos la fecha UTC de la BD a la hora local (Venezuela)
+        fecha_local = timezone.localtime(ultimo_diagnostico.fecha_fin)
+        
+        # 2. Formateamos SIN segundos ni zona horaria, tal como lo exige el input HTML
         return JsonResponse({
             'tiene_diagnostico': True,
-            # ✅ CORRECCIÓN AQUÍ: Usar isoformat() para enviar la zona horaria correcta (UTC)
-            'fecha_fin': ultimo_diagnostico.fecha_fin.isoformat(),
+            'fecha_fin': fecha_local.strftime('%Y-%m-%dT%H:%M'), # Enviará "2026-10-01T16:31"
             'debug_equipo_encontrado': ultimo_diagnostico.equipo,
         })
     else:
