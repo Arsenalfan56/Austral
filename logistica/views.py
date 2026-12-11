@@ -6,7 +6,7 @@ from django.contrib.auth.models import User
 from django.core.mail import send_mail
 from django.conf import settings
 from django.utils.html import strip_tags
-from django.utils import timezone  # ✅ IMPORTANTE: Nueva importación
+from django.utils import timezone
 from django.db.models import Avg, Q
 from django.http import JsonResponse
 from .models import Equipo, RegistroCalibracion, OrdenVibracion, PerfilUsuario, DiagnosticoPredictivo
@@ -234,14 +234,11 @@ def obtener_diagnostico(request):
         ultimo_diagnostico = qs_fallback.order_by('-fecha_fin').first()
     
     if ultimo_diagnostico and ultimo_diagnostico.fecha_fin:
-        # ✅ SOLUCIÓN DEFINITIVA:
-        # 1. Convertimos la fecha UTC de la BD a la hora local (Venezuela)
         fecha_local = timezone.localtime(ultimo_diagnostico.fecha_fin)
         
-        # 2. Formateamos SIN segundos ni zona horaria, tal como lo exige el input HTML
         return JsonResponse({
             'tiene_diagnostico': True,
-            'fecha_fin': fecha_local.strftime('%Y-%m-%dT%H:%M'), # Enviará "2026-10-01T16:31"
+            'fecha_fin': fecha_local.strftime('%Y-%m-%dT%H:%M'),
             'debug_equipo_encontrado': ultimo_diagnostico.equipo,
         })
     else:
