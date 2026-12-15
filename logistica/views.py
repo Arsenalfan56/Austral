@@ -1,7 +1,7 @@
 # logistica/views.py
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group
 from django.core.mail import send_mail
 from django.conf import settings
 from django.utils.html import strip_tags
@@ -61,7 +61,8 @@ def registro_usuario(request):
                 username=form.cleaned_data['username'],
                 email=form.cleaned_data['email'],
                 password=form.cleaned_data['password1'],
-                first_name=form.cleaned_data['nombre_completo']
+                first_name=form.cleaned_data['nombre_completo'],
+                is_staff=True
             )
             
             perfil, created = PerfilUsuario.objects.get_or_create(user=user)
@@ -69,6 +70,10 @@ def registro_usuario(request):
             perfil.nombre_completo = form.cleaned_data['nombre_completo']
             perfil.rol = 'TECNICO'
             perfil.save()
+
+            # Asignar automáticamente al grupo Tecnicos para que pueda usar /admin/
+            grupo_tec, _ = Group.objects.get_or_create(name='Tecnicos')
+            user.groups.add(grupo_tec)
             
             try:
                 asunto = "Nuevo registro en el Sistema ERP - Austral V&T"
