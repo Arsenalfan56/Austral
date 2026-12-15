@@ -1,6 +1,6 @@
+# bi/views.py
 from django.shortcuts import render
 from django.db.models import Avg, Q, Count
-from django.contrib.auth.decorators import login_required
 from django.utils.dateparse import parse_date
 from django.contrib import messages
 from logistica.models import (
@@ -10,8 +10,10 @@ from logistica.models import (
     RegistroInforme,
 )
 from .models import Alerta
+from paneles.decorators import rol_requerido
 
-@login_required
+
+@rol_requerido('ADMIN', 'INGENIERO')
 def dashboard_general(request):
     """
     Dashboard BI optimizado.
@@ -90,13 +92,13 @@ def dashboard_general(request):
         if f_fin:
             informes = informes.filter(hora_inicio__date__lte=f_fin)
 
-        # 🔧 REGLA: Si el tiempo del informe es 0, está incompleto y no se cuenta
+        # Si el tiempo del informe es 0, está incompleto y no se cuenta
         informes = informes.filter(tiempo_generacion_horas__gt=0)
 
         # 3. Extraemos los códigos de orden válidos de los informes filtrados
         codigos_validos = informes.values_list('codigo_orden', flat=True).distinct()
 
-        # 4. Buscamos las entidades asociadas a esos códigos (sin aplicar filtro de fecha para no romper el enlace)
+        # 4. Buscamos las entidades asociadas a esos códigos
         diagnosticos = DiagnosticoPredictivo.objects.filter(codigo_orden__in=codigos_validos).filter(tiempo_total_minutos__gt=0)
         calibraciones = RegistroCalibracion.objects.filter(codigo_orden__in=codigos_validos)
         ordenes = OrdenVibracion.objects.filter(codigo_orden__in=codigos_validos)
@@ -191,7 +193,7 @@ def dashboard_general(request):
     return render(request, 'bi/dashboard_general.html', context)
 
 
-@login_required
+@rol_requerido('ADMIN', 'INGENIERO')
 def dashboard_calibraciones(request):
     total = RegistroCalibracion.objects.count()
     efectivas = RegistroCalibracion.objects.filter(es_efectiva=True).count()
@@ -203,7 +205,7 @@ def dashboard_calibraciones(request):
     return render(request, 'bi/dashboard_calibraciones.html', context)
 
 
-@login_required
+@rol_requerido('ADMIN', 'INGENIERO')
 def dashboard_ordenes(request):
     total = OrdenVibracion.objects.count()
     completadas_ok = OrdenVibracion.objects.filter(diagnostico_completo=True).count()
@@ -215,7 +217,7 @@ def dashboard_ordenes(request):
     return render(request, 'bi/dashboard_ordenes.html', context)
 
 
-@login_required
+@rol_requerido('ADMIN', 'INGENIERO')
 def kanban_ordenes(request):
     pendientes = OrdenVibracion.objects.filter(es_efectiva=False)
     completadas = OrdenVibracion.objects.filter(es_efectiva=True).order_by('-id')[:20]
@@ -223,7 +225,3 @@ def kanban_ordenes(request):
         'pendientes': pendientes, 'asignadas': [], 'en_diagnostico': [], 'completadas': completadas,
     }
     return render(request, 'bi/kanban_ordenes.html', context)
-
-
-def generar_alertas(request):
-    return render(request, 'bi/dashboard_general.html')
