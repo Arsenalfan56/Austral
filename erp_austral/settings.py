@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'proyectos',
     'Mejoramiento',
     'bi',
+    'paneles',
 ]
 
 
@@ -74,14 +75,14 @@ WSGI_APPLICATION = 'erp_austral.wsgi.application'
 import dj_database_url
 
 DATABASES = {
-        'default': dj_database_url.config(
+    'default': dj_database_url.config(
         default=os.environ.get('DATABASE_URL'),
-        conn_max_age=0,  # <--- CAMBIO 1: Cambiado de 600 a 0 para evitar que Neon cierre la conexión
+        conn_max_age=0,  # Cambiado de 600 a 0 para evitar que Neon cierre la conexión
         ssl_require=True
     )
 }
 
-# <--- CAMBIO 2: Agregado para que funcione correctamente con el Pooler de Neon
+# Agregado para que funcione correctamente con el Pooler de Neon
 DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 
 
@@ -104,11 +105,10 @@ USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
-import os 
+
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
-# Y agrega esta configuración en su lugar:
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
@@ -130,8 +130,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ===== CONFIGURACIÓN DE LOGIN =====
 LOGIN_URL = 'login'
-# A dónde te manda después de poner tu usuario y contraseña:
-LOGIN_REDIRECT_URL = '/admin/' 
+# Redirige al enrutador por rol después de iniciar sesión:
+LOGIN_REDIRECT_URL = '/post-login/'
 # A dónde te manda cuando presionas "Cerrar Sesión":
 LOGOUT_REDIRECT_URL = 'login'
 
@@ -150,9 +150,5 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = '09racl@gmail.com'                         
-EMAIL_HOST_PASSWORD = 'rzlt rewd tact yatl'                       
-DEFAULT_FROM_EMAIL = 'Austral V&T ERP <09racl@gmail.com>'    
-# settings.py
-# Forzar que Django Admin use siempre el modo claro
-# ===== FORZAR MODO CLARO EN EL ADMIN (Django 5/6) =====
+EMAIL_HOST_USER = '09racl@gmail.com'
+EMAIL_HOST_PASSWORD = 'rzlt rewd tact yatl'
