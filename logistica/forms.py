@@ -4,17 +4,72 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 import re
-from .models import RegistroCalibracion, OrdenVibracion, DiagnosticoPredictivo, RegistroInforme
+from .models import (
+    RegistroCalibracion, OrdenVibracion, DiagnosticoPredictivo,
+    RegistroInforme, ItemChecklist, RespuestaChecklist
+)
 
-class RegistroCalibracionForm(forms.ModelForm):
+
+class ChecklistMixin:
+    tipo_checklist = None
+    campo_destino = None
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.items_checklist = ItemChecklist.objects.filter(
+            tipo=self.tipo_checklist, activo=True
+        )
+        for item in self.items_checklist:
+            nombre_check = f'checklist_{item.id}'
+            self.fields[nombre_check] = forms.BooleanField(
+                label=item.texto,
+                required=item.obligatorio
+            )
+            nombre_obs = f'checklist_obs_{item.id}'
+            self.fields[nombre_obs] = forms.CharField(
+                label=f"Observación: {item.texto}",
+                required=False,
+                widget=forms.TextInput(attrs={'placeholder': 'Opcional'})
+            )
+            if self.instance and self.instance.pk:
+                respuesta = RespuestaChecklist.objects.filter(
+                    item=item, **{self.campo_destino: self.instance}
+                ).first()
+                if respuesta:
+                    self.fields[nombre_check].initial = respuesta.cumplido
+                    self.fields[nombre_obs].initial = respuesta.observacion
+
+    def save_respuestas(self, obj):
+        for item in self.items_checklist:
+            cumplido = self.cleaned_data.get(f'checklist_{item.id}', False)
+            observacion = self.cleaned_data.get(f'checklist_obs_{item.id}', '')
+            RespuestaChecklist.objects.update_or_create(
+                item=item,
+                **{self.campo_destino: obj},
+                defaults={
+                    'cumplido': cumplido,
+                    'observacion': observacion
+                }
+            )
+
+
+class RegistroCalibracionForm(ChecklistMixin, forms.ModelForm):
+    tipo_checklist = 'calibracion'
+    campo_destino = 'registro_calibracion'
+
     class Meta:
         model = RegistroCalibracion
         fields = ['equipo', 'cliente', 'tiene_precision', 'tiene_confiabilidad', 'cumple_estandares']
 
-class OrdenVibracionForm(forms.ModelForm):
+
+class OrdenVibracionForm(ChecklistMixin, forms.ModelForm):
+    tipo_checklist = 'vibracion'
+    campo_destino = 'orden_vibracion'
+
     class Meta:
         model = OrdenVibracion
         fields = ['equipo', 'cliente', 'diagnostico_completo', 'cumple_estandares', 'registro_estructurado']
+
 
 def _construir_opciones_equipos_y_clientes():
     combinaciones = set()
@@ -83,7 +138,6 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
             required=False, widget=forms.HiddenInput(attrs={'id': 'id_codigo_orden'})
         )
 
-        # 🔧 PRE-CARGAR DATOS SI ESTAMOS EDITANDO O HAY DATOS INICIALES
         equipo_valor = None
         if self.instance and self.instance.equipo:
             equipo_valor = f"{self.instance.equipo}|{self.instance.cliente}|{self.instance.codigo_orden or ''}"
@@ -208,7 +262,6 @@ class RegistroInformeForm(forms.ModelForm):
             cliente = partes[1] if len(partes) > 1 else None
             codigo = partes[2] if len(partes) > 2 else None
             
-            # 🔧 PRE-CARGAR CLIENTE Y SERVICIO
             if cliente:
                 if RegistroCalibracion.objects.filter(equipo=equipo, cliente=cliente, codigo_orden=codigo).exists():
                     self.fields['cliente'].initial = cliente
@@ -225,7 +278,6 @@ class RegistroInformeForm(forms.ModelForm):
             ultimo_diagnostico = qs.order_by('-fecha_fin').first()
             
             if ultimo_diagnostico and ultimo_diagnostico.fecha_fin:
-                # ✅ CORRECCIÓN: Convertir a hora local antes de asignar el mínimo y el valor inicial
                 fecha_fin_local = timezone.localtime(ultimo_diagnostico.fecha_fin)
                 self.fields['hora_inicio'].widget.attrs['min'] = fecha_fin_local.strftime('%Y-%m-%dT%H:%M')
                 self.fields['hora_inicio'].initial = fecha_fin_local.strftime('%Y-%m-%dT%H:%M')
@@ -276,7 +328,6 @@ class RegistroInformeForm(forms.ModelForm):
                 )
             
             if hora_inicio and ultimo_diagnostico.fecha_fin:
-                # ✅ CORRECCIÓN: Convertir a hora local para la validación y el mensaje de error
                 fecha_fin_local = timezone.localtime(ultimo_diagnostico.fecha_fin)
                 if hora_inicio < fecha_fin_local:
                     raise forms.ValidationError(
@@ -297,45 +348,3 @@ class RegistroInformeForm(forms.ModelForm):
             raise forms.ValidationError("No se encontró un registro válido para este equipo.")
         
         return cleaned_data
-
-
-class RegistroUsuarioForm(forms.Form):
-    nombre_completo = forms.CharField(max_length=150, label="Nombre completo",
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Rubén Pérez'}))
-    email = forms.EmailField(label="Correo electrónico",
-        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com'}))
-    telefono = forms.CharField(max_length=20, label="Número de teléfono",
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+58 412 1234567'}))
-    username = forms.CharField(max_length=150, label="Nombre de usuario",
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'usuario123'}))
-    password1 = forms.CharField(label="Contraseña",
-        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': '********'}))
-    password2 = forms.CharField(label="Confirmar contraseña",
-        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': '********'}))
-
-    def clean_username(self):
-        username = self.cleaned_data.get('username')
-        if User.objects.filter(username=username).exists():
-            raise ValidationError("Este nombre de usuario ya está en uso. Elige otro.")
-        return username
-
-    def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if User.objects.filter(email=email).exists():
-            raise ValidationError("Este correo ya está registrado.")
-        return email
-
-    def clean_telefono(self):
-        telefono = self.cleaned_data.get('telefono')
-        if not re.match(r'^[\+\d\s\-]+$', telefono):
-            raise ValidationError("El teléfono solo puede contener números, espacios, '+' y '-'.")
-        if len(telefono.replace(' ', '').replace('-', '').replace('+', '')) < 7:
-            raise ValidationError("El teléfono es demasiado corto.")
-        return telefono
-
-    def clean(self):
-        cleaned_data = super().clean()
-        password1 = cleaned_data.get('password1')
-        password2 = cleaned_data.get('password2')
-        if password1 and password2 and password1 != password2:
-            raise ValidationError("Las contraseñas no coinciden.")
