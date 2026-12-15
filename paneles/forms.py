@@ -1,3 +1,4 @@
+# paneles/forms.py
 from django import forms
 from django.contrib.auth.models import User, Group
 from logistica.models import PerfilUsuario, ItemChecklist
@@ -100,3 +101,7 @@ class ItemChecklistForm(forms.ModelForm):
     class Meta:
         model = ItemChecklist
         fields = ['tipo', 'texto', 'orden', 'activo', 'obligatorio']
+        widgets = {
+            'texto': forms.TextInput(attrs={'placeholder': 'Ej: ¿Se verificó la presión?'}),
+            'orden': forms.NumberInput(attrs={'min': 0}),
+        }
