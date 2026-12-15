@@ -5,15 +5,15 @@
   <title>{% block title %}Panel Admin{% endblock %} | Austral</title>
   <style>
     body { margin:0; font-family:Arial, sans-serif; background:#f4f6f9; }
-    nav { background:#1f2937; color:#fff; padding:12px 20px; display:flex; gap:18px; align-items:center; }
-    nav a { color:#e5e7eb; text-decoration:none; font-size:14px; }
+    nav { background:#1f2937; color:#fff; padding:12px 20px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:13px; }
+    nav a { color:#e5e7eb; text-decoration:none; }
     nav a:hover { color:#fff; text-decoration:underline; }
     nav .spacer { flex:1; }
     main { padding:24px; max-width:1100px; margin:auto; }
     table { width:100%; border-collapse:collapse; background:#fff; }
     th, td { border:1px solid #ddd; padding:8px; text-align:left; font-size:14px; }
     th { background:#f0f2f5; }
-    .btn { padding:6px 12px; background:#0d6efd; color:#fff; border:none; border-radius:4px; text-decoration:none; cursor:pointer; font-size:13px; }
+    .btn { padding:6px 12px; background:#0d6efd; color:#fff; border:none; border-radius:4px; text-decoration:none; cursor:pointer; font-size:13px; display:inline-block; }
     .btn-danger { background:#dc3545; }
     .btn-secondary { background:#6c757d; }
     .msg { padding:10px; background:#d1e7dd; border:1px solid #badbcc; margin-bottom:12px; }
@@ -21,11 +21,20 @@
 </head>
 <body>
   <nav>
-    <strong>Panel Administrador</strong>
+    <strong>Admin</strong>
     <a href="{% url 'panel_admin:dashboard' %}">Dashboard</a>
     <a href="{% url 'panel_admin:usuarios_lista' %}">Usuarios</a>
-    <a href="{% url 'panel_admin:logs_acceso' %}">Logs de acceso</a>
-    <a href="{% url 'panel_admin:gestion_bd' %}">Base de datos</a>
+    <a href="{% url 'panel_admin:logs_acceso' %}">Logs</a>
+    <a href="{% url 'panel_admin:gestion_bd' %}">BD</a>
+    <span style="opacity:.4">|</span>
+    <strong>Operativo</strong>
+    <a href="/admin/">Inicio Admin</a>
+    <a href="/admin/logistica/registrocalibracion/">Calibraciones</a>
+    <a href="/admin/logistica/ordenvibracion/">Vibración</a>
+    <a href="/admin/logistica/diagnosticopredictivo/">Diagnósticos</a>
+    <a href="/admin/logistica/registroinforme/">Informes</a>
+    <span style="opacity:.4">|</span>
+    <a href="/bi/" style="color:#7dd3fc;">📊 Dashboard BI</a>
     <span class="spacer"></span>
     <a href="{% url 'logout' %}">Cerrar sesión</a>
   </nav>
