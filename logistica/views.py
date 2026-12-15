@@ -1,7 +1,6 @@
 # logistica/views.py
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.models import User
 from django.core.mail import send_mail
 from django.conf import settings
@@ -11,12 +10,13 @@ from django.db.models import Avg, Q
 from django.http import JsonResponse
 from .models import Equipo, RegistroCalibracion, OrdenVibracion, PerfilUsuario, DiagnosticoPredictivo
 from .forms import RegistroUsuarioForm
+from paneles.decorators import rol_requerido
 
 
 # ==========================================
 # 1. DASHBOARD BI
 # ==========================================
-@staff_member_required
+@rol_requerido('ADMIN', 'INGENIERO')
 def dashboard_bi(request):
     total_equipos = Equipo.objects.count()
     total_calibraciones = RegistroCalibracion.objects.count()
@@ -67,6 +67,7 @@ def registro_usuario(request):
             perfil, created = PerfilUsuario.objects.get_or_create(user=user)
             perfil.telefono = form.cleaned_data['telefono']
             perfil.nombre_completo = form.cleaned_data['nombre_completo']
+            perfil.rol = 'TECNICO'
             perfil.save()
             
             try:
