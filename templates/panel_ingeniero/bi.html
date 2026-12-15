@@ -1,8 +1,11 @@
 {% extends 'panel_ingeniero/base.html' %}
 {% block content %}
 <h1>Reportes de Business Intelligence</h1>
-<p>Accede a los tableros de análisis:</p>
+<p>Selecciona el tablero que deseas visualizar:</p>
 <ul>
-  <li><a class="btn btn-secondary" href="/bi/">Ir al módulo BI</a></li>
+  <li><a class="btn" href="/bi/">Dashboard General (con filtros)</a></li>
+  <li><a class="btn btn-secondary" href="/bi/calibraciones/">Dashboard Calibraciones</a></li>
+  <li><a class="btn btn-secondary" href="/bi/ordenes/">Dashboard Órdenes</a></li>
+  <li><a class="btn btn-secondary" href="/bi/kanban/">Kanban de Órdenes</a></li>
 </ul>
 {% endblock %}
