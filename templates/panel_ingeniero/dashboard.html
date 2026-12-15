@@ -1,1 +1,12 @@
-
+{% extends 'panel_ingeniero/base.html' %}
+{% block content %}
+<h1>Dashboard Ingeniero</h1>
+<ul>
+  <li>Ítems activos de Vibración: {{ items_vibracion }}</li>
+  <li>Ítems activos de Calibración: {{ items_calibracion }}</li>
+</ul>
+<p>
+  <a class="btn" href="{% url 'panel_ingeniero:items_lista' %}">Gestionar Checklists</a>
+  <a class="btn btn-secondary" href="{% url 'panel_ingeniero:reportes_bi' %}">Ver Reportes BI</a>
+</p>
+{% endblock %}
