@@ -81,13 +81,20 @@ class Equipo(models.Model):
 
 
 class PerfilUsuario(models.Model):
+    ROL_CHOICES = [
+        ('ADMIN', 'Administrador'),
+        ('INGENIERO', 'Ingeniero'),
+        ('TECNICO', 'Técnico'),
+    ]
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='perfil')
+    rol = models.CharField(max_length=20, choices=ROL_CHOICES, default='TECNICO', verbose_name="Rol")
     foto = models.ImageField(upload_to='perfiles/', blank=True, null=True)
     telefono = models.CharField(max_length=20, blank=True, null=True, verbose_name="Teléfono")
     nombre_completo = models.CharField(max_length=150, blank=True, null=True, verbose_name="Nombre completo")
 
     def __str__(self):
-        return self.user.username
+        return f"{self.user.username} ({self.get_rol_display()})"
 
     class Meta:
         verbose_name = "Perfil de Usuario"
@@ -220,7 +227,6 @@ class DiagnosticoPredictivo(models.Model):
         ('vibracion', 'Orden de Vibración'),
     ]
 
-    # 🔧 AQUÍ QUITAMOS 'editable=False' PARA QUE EL FORMULARIO LO PUEDA GUARDAR
     codigo_orden = models.CharField(max_length=5, unique=True, blank=True, null=True, verbose_name="Código de Orden")
     
     equipo = models.CharField(max_length=150, verbose_name="Equipo")
@@ -231,7 +237,6 @@ class DiagnosticoPredictivo(models.Model):
     tiempo_total_minutos = models.FloatField(default=0, editable=False, verbose_name="Tiempo total (Minutos)")
 
     def save(self, *args, **kwargs):
-        # Solo genera un código si es que viene vacío (por seguridad)
         if not self.codigo_orden:
             nuevo_codigo = str(random.randint(10000, 99999))
             while DiagnosticoPredictivo.objects.filter(codigo_orden=nuevo_codigo).exists():
@@ -269,7 +274,6 @@ class RegistroInforme(models.Model):
         ('vibracion', 'Orden de Vibración'),
     ]
 
-    # 🔧 AQUÍ TAMBIÉN QUITAMOS 'editable=False'
     codigo_orden = models.CharField(max_length=5, unique=True, blank=True, null=True, verbose_name="Código de Orden")
     
     titulo = models.CharField(max_length=200, verbose_name="Título del informe", editable=False, blank=True)
@@ -305,3 +309,60 @@ class RegistroInforme(models.Model):
     class Meta:
         verbose_name = "Registro de Informe"
         verbose_name_plural = "Registros de Informes"
+
+
+# ==========================================
+# NUEVOS MODELOS: CHECKLISTS DINÁMICOS
+# ==========================================
+
+class ItemChecklist(models.Model):
+    TIPO_CHOICES = [
+        ('vibracion', 'Orden de Vibración'),
+        ('calibracion', 'Registro de Calibración'),
+    ]
+
+    tipo = models.CharField(max_length=20, choices=TIPO_CHOICES, verbose_name="Tipo de checklist")
+    texto = models.CharField(max_length=255, verbose_name="Ítem del checklist")
+    orden = models.PositiveIntegerField(default=0, verbose_name="Orden")
+    activo = models.BooleanField(default=True, verbose_name="Activo")
+    obligatorio = models.BooleanField(default=True, verbose_name="Obligatorio")
+
+    class Meta:
+        ordering = ['tipo', 'orden', 'id']
+        verbose_name = "Ítem de Checklist"
+        verbose_name_plural = "Ítems de Checklist"
+
+    def __str__(self):
+        return f"[{self.get_tipo_display()}] {self.texto}"
+
+
+class RespuestaChecklist(models.Model):
+    item = models.ForeignKey(ItemChecklist, on_delete=models.CASCADE, related_name='respuestas')
+    orden_vibracion = models.ForeignKey(
+        OrdenVibracion, null=True, blank=True,
+        on_delete=models.CASCADE, related_name='respuestas_checklist'
+    )
+    registro_calibracion = models.ForeignKey(
+        RegistroCalibracion, null=True, blank=True,
+        on_delete=models.CASCADE, related_name='respuestas_checklist'
+    )
+    cumplido = models.BooleanField(default=False)
+    observacion = models.TextField(blank=True, null=True)
+    fecha_registro = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Respuesta de Checklist"
+        verbose_name_plural = "Respuestas de Checklist"
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(orden_vibracion__isnull=False, registro_calibracion__isnull=True) |
+                    models.Q(orden_vibracion__isnull=True, registro_calibracion__isnull=False)
+                ),
+                name='respuesta_checklist_un_solo_destino'
+            )
+        ]
+
+    def __str__(self):
+        destino = self.orden_vibracion or self.registro_calibracion
+        return f"{self.item.texto} -> {destino} ({'OK' if self.cumplido else 'NO'})"
