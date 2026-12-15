@@ -1,1 +1,39 @@
+{% extends 'panel_admin/base.html' %}
+{% block content %}
+<h1>Usuarios</h1>
+<p><a class="btn" href="{% url 'panel_admin:usuario_crear' %}">+ Nuevo usuario</a></p>
 
+<form method="get" style="margin-bottom:12px;">
+  <input type="text" name="q" value="{{ q }}" placeholder="Buscar...">
+  <select name="rol">
+    <option value="">Todos los roles</option>
+    {% for val, label in roles %}
+      <option value="{{ val }}" {% if rol == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-secondary" type="submit">Filtrar</button>
+</form>
+
+<table>
+  <tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Activo</th><th>Acciones</th></tr>
+  {% for u in usuarios %}
+  <tr>
+    <td>{{ u.username }}</td>
+    <td>{{ u.perfil.nombre_completo|default:u.first_name }}</td>
+    <td>{{ u.perfil.get_rol_display|default:"-" }}</td>
+    <td>{{ u.is_active|yesno:"Sí,No" }}</td>
+    <td>
+      <a class="btn btn-secondary" href="{% url 'panel_admin:usuario_editar' u.pk %}">Editar</a>
+      <form method="post" action="{% url 'panel_admin:usuario_toggle' u.pk %}" style="display:inline;">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">
+          {% if u.is_active %}Desactivar{% else %}Activar{% endif %}
+        </button>
+      </form>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="5">No hay usuarios.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
