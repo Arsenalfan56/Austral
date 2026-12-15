@@ -1,1 +1,34 @@
+{% extends 'panel_admin/base.html' %}
+{% block content %}
+<h1>Gestión de Base de Datos</h1>
+<table>
+  <tr><th>Entidad</th><th>Registros</th></tr>
+  <tr><td>Equipos</td><td>{{ equipos }}</td></tr>
+  <tr><td>Calibraciones</td><td>{{ calibraciones }}</td></tr>
+  <tr><td>Órdenes de vibración</td><td>{{ ordenes }}</td></tr>
+  <tr><td>Diagnósticos</td><td>{{ diagnosticos }}</td></tr>
+  <tr><td>Informes</td><td>{{ informes }}</td></tr>
+  <tr><td>Usuarios</td><td>{{ usuarios }}</td></tr>
+  <tr><td>Registros de acceso</td><td>{{ accesos }}</td></tr>
+</table>
 
+<h3>Respaldo</h3>
+<form method="post" action="{% url 'panel_admin:backup_bd' %}">
+  {% csrf_token %}
+  <button class="btn" type="submit">Descargar respaldo JSON</button>
+</form>
+
+<h3>Limpieza de datos antiguos</h3>
+<form method="post" action="{% url 'panel_admin:limpiar_bd' %}">
+  {% csrf_token %}
+  <select name="modelo">
+    <option value="calibraciones">Calibraciones</option>
+    <option value="ordenes">Órdenes de vibración</option>
+    <option value="diagnosticos">Diagnósticos</option>
+    <option value="informes">Informes</option>
+  </select>
+  <input type="number" name="dias" value="30" min="1" style="width:80px;">
+  días
+  <button class="btn btn-danger" type="submit">Eliminar antiguos</button>
+</form>
+{% endblock %}
