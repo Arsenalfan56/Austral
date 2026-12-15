@@ -10,6 +10,9 @@ from .models import (
 )
 
 
+# ==========================================
+# 1. CHECKLIST DINÁMICO (Vibración / Calibración)
+# ==========================================
 class ChecklistMixin:
     tipo_checklist = None
     campo_destino = None
@@ -71,6 +74,9 @@ class OrdenVibracionForm(ChecklistMixin, forms.ModelForm):
         fields = ['equipo', 'cliente', 'diagnostico_completo', 'cumple_estandares', 'registro_estructurado']
 
 
+# ==========================================
+# 2. UTILIDAD DE OPCIONES EQUIPOS / CLIENTES
+# ==========================================
 def _construir_opciones_equipos_y_clientes():
     combinaciones = set()
     for reg in RegistroCalibracion.objects.all():
@@ -102,6 +108,9 @@ def _construir_opciones_equipos_y_clientes():
     return opciones
 
 
+# ==========================================
+# 3. DIAGNÓSTICO PREDICTIVO
+# ==========================================
 class DiagnosticoPredictivoForm(forms.ModelForm):
     fecha_inicio = forms.DateTimeField(
         input_formats=['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M', '%d/%m/%Y %H:%M'],
@@ -210,6 +219,9 @@ class DiagnosticoPredictivoForm(forms.ModelForm):
         return cleaned_data
 
 
+# ==========================================
+# 4. REGISTRO DE INFORME
+# ==========================================
 class RegistroInformeForm(forms.ModelForm):
     hora_inicio = forms.DateTimeField(
         label="Fecha y Hora de Inicio", required=False,
@@ -347,4 +359,52 @@ class RegistroInformeForm(forms.ModelForm):
                     return cleaned_data
             raise forms.ValidationError("No se encontró un registro válido para este equipo.")
         
+        return cleaned_data
+
+
+# ==========================================
+# 5. REGISTRO PÚBLICO DE USUARIO
+# ==========================================
+class RegistroUsuarioForm(forms.Form):
+    username = forms.CharField(
+        max_length=150, label="Usuario",
+        widget=forms.TextInput(attrs={'placeholder': 'Nombre de usuario'})
+    )
+    email = forms.EmailField(
+        label="Correo electrónico",
+        widget=forms.EmailInput(attrs={'placeholder': 'correo@ejemplo.com'})
+    )
+    nombre_completo = forms.CharField(
+        max_length=150, label="Nombre completo",
+        widget=forms.TextInput(attrs={'placeholder': 'Nombre y apellido'})
+    )
+    telefono = forms.CharField(
+        max_length=20, label="Teléfono",
+        widget=forms.TextInput(attrs={'placeholder': 'Ej: 0414-1234567'})
+    )
+    password1 = forms.CharField(
+        label="Contraseña", widget=forms.PasswordInput
+    )
+    password2 = forms.CharField(
+        label="Confirmar contraseña", widget=forms.PasswordInput
+    )
+
+    def clean_username(self):
+        username = self.cleaned_data['username']
+        if User.objects.filter(username=username).exists():
+            raise forms.ValidationError("Este nombre de usuario ya está en uso.")
+        return username
+
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        if User.objects.filter(email=email).exists():
+            raise forms.ValidationError("Este correo electrónico ya está registrado.")
+        return email
+
+    def clean(self):
+        cleaned_data = super().clean()
+        p1 = cleaned_data.get('password1')
+        p2 = cleaned_data.get('password2')
+        if p1 and p2 and p1 != p2:
+            raise forms.ValidationError("Las contraseñas no coinciden.")
         return cleaned_data
