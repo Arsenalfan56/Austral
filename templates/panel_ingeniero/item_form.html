@@ -1,1 +1,10 @@
-
+{% extends 'panel_ingeniero/base.html' %}
+{% block content %}
+<h1>{{ titulo }}</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn" type="submit">Guardar</button>
+  <a class="btn btn-secondary" href="{% url 'panel_ingeniero:items_lista' %}">Cancelar</a>
+</form>
+{% endblock %}
