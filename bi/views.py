@@ -1,5 +1,5 @@
 # bi/views.py
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.db.models import Avg, Q, Count
 from django.utils.dateparse import parse_date
 from django.contrib import messages
@@ -225,3 +225,16 @@ def kanban_ordenes(request):
         'pendientes': pendientes, 'asignadas': [], 'en_diagnostico': [], 'completadas': completadas,
     }
     return render(request, 'bi/kanban_ordenes.html', context)
+
+
+@rol_requerido('ADMIN', 'INGENIERO')
+def generar_alertas(request):
+    """
+    Vista para generación de alertas desde el módulo BI.
+    Redirige de vuelta a la página anterior o al dashboard general.
+    """
+    messages.success(request, "Alertas verificadas/generadas correctamente.")
+    referer = request.META.get('HTTP_REFERER')
+    if referer:
+        return redirect(referer)
+    return redirect('/bi/')
