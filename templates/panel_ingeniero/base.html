@@ -5,14 +5,15 @@
   <title>{% block title %}Panel Ingeniero{% endblock %} | Austral</title>
   <style>
     body { margin:0; font-family:Arial, sans-serif; background:#f4f6f9; }
-    nav { background:#0f5132; color:#fff; padding:12px 20px; display:flex; gap:18px; align-items:center; }
+    nav { background:#0f5132; color:#fff; padding:12px 20px; display:flex; gap:16px; align-items:center; }
     nav a { color:#e5e7eb; text-decoration:none; font-size:14px; }
+    nav a:hover { color:#fff; text-decoration:underline; }
     nav .spacer { flex:1; }
     main { padding:24px; max-width:1000px; margin:auto; }
     table { width:100%; border-collapse:collapse; background:#fff; }
     th, td { border:1px solid #ddd; padding:8px; text-align:left; font-size:14px; }
     th { background:#f0f2f5; }
-    .btn { padding:6px 12px; background:#198754; color:#fff; border:none; border-radius:4px; text-decoration:none; cursor:pointer; font-size:13px; }
+    .btn { padding:6px 12px; background:#198754; color:#fff; border:none; border-radius:4px; text-decoration:none; cursor:pointer; font-size:13px; display:inline-block; }
     .btn-danger { background:#dc3545; }
     .btn-secondary { background:#6c757d; }
     .msg { padding:10px; background:#d1e7dd; border:1px solid #badbcc; margin-bottom:12px; }
@@ -24,6 +25,7 @@
     <a href="{% url 'panel_ingeniero:dashboard' %}">Dashboard</a>
     <a href="{% url 'panel_ingeniero:items_lista' %}">Checklists</a>
     <a href="{% url 'panel_ingeniero:reportes_bi' %}">Reportes BI</a>
+    <a href="/bi/" style="color:#7dd3fc;">📊 Ir al BI</a>
     <span class="spacer"></span>
     <a href="{% url 'logout' %}">Cerrar sesión</a>
   </nav>
