@@ -19,5 +19,5 @@ RUN python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
-# Aquí ejecutamos makemigrations, migrate, creamos el usuario y arrancamos el servidor.
-CMD ["sh", "-c", "python manage.py makemigrations --noinput && python manage.py migrate --noinput && python create_superuser.py && gunicorn erp_austral.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]
+# Ejecuta el ajuste previo, aplica migraciones, crea superusuario y arranca gunicorn
+CMD ["sh", "-c", "python pre_migrate.py && python manage.py migrate --noinput && python create_superuser.py && gunicorn erp_austral.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]
