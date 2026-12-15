@@ -3,9 +3,9 @@
 <h1>Reportes de Business Intelligence</h1>
 <p>Selecciona el tablero que deseas visualizar:</p>
 <ul>
-  <li><a class="btn" href="/bi/">Dashboard General (con filtros)</a></li>
-  <li><a class="btn btn-secondary" href="/bi/calibraciones/">Dashboard Calibraciones</a></li>
-  <li><a class="btn btn-secondary" href="/bi/ordenes/">Dashboard Órdenes</a></li>
-  <li><a class="btn btn-secondary" href="/bi/kanban/">Kanban de Órdenes</a></li>
+  <li><a class="btn" href="{% url 'bi:dashboard_general' %}">Dashboard General (con filtros)</a></li>
+  <li><a class="btn btn-secondary" href="{% url 'bi:dashboard_calibraciones' %}">Dashboard Calibraciones</a></li>
+  <li><a class="btn btn-secondary" href="{% url 'bi:dashboard_ordenes' %}">Dashboard Órdenes</a></li>
+  <li><a class="btn btn-secondary" href="{% url 'bi:kanban_ordenes' %}">Kanban de Órdenes</a></li>
 </ul>
 {% endblock %}
