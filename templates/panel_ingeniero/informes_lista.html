@@ -1,0 +1,386 @@
+{% extends 'panel_ingeniero/base.html' %}
+
+{% block title %}Tiempo de Informe | Panel Ingeniero{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .breadcrumb {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .page-top h1 { font-size: 25px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+    .page-top p { font-size: 14px; color: var(--muted); margin-top: 3px; }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+    .metric-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+    }
+    .metric-card::before {
+        content: "";
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 5px;
+        background: #0f766e;
+    }
+    .metric-card.green::before { background: #16a34a; }
+    .metric-card.amber::before { background: #d97706; }
+    .metric-card.blue::before { background: #2563eb; }
+
+    .metric-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    .metric-label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--muted);
+    }
+    .metric-icon {
+        width: 36px; height: 36px;
+        border-radius: 9px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px;
+    }
+    .mi-teal { background: #ccfbf1; color: #0f766e; }
+    .mi-green { background: #dcfce7; color: #15803d; }
+    .mi-amber { background: #fef3c7; color: #b45309; }
+    .mi-blue { background: #dbeafe; color: #1d4ed8; }
+
+    .metric-num { font-size: 32px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .metric-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+    .toolbar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 18px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .search-box {
+        position: relative;
+        flex: 1;
+        min-width: 240px;
+        max-width: 460px;
+    }
+    .search-box i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 14px;
+    }
+    .search-box input {
+        width: 100%;
+        padding: 10px 14px 10px 36px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-family: inherit;
+        outline: none;
+    }
+    .search-box input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+    }
+
+    .table-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+    .table-card-header {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #fcfdfe;
+    }
+    .table-card-header h2 { font-size: 15px; font-weight: 700; }
+    .counter-chip {
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .table-responsive { overflow-x: auto; }
+    table.erp-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.erp-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-align: left;
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    table.erp-table tbody td {
+        padding: 15px 18px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    table.erp-table tbody tr:hover { background: #f8fafc; }
+
+    .equip-cell { display: flex; align-items: center; gap: 12px; }
+    .equip-avatar {
+        width: 36px; height: 36px; border-radius: 9px;
+        background: #dcfce7; color: #15803d;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 15px; font-weight: 700; flex-shrink: 0;
+    }
+    .equip-name { font-weight: 700; color: var(--text); }
+    .equip-code { font-size: 12px; color: var(--muted); }
+
+    .time-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        background: #dcfce7;
+        color: #15803d;
+        white-space: nowrap;
+    }
+    .time-pill.empty {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+    .btn-icon {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 12px; border-radius: 8px;
+        font-size: 12.5px; font-weight: 600;
+        text-decoration: none; background: #f1f5f9; color: #334155;
+        border: 1px solid #e2e8f0;
+    }
+    .btn-icon:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .empty-box { text-align: center; padding: 54px 24px; }
+    .empty-icon-wrap {
+        width: 68px; height: 68px; border-radius: 18px;
+        background: #f1f5f9; color: #64748b;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 28px; margin-bottom: 14px;
+    }
+    .empty-box h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 6px; }
+    .empty-box p { font-size: 13.5px; color: var(--muted); max-width: 420px; margin: 0 auto 18px; line-height: 1.5; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-top">
+    <div>
+        <div class="breadcrumb">
+            <a href="{% url 'panel_ingeniero:dashboard' %}">Dashboard</a>
+            <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+            <a href="{% url 'panel_ingeniero:reportes_bi' %}">Reportes BI</a>
+            <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+            <span>Tiempo de Informe</span>
+        </div>
+        <h1>Tiempo de Informe</h1>
+        <p>Seguimiento de generación de informes técnicos y horas transcurridas por equipo.</p>
+    </div>
+    <div class="top-actions">
+        <a href="{% url 'panel_ingeniero:reportes_bi' %}" class="btn btn-outline">
+            <i class="fa-solid fa-arrow-left"></i> Volver a Reportes BI
+        </a>
+        <a href="/admin/logistica/registroinforme/add/" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Registrar informe
+        </a>
+    </div>
+</div>
+
+<div class="metrics-grid">
+    <div class="metric-card blue">
+        <div class="metric-head">
+            <span class="metric-label">Total Informes</span>
+            <div class="metric-icon mi-blue"><i class="fa-solid fa-file-lines"></i></div>
+        </div>
+        <div class="metric-num">{{ total }}</div>
+        <div class="metric-sub">Informes técnicos registrados</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-head">
+            <span class="metric-label">Promedio de Generación</span>
+            <div class="metric-icon mi-teal"><i class="fa-solid fa-clock"></i></div>
+        </div>
+        <div class="metric-num" style="color:#0f766e;">{{ avg_horas }} <span style="font-size:15px; font-weight:600;">hrs</span></div>
+        <div class="metric-sub">Tiempo medio de generación</div>
+    </div>
+
+    <div class="metric-card amber">
+        <div class="metric-head">
+            <span class="metric-label">Tiempo Máximo</span>
+            <div class="metric-icon mi-amber"><i class="fa-solid fa-stopwatch"></i></div>
+        </div>
+        <div class="metric-num" style="color:#b45309;">{{ max_horas }} <span style="font-size:15px; font-weight:600;">hrs</span></div>
+        <div class="metric-sub">Mayor tiempo de generación</div>
+    </div>
+
+    <div class="metric-card green">
+        <div class="metric-head">
+            <span class="metric-label">Con Tiempo Válido</span>
+            <div class="metric-icon mi-green"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+        <div class="metric-num" style="color:#15803d;">{{ con_tiempo }}</div>
+        <div class="metric-sub">Informes con tiempo calculado</div>
+    </div>
+</div>
+
+<div class="toolbar">
+    <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Buscar por título, equipo, código de orden, cliente o servicio...">
+    </div>
+</div>
+
+<div class="table-card">
+    <div class="table-card-header">
+        <h2>Listado de Registros de Informes</h2>
+        <span class="counter-chip" id="visibleCount">{{ total }} registros</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="erp-table" id="informesTable">
+            <thead>
+                <tr>
+                    <th>Equipo / Orden</th>
+                    <th>Título del Informe</th>
+                    <th>Cliente</th>
+                    <th>Servicio</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th>Tiempo Generación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in informes %}
+                <tr>
+                    <td>
+                        <div class="equip-cell">
+                            <div class="equip-avatar">{{ i.equipo|slice:":1"|upper }}</div>
+                            <div>
+                                <div class="equip-name">{{ i.equipo }}</div>
+                                <div class="equip-code">Orden: {{ i.codigo_orden }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ i.titulo|default:"—" }}</td>
+                    <td>{{ i.cliente }}</td>
+                    <td>{{ i.servicio }}</td>
+                    <td>{{ i.hora_inicio|date:"d/m/Y H:i"|default:"—" }}</td>
+                    <td>{{ i.hora_fin|date:"d/m/Y H:i"|default:"—" }}</td>
+                    <td>
+                        {% if i.tiempo_generacion_horas %}
+                            <span class="time-pill"><i class="fa-regular fa-clock"></i> {{ i.tiempo_generacion_horas }} hrs</span>
+                        {% else %}
+                            <span class="time-pill empty">Sin calcular</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a class="btn-icon" href="/admin/logistica/registroinforme/{{ i.pk }}/change/">
+                            <i class="fa-solid fa-pen-to-square"></i> Editar
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-box">
+                            <div class="empty-icon-wrap"><i class="fa-solid fa-file-lines"></i></div>
+                            <h3>Aún no hay informes registrados</h3>
+                            <p>Registra el primer informe técnico asociado a un diagnóstico predictivo para calcular el tiempo de generación.</p>
+                            <a href="/admin/logistica/registroinforme/add/" class="btn btn-primary">
+                                <i class="fa-solid fa-plus"></i> Registrar primer informe
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('searchInput');
+    const rows = document.querySelectorAll('#informesTable tbody tr');
+    const visibleCount = document.getElementById('visibleCount');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            const query = this.value.toLowerCase().trim();
+            let visible = 0;
+
+            rows.forEach(row => {
+                if (row.querySelector('td[colspan]')) return;
+                const text = row.innerText.toLowerCase();
+                if (!query || text.includes(query)) {
+                    row.style.display = '';
+                    visible++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            if (visibleCount) {
+                visibleCount.textContent = visible + (visible === 1 ? ' registro' : ' registros');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
