@@ -16,36 +16,26 @@ from .forms import ItemChecklistForm
 
 @rol_requerido('ADMIN', 'INGENIERO')
 def dashboard_ingeniero(request):
-    # Ítems activos de checklist por tipo (tus variables originales)
+    # Tus variables originales (ítems activos de checklist)
     items_vibracion = ItemChecklist.objects.filter(tipo='vibracion', activo=True).count()
     items_calibracion = ItemChecklist.objects.filter(tipo='calibracion', activo=True).count()
 
-    # Totales operativos para las tarjetas KPI del nuevo dashboard
+    # Métricas reales para las tarjetas KPI
     total_respuestas_checklist = RespuestaChecklist.objects.count()
     total_informes = RegistroInforme.objects.count()
     total_calibraciones = RegistroCalibracion.objects.count()
     total_ordenes_vibracion = OrdenVibracion.objects.count()
     total_diagnosticos = DiagnosticoPredictivo.objects.count()
 
-    # Últimos 5 registros de calibración y vibración para actividad reciente (opcional)
-    ultimas_calibraciones = RegistroCalibracion.objects.order_by('-id')[:5]
-    ultimas_vibraciones = OrdenVibracion.objects.order_by('-id')[:5]
-
-    context = {
-        # Variables que ya usaba tu plantilla
+    return render(request, 'panel_ingeniero/dashboard.html', {
         'items_vibracion': items_vibracion,
         'items_calibracion': items_calibracion,
-
-        # Nuevas métricas
         'total_respuestas_checklist': total_respuestas_checklist,
         'total_informes': total_informes,
         'total_calibraciones': total_calibraciones,
         'total_ordenes_vibracion': total_ordenes_vibracion,
         'total_diagnosticos': total_diagnosticos,
-        'ultimas_calibraciones': ultimas_calibraciones,
-        'ultimas_vibraciones': ultimas_vibraciones,
-    }
-    return render(request, 'panel_ingeniero/dashboard.html', context)
+    })
 
 
 @rol_requerido('ADMIN', 'INGENIERO')
@@ -94,3 +84,18 @@ def item_eliminar(request, pk):
     item.delete()
     messages.success(request, 'Ítem eliminado.')
     return redirect('panel_ingeniero:items_lista')
+
+
+@rol_requerido('ADMIN', 'INGENIERO')
+def reportes_bi(request):
+    # ⚠️ Si ya tenías tu propia lógica aquí, consérvala.
+    # Esta es una versión base funcional que renderiza bi.html
+    return render(request, 'panel_ingeniero/bi.html', {
+        'items_vibracion': ItemChecklist.objects.filter(tipo='vibracion', activo=True).count(),
+        'items_calibracion': ItemChecklist.objects.filter(tipo='calibracion', activo=True).count(),
+        'total_calibraciones': RegistroCalibracion.objects.count(),
+        'total_ordenes_vibracion': OrdenVibracion.objects.count(),
+        'total_diagnosticos': DiagnosticoPredictivo.objects.count(),
+        'total_informes': RegistroInforme.objects.count(),
+        'total_respuestas_checklist': RespuestaChecklist.objects.count(),
+    })
