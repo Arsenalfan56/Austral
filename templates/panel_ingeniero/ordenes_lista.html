@@ -1,0 +1,176 @@
+{% extends 'panel_ingeniero/base.html' %}
+
+{% block title %}Órdenes de Vibración | Panel Ingeniero{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+    .page-header h1 { font-size: 24px; font-weight: 700; }
+    .page-header p { font-size: 14px; color: var(--muted); }
+
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .stat-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        box-shadow: var(--shadow);
+    }
+    .stat-box span { font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .stat-box strong { display: block; font-size: 26px; margin-top: 6px; color: var(--text); }
+
+    .table-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+    .table-responsive { overflow-x: auto; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.data-table thead th {
+        background: #f8fafc;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-align: left;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    table.data-table tbody td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    table.data-table tbody tr:hover { background: #f8fafc; }
+
+    .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .badge-yes { background: #dcfce7; color: #15803d; }
+    .badge-no { background: #fee2e2; color: #b91c1c; }
+    .badge-eff { background: #ccfbf1; color: #0f766e; }
+    .badge-noeff { background: #fef3c7; color: #b45309; }
+
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+    .empty-state i { font-size: 36px; display: block; margin-bottom: 10px; color: #cbd5e1; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Órdenes de Vibración (Fase II)</h1>
+        <p>Listado completo de órdenes con sus 3 indicadores de efectividad.</p>
+    </div>
+    <a href="/admin/logistica/ordenvibracion/add/" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i> Nueva orden
+    </a>
+</div>
+
+<div class="stats-row">
+    <div class="stat-box">
+        <span>Total órdenes</span>
+        <strong>{{ total }}</strong>
+    </div>
+    <div class="stat-box">
+        <span>Efectivas</span>
+        <strong style="color: #15803d;">{{ efectivas }}</strong>
+    </div>
+    <div class="stat-box">
+        <span>Porcentaje de efectividad</span>
+        <strong>{{ pct }}%</strong>
+    </div>
+</div>
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Equipo</th>
+                    <th>Código Orden</th>
+                    <th>Cliente</th>
+                    <th>Diagnóstico Completo</th>
+                    <th>Cumple Estándares</th>
+                    <th>Registro Estructurado</th>
+                    <th>Efectiva</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in ordenes %}
+                <tr>
+                    <td><strong>{{ o.equipo }}</strong></td>
+                    <td>{{ o.codigo_orden }}</td>
+                    <td>{{ o.cliente }}</td>
+                    <td>
+                        {% if o.diagnostico_completo %}
+                            <span class="badge badge-yes">Sí</span>
+                        {% else %}
+                            <span class="badge badge-no">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if o.cumple_estandares %}
+                            <span class="badge badge-yes">Sí</span>
+                        {% else %}
+                            <span class="badge badge-no">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if o.registro_estructurado %}
+                            <span class="badge badge-yes">Sí</span>
+                        {% else %}
+                            <span class="badge badge-no">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if o.es_efectiva %}
+                            <span class="badge badge-eff">Efectiva</span>
+                        {% else %}
+                            <span class="badge badge-noeff">No efectiva</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a class="btn btn-outline" style="padding:6px 11px; font-size:12.5px;"
+                           href="/admin/logistica/ordenvibracion/{{ o.pk }}/change/">
+                            <i class="fa-solid fa-pen"></i> Ver / Editar
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-wave-square"></i>
+                            <p>No hay órdenes de vibración registradas todavía.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
