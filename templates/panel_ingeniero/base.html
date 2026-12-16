@@ -81,6 +81,9 @@
             border-radius: 8px;
             border: 1px solid rgba(253,230,138,0.35);
             transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
         }
         .nav-right a:hover { background: rgba(253,230,138,0.15); }
 
@@ -103,11 +106,20 @@
             transition: all 0.2s;
             border: 1px solid transparent;
             cursor: pointer;
+            background: var(--primary);
+            color: #fff;
         }
+        .btn:hover { background: var(--primary-dark); color: #fff; }
+
         .btn-primary { background: var(--primary); color: #fff; }
         .btn-primary:hover { background: var(--primary-dark); }
+
+        .btn-secondary { background: #475569; color: #fff; }
+        .btn-secondary:hover { background: #334155; }
+
         .btn-outline { background: #fff; color: var(--text); border-color: #cbd5e1; }
         .btn-outline:hover { background: #f8fafc; border-color: var(--primary); color: var(--primary); }
+
         .btn-blue { background: var(--accent); color: #fff; }
         .btn-blue:hover { background: #1d4ed8; }
 
@@ -126,13 +138,16 @@
             <i class="fa-solid fa-bolt"></i> Panel Ingeniero
         </a>
         <nav class="nav-links">
-            <a href="{% url 'panel_ingeniero:dashboard' %}" class="active">
+            <a href="{% url 'panel_ingeniero:dashboard' %}"
+               class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
                 <i class="fa-solid fa-gauge-high"></i> Dashboard
             </a>
-            <a href="{% url 'panel_ingeniero:items_lista' %}">
+            <a href="{% url 'panel_ingeniero:items_lista' %}"
+               class="{% if 'item' in request.resolver_match.url_name %}active{% endif %}">
                 <i class="fa-solid fa-list-check"></i> Checklists
             </a>
-            <a href="{% url 'panel_ingeniero:reportes_bi' %}">
+            <a href="{% url 'panel_ingeniero:reportes_bi' %}"
+               class="{% if request.resolver_match.url_name == 'reportes_bi' %}active{% endif %}">
                 <i class="fa-solid fa-chart-pie"></i> Reportes BI
             </a>
             <a href="/bi/">
