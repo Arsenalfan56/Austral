@@ -257,7 +257,7 @@
         <a href="{% url 'panel_ingeniero:reportes_bi' %}" class="btn btn-outline">
             <i class="fa-solid fa-arrow-left"></i> Volver a Reportes BI
         </a>
-        <a href="/admin/logistica/ordenvibracion/add/" class="btn btn-primary">
+        <a href="{% url 'panel_ingeniero:orden_crear' %}" class="btn btn-primary">
             <i class="fa-solid fa-plus"></i> Nueva orden
         </a>
     </div>
@@ -376,7 +376,7 @@
                         {% endif %}
                     </td>
                     <td>
-                        <a class="btn-icon" href="/admin/logistica/ordenvibracion/{{ o.pk }}/change/">
+                        <a class="btn-icon" href="{% url 'panel_ingeniero:orden_editar' o.pk %}">
                             <i class="fa-solid fa-pen-to-square"></i> Editar
                         </a>
                     </td>
@@ -388,7 +388,7 @@
                             <div class="empty-icon-wrap"><i class="fa-solid fa-wave-square"></i></div>
                             <h3>Aún no hay órdenes de vibración</h3>
                             <p>Crea la primera orden para evaluar diagnóstico completo, cumplimiento de estándares y registro estructurado.</p>
-                            <a href="/admin/logistica/ordenvibracion/add/" class="btn btn-primary">
+                            <a href="{% url 'panel_ingeniero:orden_crear' %}" class="btn btn-primary">
                                 <i class="fa-solid fa-plus"></i> Registrar primera orden
                             </a>
                         </div>
