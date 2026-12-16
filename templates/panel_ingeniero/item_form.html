@@ -1,10 +1,149 @@
 {% extends 'panel_ingeniero/base.html' %}
+
+{% block title %}{{ titulo }} | Panel Ingeniero{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-header {
+        margin-bottom: 22px;
+    }
+    .form-header h1 {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 6px;
+    }
+    .form-header p {
+        font-size: 14px;
+        color: var(--muted);
+    }
+
+    .form-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 28px;
+        max-width: 720px;
+    }
+
+    .form-card form p {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 18px;
+    }
+
+    .form-card form label {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+        display: block;
+    }
+
+    .form-card form input[type="text"],
+    .form-card form input[type="number"],
+    .form-card form input[type="email"],
+    .form-card form input[type="url"],
+    .form-card form select,
+    .form-card form textarea {
+        width: 100%;
+        max-width: 560px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        color: var(--text);
+        background: #fff;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-card form input:focus,
+    .form-card form select:focus,
+    .form-card form textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    .form-card form textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    /* Checkbox (Activo / Obligatorio) */
+    .form-card form input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--primary);
+        cursor: pointer;
+    }
+
+    .form-card form p:has(input[type="checkbox"]) {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+    }
+    .form-card form p:has(input[type="checkbox"]) label {
+        order: 2;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    /* Textos de ayuda y errores */
+    .form-card .helptext,
+    .form-card form span.helptext {
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.4;
+    }
+
+    .form-card .errorlist {
+        list-style: none;
+        padding: 8px 12px;
+        margin: 4px 0 0 0;
+        background: #fee2e2;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        color: #b91c1c;
+        font-size: 12.5px;
+        font-weight: 500;
+    }
+
+    .form-actions {
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<h1>{{ titulo }}</h1>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button class="btn" type="submit">Guardar</button>
-  <a class="btn btn-secondary" href="{% url 'panel_ingeniero:items_lista' %}">Cancelar</a>
-</form>
+
+<div class="form-header">
+    <h1>{{ titulo }}</h1>
+    <p>Completa los datos del ítem de checklist. Los ítems activos se mostrarán en los formularios de Vibración o Calibración según su tipo.</p>
+</div>
+
+<div class="form-card">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">
+                <i class="fa-solid fa-floppy-disk"></i> Guardar
+            </button>
+            <a class="btn btn-outline" href="{% url 'panel_ingeniero:items_lista' %}">
+                <i class="fa-solid fa-xmark"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
 {% endblock %}
