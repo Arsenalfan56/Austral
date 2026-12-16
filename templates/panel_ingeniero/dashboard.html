@@ -45,83 +45,6 @@
         gap: 8px;
     }
 
-    /* KPI CARDS */
-    .kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 20px;
-        margin-bottom: 32px;
-    }
-    .kpi-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 22px;
-        box-shadow: var(--shadow);
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .kpi-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(15,23,42,0.09);
-    }
-    .kpi-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    .kpi-title {
-        font-size: 13px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: var(--muted);
-    }
-    .kpi-icon {
-        width: 42px;
-        height: 42px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-    }
-    .icon-teal { background: #ccfbf1; color: #0f766e; }
-    .icon-blue { background: #dbeafe; color: #1d4ed8; }
-    .icon-amber { background: #fef3c7; color: #b45309; }
-    .icon-purple { background: #ede9fe; color: #6d28d9; }
-
-    .kpi-value {
-        font-size: 34px;
-        font-weight: 700;
-        color: var(--text);
-        line-height: 1;
-    }
-    .kpi-sub {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--primary);
-    }
-    .kpi-desc {
-        font-size: 13px;
-        color: var(--muted);
-        line-height: 1.45;
-    }
-    .kpi-link {
-        margin-top: auto;
-        padding-top: 10px;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--primary);
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .kpi-link:hover { text-decoration: underline; }
-
     /* SECCIONES */
     .section-title {
         font-size: 18px;
@@ -231,13 +154,6 @@
         color: var(--muted);
         line-height: 1.55;
     }
-    .module-actions {
-        margin-top: auto;
-        padding-top: 12px;
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
 
     /* AYUDA RÁPIDA */
     .help-banner {
@@ -273,70 +189,7 @@
     </div>
 </section>
 
-<!-- TARJETAS KPI -->
-<div class="kpi-grid">
-
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-title">Registro de Calibraciones</span>
-            <div class="kpi-icon icon-blue"><i class="fa-solid fa-sliders"></i></div>
-        </div>
-        <div class="kpi-value">{{ total_calibraciones|default:"0" }}</div>
-        <div class="kpi-sub">Efectividad: {{ pct_calibraciones }}% ({{ calibraciones_efectivas }} efectivas)</div>
-        <p class="kpi-desc">
-            Fase I: evalúa precisión, confiabilidad y cumplimiento de estándares.
-        </p>
-        <a class="kpi-link" href="/admin/logistica/registrocalibracion/">
-            Revisar calibraciones <i class="fa-solid fa-arrow-right"></i>
-        </a>
-    </div>
-
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-title">Órdenes de Vibración</span>
-            <div class="kpi-icon icon-teal"><i class="fa-solid fa-wave-square"></i></div>
-        </div>
-        <div class="kpi-value">{{ total_ordenes_vibracion|default:"0" }}</div>
-        <div class="kpi-sub">Efectividad: {{ pct_vibracion }}% ({{ ordenes_efectivas }} efectivas)</div>
-        <p class="kpi-desc">
-            Fase II: diagnóstico completo, estándares y registro estructurado (meta 95%).
-        </p>
-        <a class="kpi-link" href="/admin/logistica/ordenvibracion/">
-            Revisar órdenes <i class="fa-solid fa-arrow-right"></i>
-        </a>
-    </div>
-
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-title">Diagnósticos Predictivos</span>
-            <div class="kpi-icon icon-purple"><i class="fa-solid fa-chart-line"></i></div>
-        </div>
-        <div class="kpi-value">{{ total_diagnosticos|default:"0" }}</div>
-        <p class="kpi-desc">
-            Base de tiempos que habilita el registro de informes para cada equipo.
-        </p>
-        <a class="kpi-link" href="/admin/logistica/diagnosticopredictivo/">
-            Ver diagnósticos <i class="fa-solid fa-arrow-right"></i>
-        </a>
-    </div>
-
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-title">Registros de Informes</span>
-            <div class="kpi-icon icon-amber"><i class="fa-solid fa-file-lines"></i></div>
-        </div>
-        <div class="kpi-value">{{ total_informes|default:"0" }}</div>
-        <p class="kpi-desc">
-            Control del tiempo de generación de informes técnicos.
-        </p>
-        <a class="kpi-link" href="/admin/logistica/registroinforme/">
-            Ver informes <i class="fa-solid fa-arrow-right"></i>
-        </a>
-    </div>
-
-</div>
-
-<!-- FLUJO DE TRABAJO -->
+<!-- FLUJO DE TRABAJO (AHORA ARRIBA, JUSTO DEBAJO DEL HEADER) -->
 <section class="workflow">
     <h2 class="section-title"><i class="fa-solid fa-route"></i> Flujo de trabajo recomendado</h2>
     <p style="font-size:14px; color:var(--muted);">
@@ -370,7 +223,7 @@
     </div>
 </section>
 
-<!-- GUÍA DE MÓDULOS -->
+<!-- GUÍA DE MÓDULOS (SIN BOTONES) -->
 <h2 class="section-title"><i class="fa-solid fa-cubes"></i> ¿Para qué sirve cada módulo?</h2>
 <div class="modules-grid">
 
@@ -384,12 +237,6 @@
             <li>Calcula automáticamente el <strong>tiempo total en minutos</strong>.</li>
             <li>Habilita las fechas en el Registro de Informe.</li>
         </ul>
-        <div class="module-actions">
-            <a href="/admin/logistica/diagnosticopredictivo/add/" class="btn btn-primary">
-                <i class="fa-solid fa-plus"></i> Nuevo diagnóstico
-            </a>
-            <a href="/admin/logistica/diagnosticopredictivo/" class="btn btn-outline">Ver todos</a>
-        </div>
     </div>
 
     <div class="module-card">
@@ -403,12 +250,6 @@
             <li><strong>Tiene confiabilidad</strong></li>
             <li><strong>Cumple estándares</strong></li>
         </ul>
-        <div class="module-actions">
-            <a href="/admin/logistica/registrocalibracion/add/" class="btn btn-primary">
-                <i class="fa-solid fa-plus"></i> Agregar calibración
-            </a>
-            <a href="/admin/logistica/registrocalibracion/" class="btn btn-outline">Ver / Modificar</a>
-        </div>
     </div>
 
     <div class="module-card">
@@ -422,12 +263,6 @@
             <li><strong>Cumple estándares</strong></li>
             <li><strong>Registro estructurado</strong></li>
         </ul>
-        <div class="module-actions">
-            <a href="/admin/logistica/ordenvibracion/add/" class="btn btn-primary">
-                <i class="fa-solid fa-plus"></i> Nueva orden
-            </a>
-            <a href="/admin/logistica/ordenvibracion/" class="btn btn-outline">Ver / Modificar</a>
-        </div>
     </div>
 
     <div class="module-card">
@@ -440,12 +275,6 @@
             <li>Bloquea fechas si el equipo no tiene diagnóstico previo.</li>
             <li>Calcula horas de generación para reportes BI.</li>
         </ul>
-        <div class="module-actions">
-            <a href="/admin/logistica/registroinforme/add/" class="btn btn-primary">
-                <i class="fa-solid fa-plus"></i> Registrar informe
-            </a>
-            <a href="/admin/logistica/registroinforme/" class="btn btn-outline">Ver / Modificar</a>
-        </div>
     </div>
 
     <div class="module-card">
@@ -456,14 +285,8 @@
         <p>Visualiza indicadores consolidados de efectividad, tiempos y desempeño por cliente o servicio.</p>
         <ul>
             <li>Comparativa Fase I vs. Fase II.</li>
-            <li>Tableros por calibración, órdenes y Kanban.</li>
+            <li>Tableros por calibración, órdenes y listados.</li>
         </ul>
-        <div class="module-actions">
-            <a href="{% url 'panel_ingeniero:reportes_bi' %}" class="btn btn-blue">
-                <i class="fa-solid fa-chart-column"></i> Ver Reportes BI
-            </a>
-            <a href="/bi/" class="btn btn-outline">Ir al BI</a>
-        </div>
     </div>
 
 </div>
