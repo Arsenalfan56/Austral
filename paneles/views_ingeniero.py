@@ -11,17 +11,14 @@ from .decorators import rol_requerido
 
 @rol_requerido('ADMIN', 'INGENIERO')
 def dashboard_ingeniero(request):
-    # Calibraciones (Fase I)
     total_calibraciones = RegistroCalibracion.objects.count()
     calibraciones_efectivas = RegistroCalibracion.objects.filter(es_efectiva=True).count()
     pct_calibraciones = round((calibraciones_efectivas / total_calibraciones) * 100, 1) if total_calibraciones else 0
 
-    # Órdenes de Vibración (Fase II)
     total_ordenes_vibracion = OrdenVibracion.objects.count()
     ordenes_efectivas = OrdenVibracion.objects.filter(es_efectiva=True).count()
     pct_vibracion = round((ordenes_efectivas / total_ordenes_vibracion) * 100, 1) if total_ordenes_vibracion else 0
 
-    # Diagnósticos e Informes
     total_diagnosticos = DiagnosticoPredictivo.objects.count()
     total_informes = RegistroInforme.objects.count()
 
@@ -34,6 +31,36 @@ def dashboard_ingeniero(request):
         'pct_vibracion': pct_vibracion,
         'total_diagnosticos': total_diagnosticos,
         'total_informes': total_informes,
+    })
+
+
+@rol_requerido('ADMIN', 'INGENIERO')
+def calibraciones_lista(request):
+    calibraciones = RegistroCalibracion.objects.all().order_by('-id')
+    total = calibraciones.count()
+    efectivas = calibraciones.filter(es_efectiva=True).count()
+    pct = round((efectivas / total) * 100, 1) if total else 0
+
+    return render(request, 'panel_ingeniero/calibraciones_lista.html', {
+        'calibraciones': calibraciones,
+        'total': total,
+        'efectivas': efectivas,
+        'pct': pct,
+    })
+
+
+@rol_requerido('ADMIN', 'INGENIERO')
+def ordenes_lista(request):
+    ordenes = OrdenVibracion.objects.all().order_by('-id')
+    total = ordenes.count()
+    efectivas = ordenes.filter(es_efectiva=True).count()
+    pct = round((efectivas / total) * 100, 1) if total else 0
+
+    return render(request, 'panel_ingeniero/ordenes_lista.html', {
+        'ordenes': ordenes,
+        'total': total,
+        'efectivas': efectivas,
+        'pct': pct,
     })
 
 
