@@ -39,12 +39,14 @@ def calibraciones_lista(request):
     calibraciones = RegistroCalibracion.objects.all().order_by('-id')
     total = calibraciones.count()
     efectivas = calibraciones.filter(es_efectiva=True).count()
+    no_efectivas = total - efectivas
     pct = round((efectivas / total) * 100, 1) if total else 0
 
     return render(request, 'panel_ingeniero/calibraciones_lista.html', {
         'calibraciones': calibraciones,
         'total': total,
         'efectivas': efectivas,
+        'no_efectivas': no_efectivas,
         'pct': pct,
     })
 
@@ -54,12 +56,14 @@ def ordenes_lista(request):
     ordenes = OrdenVibracion.objects.all().order_by('-id')
     total = ordenes.count()
     efectivas = ordenes.filter(es_efectiva=True).count()
+    no_efectivas = total - efectivas
     pct = round((efectivas / total) * 100, 1) if total else 0
 
     return render(request, 'panel_ingeniero/ordenes_lista.html', {
         'ordenes': ordenes,
         'total': total,
         'efectivas': efectivas,
+        'no_efectivas': no_efectivas,
         'pct': pct,
     })
 
