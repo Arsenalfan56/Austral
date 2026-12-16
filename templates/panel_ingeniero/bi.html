@@ -1,11 +1,177 @@
 {% extends 'panel_ingeniero/base.html' %}
+
+{% block title %}Reportes BI | Panel Ingeniero{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bi-hero {
+        background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+        color: #fff;
+        border-radius: var(--radius);
+        padding: 28px 32px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+    }
+    .bi-hero::after {
+        content: "\f080";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        position: absolute;
+        right: 24px;
+        bottom: -20px;
+        font-size: 120px;
+        opacity: 0.1;
+        pointer-events: none;
+    }
+    .bi-hero h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+    .bi-hero p { font-size: 14.5px; opacity: 0.92; max-width: 680px; line-height: 1.5; }
+
+    .bi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 32px;
+    }
+    .bi-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        transition: transform 0.2s, border-color 0.2s;
+    }
+    .bi-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--primary);
+    }
+    .bi-card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .bi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+    }
+    .bi-icon-blue { background: #dbeafe; color: #1d4ed8; }
+    .bi-icon-teal { background: #ccfbf1; color: #0f766e; }
+    .bi-icon-amber { background: #fef3c7; color: #b45309; }
+    .bi-icon-purple { background: #ede9fe; color: #6d28d9; }
+
+    .bi-card h3 { font-size: 16.5px; font-weight: 700; color: var(--text); }
+    .bi-card p { font-size: 13.5px; color: #475569; line-height: 1.5; }
+    .bi-card ul {
+        padding-left: 18px;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.55;
+    }
+    .bi-card .bi-actions {
+        margin-top: auto;
+        padding-top: 12px;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<h1>Reportes de Business Intelligence</h1>
-<p>Selecciona el tablero que deseas visualizar:</p>
-<ul>
-  <li><a class="btn" href="{% url 'bi:dashboard_general' %}">Dashboard General (con filtros)</a></li>
-  <li><a class="btn btn-secondary" href="{% url 'bi:dashboard_calibraciones' %}">Dashboard Calibraciones</a></li>
-  <li><a class="btn btn-secondary" href="{% url 'bi:dashboard_ordenes' %}">Dashboard Órdenes</a></li>
-  <li><a class="btn btn-secondary" href="{% url 'bi:kanban_ordenes' %}">Kanban de Órdenes</a></li>
-</ul>
+
+<section class="bi-hero">
+    <h1>Reportes de Business Intelligence</h1>
+    <p>
+        Selecciona el tablero analítico que deseas visualizar. Cada vista te permite monitorear
+        efectividad (Fase I y Fase II), tiempos de generación de informes y el flujo operativo
+        de las órdenes de vibración.
+    </p>
+</section>
+
+<div class="bi-grid">
+
+    <!-- DASHBOARD GENERAL -->
+    <div class="bi-card">
+        <div class="bi-card-header">
+            <div class="bi-icon bi-icon-blue"><i class="fa-solid fa-chart-pie"></i></div>
+            <h3>Dashboard General</h3>
+        </div>
+        <p>Vista consolidada con filtros dinámicos para analizar el desempeño global de Austral V&amp;T ERP.</p>
+        <ul>
+            <li>Comparativa de calibraciones y órdenes de vibración.</li>
+            <li>Filtros por cliente, servicio y fechas.</li>
+            <li>Indicadores clave de efectividad.</li>
+        </ul>
+        <div class="bi-actions">
+            <a class="btn btn-blue" href="{% url 'bi:dashboard_general' %}">
+                <i class="fa-solid fa-chart-column"></i> Abrir Dashboard General
+            </a>
+        </div>
+    </div>
+
+    <!-- DASHBOARD CALIBRACIONES -->
+    <div class="bi-card">
+        <div class="bi-card-header">
+            <div class="bi-icon bi-icon-teal"><i class="fa-solid fa-sliders"></i></div>
+            <h3>Dashboard Calibraciones</h3>
+        </div>
+        <p>Enfocado en la Fase I: precisión, confiabilidad y cumplimiento de estándares de calibración.</p>
+        <ul>
+            <li>Porcentaje de calibraciones efectivas vs. no efectivas.</li>
+            <li>Detalle por equipo y cliente.</li>
+            <li>Seguimiento de indicadores técnicos.</li>
+        </ul>
+        <div class="bi-actions">
+            <a class="btn btn-primary" href="{% url 'bi:dashboard_calibraciones' %}">
+                <i class="fa-solid fa-ruler-combined"></i> Ver Calibraciones
+            </a>
+        </div>
+    </div>
+
+    <!-- DASHBOARD ÓRDENES -->
+    <div class="bi-card">
+        <div class="bi-card-header">
+            <div class="bi-icon bi-icon-amber"><i class="fa-solid fa-wave-square"></i></div>
+            <h3>Dashboard Órdenes</h3>
+        </div>
+        <p>Análisis de la Fase II: órdenes de vibración y cumplimiento de la meta de efectividad del 95%.</p>
+        <ul>
+            <li>Diagnóstico completo, estándares y registro estructurado.</li>
+            <li>Volumen de órdenes por servicio y cliente.</li>
+            <li>Tendencias y evolución mensual.</li>
+        </ul>
+        <div class="bi-actions">
+            <a class="btn btn-primary" href="{% url 'bi:dashboard_ordenes' %}">
+                <i class="fa-solid fa-bolt"></i> Ver Órdenes
+            </a>
+        </div>
+    </div>
+
+    <!-- KANBAN DE ÓRDENES -->
+    <div class="bi-card">
+        <div class="bi-card-header">
+            <div class="bi-icon bi-icon-purple"><i class="fa-solid fa-table-columns"></i></div>
+            <h3>Kanban de Órdenes</h3>
+        </div>
+        <p>Tablero visual de flujo operativo para organizar y dar seguimiento a las órdenes por estado.</p>
+        <ul>
+            <li>Arrastra o visualiza órdenes según su etapa.</li>
+            <li>Prioriza tareas pendientes del ingeniero.</li>
+            <li>Control rápido del cuello de botella.</li>
+        </ul>
+        <div class="bi-actions">
+            <a class="btn btn-outline" href="{% url 'bi:kanban_ordenes' %}">
+                <i class="fa-solid fa-table-columns"></i> Abrir Kanban
+            </a>
+        </div>
+    </div>
+
+</div>
+
 {% endblock %}
