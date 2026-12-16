@@ -231,7 +231,7 @@
         <a href="{% url 'panel_ingeniero:reportes_bi' %}" class="btn btn-outline">
             <i class="fa-solid fa-arrow-left"></i> Volver a Reportes BI
         </a>
-        <a href="/admin/logistica/diagnosticopredictivo/add/" class="btn btn-primary">
+        <a href="{% url 'panel_ingeniero:diagnostico_crear' %}" class="btn btn-primary">
             <i class="fa-solid fa-plus"></i> Nuevo diagnóstico
         </a>
     </div>
@@ -325,7 +325,7 @@
                         {% endif %}
                     </td>
                     <td>
-                        <a class="btn-icon" href="/admin/logistica/diagnosticopredictivo/{{ d.pk }}/change/">
+                        <a class="btn-icon" href="{% url 'panel_ingeniero:diagnostico_editar' d.pk %}">
                             <i class="fa-solid fa-pen-to-square"></i> Editar
                         </a>
                     </td>
@@ -337,7 +337,7 @@
                             <div class="empty-icon-wrap"><i class="fa-solid fa-chart-line"></i></div>
                             <h3>Aún no hay diagnósticos predictivos</h3>
                             <p>Registra el primer diagnóstico con fecha y hora de inicio/fin para habilitar el control de tiempos e informes.</p>
-                            <a href="/admin/logistica/diagnosticopredictivo/add/" class="btn btn-primary">
+                            <a href="{% url 'panel_ingeniero:diagnostico_crear' %}" class="btn btn-primary">
                                 <i class="fa-solid fa-plus"></i> Registrar primer diagnóstico
                             </a>
                         </div>
