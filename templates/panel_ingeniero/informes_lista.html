@@ -231,7 +231,7 @@
         <a href="{% url 'panel_ingeniero:reportes_bi' %}" class="btn btn-outline">
             <i class="fa-solid fa-arrow-left"></i> Volver a Reportes BI
         </a>
-        <a href="/admin/logistica/registroinforme/add/" class="btn btn-primary">
+        <a href="{% url 'panel_ingeniero:informe_crear' %}" class="btn btn-primary">
             <i class="fa-solid fa-plus"></i> Registrar informe
         </a>
     </div>
@@ -327,7 +327,7 @@
                         {% endif %}
                     </td>
                     <td>
-                        <a class="btn-icon" href="/admin/logistica/registroinforme/{{ i.pk }}/change/">
+                        <a class="btn-icon" href="{% url 'panel_ingeniero:informe_editar' i.pk %}">
                             <i class="fa-solid fa-pen-to-square"></i> Editar
                         </a>
                     </td>
@@ -339,7 +339,7 @@
                             <div class="empty-icon-wrap"><i class="fa-solid fa-file-lines"></i></div>
                             <h3>Aún no hay informes registrados</h3>
                             <p>Registra el primer informe técnico asociado a un diagnóstico predictivo para calcular el tiempo de generación.</p>
-                            <a href="/admin/logistica/registroinforme/add/" class="btn btn-primary">
+                            <a href="{% url 'panel_ingeniero:informe_crear' %}" class="btn btn-primary">
                                 <i class="fa-solid fa-plus"></i> Registrar primer informe
                             </a>
                         </div>
