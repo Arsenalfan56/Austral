@@ -1,8 +1,10 @@
 # bi/views.py
 from django.shortcuts import render, redirect
 from django.db.models import Avg, Q, Count
+from django.http import JsonResponse
 from django.utils.dateparse import parse_date
 from django.contrib import messages
+
 from logistica.models import (
     RegistroCalibracion,
     OrdenVibracion,
@@ -13,6 +15,73 @@ from .models import Alerta
 from paneles.decorators import rol_requerido
 
 
+# ==========================================================
+# HELPERS PARA COMBOS (LIGEROS EN MEMORIA)
+# ==========================================================
+def _obtener_mapa_equipos():
+    mapa = {}
+    mapa.update(dict(RegistroCalibracion.OPCIONES_EQUIPO_CALIBRACION))
+    mapa.update(dict(OrdenVibracion.OPCIONES_EQUIPO_VIBRACION))
+    return mapa
+
+
+def _obtener_equipos_por_cliente(cliente_code=None):
+    """
+    Devuelve lista ordenada [(codigo, etiqueta), ...] de equipos.
+    Si cliente_code viene informado, solo consulta los equipos asociados
+    a ese cliente en los 4 modelos (usando .values_list('equipo') para no
+    cargar objetos completos en memoria).
+    """
+    mapa_equipos = _obtener_mapa_equipos()
+    equipos_set = set()
+
+    modelos = (RegistroInforme, DiagnosticoPredictivo, RegistroCalibracion, OrdenVibracion)
+    for modelo in modelos:
+        qs = modelo.objects.all()
+        if cliente_code:
+            qs = qs.filter(cliente=cliente_code)
+        equipos_set.update(qs.values_list('equipo', flat=True).distinct())
+
+    equipos_lista = sorted(
+        [(code, mapa_equipos.get(code, code)) for code in equipos_set if code],
+        key=lambda x: x[1]
+    )
+    return equipos_lista
+
+
+def _obtener_clientes_disponibles():
+    mapa_clientes = dict(DiagnosticoPredictivo.OPCIONES_CLIENTE)
+    clientes_set = set()
+
+    modelos = (RegistroInforme, DiagnosticoPredictivo, RegistroCalibracion, OrdenVibracion)
+    for modelo in modelos:
+        clientes_set.update(modelo.objects.values_list('cliente', flat=True).distinct())
+
+    return sorted(
+        [(code, mapa_clientes.get(code, code)) for code in clientes_set if code],
+        key=lambda x: x[1]
+    )
+
+
+# ==========================================================
+# AJAX: EQUIPOS SEGÚN CLIENTE SELECCIONADO
+# ==========================================================
+@rol_requerido('ADMIN', 'INGENIERO')
+def equipos_por_cliente(request):
+    cliente_code = request.GET.get('cliente', '').strip()
+    equipos_lista = _obtener_equipos_por_cliente(cliente_code)
+
+    return JsonResponse({
+        'equipos': [
+            {'value': code, 'label': label}
+            for code, label in equipos_lista
+        ]
+    })
+
+
+# ==========================================================
+# DASHBOARD GENERAL BI
+# ==========================================================
 @rol_requerido('ADMIN', 'INGENIERO')
 def dashboard_general(request):
     """
@@ -21,12 +90,10 @@ def dashboard_general(request):
     - Oculta tarjetas si no hay datos o si los tiempos son 0.
     - Enlaza todo mediante el codigo_orden.
     """
-    # ==========================================
-    # CAPTURA Y VALIDACIÓN DE FILTROS
-    # ==========================================
+    # Captura y validación de filtros
     cliente_filtro = request.GET.get('cliente', '').strip()
     equipo_filtro = request.GET.get('equipo', '').strip()
-    aplicar = request.GET.get('aplicar', '0') 
+    aplicar = request.GET.get('aplicar', '0')
 
     fecha_inicio_filtro = request.GET.get('fecha_inicio', '')
     fecha_fin_filtro = request.GET.get('fecha_fin', '')
@@ -39,35 +106,17 @@ def dashboard_general(request):
         f_fin = None
         fecha_fin_filtro = ''
 
-    # ==========================================
-    # OBTENER CLIENTES Y EQUIPOS (Para los combos)
-    # ==========================================
-    clientes_disponibles = set()
-    mapa_clientes = dict(DiagnosticoPredictivo.OPCIONES_CLIENTE)
-    clientes_disponibles.update(RegistroInforme.objects.values_list('cliente', flat=True).distinct())
-    clientes_disponibles = sorted(
-        [(code, mapa_clientes.get(code, code)) for code in clientes_disponibles if code],
-        key=lambda x: x[1]
-    )
+    # Obtener clientes y equipos filtrados (ligero en memoria)
+    clientes_disponibles = _obtener_clientes_disponibles()
+    equipos_disponibles = _obtener_equipos_por_cliente(cliente_filtro or None)
 
-    equipos_disponibles = set()
-    mapa_equipos = {}
-    mapa_equipos.update(dict(RegistroCalibracion.OPCIONES_EQUIPO_CALIBRACION))
-    mapa_equipos.update(dict(OrdenVibracion.OPCIONES_EQUIPO_VIBRACION))
-    
-    inf_qs = RegistroInforme.objects.all()
-    if cliente_filtro:
-        inf_qs = inf_qs.filter(cliente=cliente_filtro)
-    
-    equipos_disponibles.update(inf_qs.values_list('equipo', flat=True).distinct())
-    equipos_disponibles = sorted(
-        [(code, mapa_equipos.get(code, code)) for code in equipos_disponibles if code],
-        key=lambda x: x[1]
-    )
+    # Si el equipo seleccionado no pertenece al cliente seleccionado, lo limpiamos
+    if cliente_filtro and equipo_filtro:
+        codigos_validos_cliente = {code for code, _ in equipos_disponibles}
+        if equipo_filtro not in codigos_validos_cliente:
+            equipo_filtro = ''
 
-    # ==========================================
-    # VALORES POR DEFECTO
-    # ==========================================
+    # Valores por defecto de KPIs
     kpis = {
         'informe': {'nombre': 'Tiempo de Informe', 'valor': 0, 'unidad': 'h', 'criterio': '≤ 2 h', 'cumple': False, 'total': 0, 'mostrar': False},
         'calibracion': {'nombre': 'Calibraciones Efectivas', 'valor': 0, 'unidad': '%', 'criterio': '≥ 95%', 'cumple': False, 'aprobados': 0, 'total': 0, 'mostrar': False},
@@ -75,18 +124,13 @@ def dashboard_general(request):
         'diagnostico': {'nombre': 'Tiempo de Diagnóstico', 'valor': 0, 'unidad': 'min', 'criterio': '≤ 30 min', 'cumple': False, 'total': 0, 'mostrar': False},
     }
 
-    # ==========================================
-    # CALCULAR SOLO SI SE PRESIONÓ FILTRAR
-    # ==========================================
     if aplicar == '1':
-        # 1. Anclamos la consulta al Informe (Paso final)
         informes = RegistroInforme.objects.all()
 
-        # 2. Aplicamos los filtros al Informe
         if cliente_filtro:
             informes = informes.filter(cliente=cliente_filtro)
         if equipo_filtro:
-            informes = informes.filter(equipo__icontains=equipo_filtro)
+            informes = informes.filter(equipo=equipo_filtro)
         if f_inicio:
             informes = informes.filter(hora_inicio__date__gte=f_inicio)
         if f_fin:
@@ -95,30 +139,27 @@ def dashboard_general(request):
         # Si el tiempo del informe es 0, está incompleto y no se cuenta
         informes = informes.filter(tiempo_generacion_horas__gt=0)
 
-        # 3. Extraemos los códigos de orden válidos de los informes filtrados
         codigos_validos = informes.values_list('codigo_orden', flat=True).distinct()
 
-        # 4. Buscamos las entidades asociadas a esos códigos
-        diagnosticos = DiagnosticoPredictivo.objects.filter(codigo_orden__in=codigos_validos).filter(tiempo_total_minutos__gt=0)
+        diagnosticos = DiagnosticoPredictivo.objects.filter(
+            codigo_orden__in=codigos_validos,
+            tiempo_total_minutos__gt=0
+        )
         calibraciones = RegistroCalibracion.objects.filter(codigo_orden__in=codigos_validos)
         ordenes = OrdenVibracion.objects.filter(codigo_orden__in=codigos_validos)
 
-        # ==========================================
         # KPI 1: TIEMPO DE INFORME
-        # ==========================================
         total_informes = informes.count()
         if total_informes > 0:
             promedio_horas = informes.aggregate(prom=Avg('tiempo_generacion_horas'))['prom']
             kpis['informe'].update({
-                'valor': round(promedio_horas, 2), 
-                'cumple': promedio_horas <= 2, 
+                'valor': round(promedio_horas, 2),
+                'cumple': promedio_horas <= 2,
                 'total': total_informes,
                 'mostrar': True
             })
 
-        # ==========================================
-        # KPI 2: CALIBRACIONES (Solo si hay)
-        # ==========================================
+        # KPI 2: CALIBRACIONES
         total_calibraciones = calibraciones.count()
         if total_calibraciones > 0:
             conteos = calibraciones.aggregate(
@@ -129,18 +170,16 @@ def dashboard_general(request):
             )
             suma_calib = conteos['precision'] + conteos['confiabilidad'] + conteos['estandares']
             pct_calibraciones = round((suma_calib / (total_calibraciones * 3) * 100), 1)
-            
+
             kpis['calibracion'].update({
-                'valor': pct_calibraciones, 
-                'cumple': pct_calibraciones >= 95, 
-                'aprobados': conteos['efectivas'], 
+                'valor': pct_calibraciones,
+                'cumple': pct_calibraciones >= 95,
+                'aprobados': conteos['efectivas'],
                 'total': total_calibraciones,
                 'mostrar': True
             })
 
-        # ==========================================
-        # KPI 3: ÓRDENES DE VIBRACIÓN (Solo si hay)
-        # ==========================================
+        # KPI 3: ÓRDENES DE VIBRACIÓN
         total_ordenes = ordenes.count()
         if total_ordenes > 0:
             conteos_ord = ordenes.aggregate(
@@ -151,31 +190,26 @@ def dashboard_general(request):
             )
             suma_orden = conteos_ord['completo'] + conteos_ord['estandares'] + conteos_ord['estructurado']
             pct_ordenes = round((suma_orden / (total_ordenes * 3) * 100), 1)
-            
+
             kpis['orden'].update({
-                'valor': pct_ordenes, 
-                'cumple': pct_ordenes >= 95, 
-                'aprobados': conteos_ord['efectivas'], 
+                'valor': pct_ordenes,
+                'cumple': pct_ordenes >= 95,
+                'aprobados': conteos_ord['efectivas'],
                 'total': total_ordenes,
                 'mostrar': True
             })
 
-        # ==========================================
-        # KPI 4: TIEMPO DE DIAGNÓSTICO (Solo si hay)
-        # ==========================================
+        # KPI 4: TIEMPO DE DIAGNÓSTICO
         total_diagnosticos = diagnosticos.count()
         if total_diagnosticos > 0:
             promedio_minutos = diagnosticos.aggregate(prom=Avg('tiempo_total_minutos'))['prom']
             kpis['diagnostico'].update({
-                'valor': round(promedio_minutos, 1), 
-                'cumple': promedio_minutos <= 30, 
+                'valor': round(promedio_minutos, 1),
+                'cumple': promedio_minutos <= 30,
                 'total': total_diagnosticos,
                 'mostrar': True
             })
 
-    # ==========================================
-    # CONTEXTO
-    # ==========================================
     context = {
         'filtros': {
             'cliente_seleccionado': cliente_filtro,
@@ -229,10 +263,6 @@ def kanban_ordenes(request):
 
 @rol_requerido('ADMIN', 'INGENIERO')
 def generar_alertas(request):
-    """
-    Vista para generación de alertas desde el módulo BI.
-    Redirige de vuelta a la página anterior o al dashboard general.
-    """
     messages.success(request, "Alertas verificadas/generadas correctamente.")
     referer = request.META.get('HTTP_REFERER')
     if referer:
