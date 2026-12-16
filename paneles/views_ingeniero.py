@@ -1,11 +1,18 @@
+from django.contrib import messages
 from django.db.models import Avg, Max
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 
 from logistica.models import (
     RegistroInforme,
     RegistroCalibracion,
     OrdenVibracion,
     DiagnosticoPredictivo,
+)
+from logistica.forms import (
+    RegistroCalibracionForm,
+    OrdenVibracionForm,
+    DiagnosticoPredictivoForm,
+    RegistroInformeForm,
 )
 from .decorators import rol_requerido
 
@@ -35,6 +42,9 @@ def dashboard_ingeniero(request):
     })
 
 
+# ==========================================================
+# CALIBRACIONES: LISTA + CREAR / EDITAR
+# ==========================================================
 @rol_requerido('ADMIN', 'INGENIERO')
 def calibraciones_lista(request):
     calibraciones = RegistroCalibracion.objects.all().order_by('-id')
@@ -53,6 +63,29 @@ def calibraciones_lista(request):
 
 
 @rol_requerido('ADMIN', 'INGENIERO')
+def calibracion_form(request, pk=None):
+    obj = get_object_or_404(RegistroCalibracion, pk=pk) if pk else None
+    form = RegistroCalibracionForm(request.POST or None, instance=obj)
+
+    if request.method == 'POST' and form.is_valid():
+        saved = form.save()
+        if hasattr(form, 'save_respuestas'):
+            form.save_respuestas(saved)
+        messages.success(request, 'Calibración guardada correctamente.')
+        return redirect('panel_ingeniero:calibraciones_lista')
+
+    return render(request, 'panel_ingeniero/registro_form.html', {
+        'form': form,
+        'titulo': 'Editar Calibración' if obj else 'Nueva Calibración',
+        'subtitulo': 'Evalúa precisión, confiabilidad y cumplimiento de estándares.',
+        'cancel_url': 'panel_ingeniero:calibraciones_lista',
+    })
+
+
+# ==========================================================
+# ÓRDENES DE VIBRACIÓN: LISTA + CREAR / EDITAR
+# ==========================================================
+@rol_requerido('ADMIN', 'INGENIERO')
 def ordenes_lista(request):
     ordenes = OrdenVibracion.objects.all().order_by('-id')
     total = ordenes.count()
@@ -70,16 +103,34 @@ def ordenes_lista(request):
 
 
 @rol_requerido('ADMIN', 'INGENIERO')
+def orden_form(request, pk=None):
+    obj = get_object_or_404(OrdenVibracion, pk=pk) if pk else None
+    form = OrdenVibracionForm(request.POST or None, instance=obj)
+
+    if request.method == 'POST' and form.is_valid():
+        saved = form.save()
+        if hasattr(form, 'save_respuestas'):
+            form.save_respuestas(saved)
+        messages.success(request, 'Orden de vibración guardada correctamente.')
+        return redirect('panel_ingeniero:ordenes_lista')
+
+    return render(request, 'panel_ingeniero/registro_form.html', {
+        'form': form,
+        'titulo': 'Editar Orden de Vibración' if obj else 'Nueva Orden de Vibración',
+        'subtitulo': 'Verifica diagnóstico completo, cumplimiento de estándares y registro estructurado.',
+        'cancel_url': 'panel_ingeniero:ordenes_lista',
+    })
+
+
+# ==========================================================
+# DIAGNÓSTICOS PREDICTIVOS: LISTA + CREAR / EDITAR
+# ==========================================================
+@rol_requerido('ADMIN', 'INGENIERO')
 def diagnosticos_lista(request):
     diagnosticos = DiagnosticoPredictivo.objects.all().order_by('-id')
     total = diagnosticos.count()
-
-    avg_min = diagnosticos.aggregate(avg=Avg('tiempo_total_minutos'))['avg'] or 0
-    avg_min = round(avg_min, 1)
-
+    avg_min = round(diagnosticos.aggregate(avg=Avg('tiempo_total_minutos'))['avg'] or 0, 1)
     max_min = diagnosticos.aggregate(m=Max('tiempo_total_minutos'))['m'] or 0
-
-    # Diagnósticos con tiempo registrado (> 0)
     con_tiempo = diagnosticos.filter(tiempo_total_minutos__gt=0).count()
 
     return render(request, 'panel_ingeniero/diagnosticos_lista.html', {
@@ -92,15 +143,32 @@ def diagnosticos_lista(request):
 
 
 @rol_requerido('ADMIN', 'INGENIERO')
+def diagnostico_form(request, pk=None):
+    obj = get_object_or_404(DiagnosticoPredictivo, pk=pk) if pk else None
+    form = DiagnosticoPredictivoForm(request.POST or None, instance=obj)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Diagnóstico predictivo guardado correctamente.')
+        return redirect('panel_ingeniero:diagnosticos_lista')
+
+    return render(request, 'panel_ingeniero/registro_form.html', {
+        'form': form,
+        'titulo': 'Editar Diagnóstico Predictivo' if obj else 'Nuevo Diagnóstico Predictivo',
+        'subtitulo': 'Define el equipo y su ventana de tiempo (inicio y fin).',
+        'cancel_url': 'panel_ingeniero:diagnosticos_lista',
+    })
+
+
+# ==========================================================
+# REGISTROS DE INFORMES: LISTA + CREAR / EDITAR
+# ==========================================================
+@rol_requerido('ADMIN', 'INGENIERO')
 def informes_lista(request):
     informes = RegistroInforme.objects.all().order_by('-id')
     total = informes.count()
-
-    avg_horas = informes.aggregate(avg=Avg('tiempo_generacion_horas'))['avg'] or 0
-    avg_horas = round(avg_horas, 2)
-
+    avg_horas = round(informes.aggregate(avg=Avg('tiempo_generacion_horas'))['avg'] or 0, 2)
     max_horas = informes.aggregate(m=Max('tiempo_generacion_horas'))['m'] or 0
-
     con_tiempo = informes.filter(tiempo_generacion_horas__gt=0).count()
 
     return render(request, 'panel_ingeniero/informes_lista.html', {
@@ -112,6 +180,27 @@ def informes_lista(request):
     })
 
 
+@rol_requerido('ADMIN', 'INGENIERO')
+def informe_form(request, pk=None):
+    obj = get_object_or_404(RegistroInforme, pk=pk) if pk else None
+    form = RegistroInformeForm(request.POST or None, instance=obj)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Registro de informe guardado correctamente.')
+        return redirect('panel_ingeniero:informes_lista')
+
+    return render(request, 'panel_ingeniero/registro_form.html', {
+        'form': form,
+        'titulo': 'Editar Registro de Informe' if obj else 'Nuevo Registro de Informe',
+        'subtitulo': 'Registra el informe técnico asociado al diagnóstico del equipo.',
+        'cancel_url': 'panel_ingeniero:informes_lista',
+    })
+
+
+# ==========================================================
+# REPORTES BI
+# ==========================================================
 @rol_requerido('ADMIN', 'INGENIERO')
 def reportes_bi(request):
     return render(request, 'panel_ingeniero/bi.html', {
