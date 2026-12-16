@@ -1,39 +1,146 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <title>{% block title %}Panel Ingeniero{% endblock %} | Austral</title>
-  <style>
-    body { margin:0; font-family:Arial, sans-serif; background:#f4f6f9; }
-    nav { background:#0f5132; color:#fff; padding:12px 20px; display:flex; gap:16px; align-items:center; }
-    nav a { color:#e5e7eb; text-decoration:none; font-size:14px; }
-    nav a:hover { color:#fff; text-decoration:underline; }
-    nav .spacer { flex:1; }
-    main { padding:24px; max-width:1000px; margin:auto; }
-    table { width:100%; border-collapse:collapse; background:#fff; }
-    th, td { border:1px solid #ddd; padding:8px; text-align:left; font-size:14px; }
-    th { background:#f0f2f5; }
-    .btn { padding:6px 12px; background:#198754; color:#fff; border:none; border-radius:4px; text-decoration:none; cursor:pointer; font-size:13px; display:inline-block; }
-    .btn-danger { background:#dc3545; }
-    .btn-secondary { background:#6c757d; }
-    .msg { padding:10px; background:#d1e7dd; border:1px solid #badbcc; margin-bottom:12px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Panel Ingeniero | Austral V&T ERP{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --accent: #2563eb;
+            --warning: #d97706;
+            --success: #16a34a;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 14px;
+            --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* NAVBAR MODERNA */
+        .navbar {
+            background: linear-gradient(90deg, #064e3b, #0f766e);
+            color: #fff;
+            padding: 0 28px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .navbar-left { display: flex; align-items: center; gap: 28px; }
+        .brand {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            text-decoration: none;
+        }
+        .brand i { color: #fbbf24; }
+        .nav-links { display: flex; align-items: center; gap: 6px; }
+        .nav-links a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.16);
+            color: #fff;
+        }
+        .nav-right a {
+            color: #fde68a;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(253,230,138,0.35);
+            transition: all 0.2s;
+        }
+        .nav-right a:hover { background: rgba(253,230,138,0.15); }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 24px 60px;
+        }
+
+        /* BOTONES GENERALES REUTILIZABLES */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline { background: #fff; color: var(--text); border-color: #cbd5e1; }
+        .btn-outline:hover { background: #f8fafc; border-color: var(--primary); color: var(--primary); }
+        .btn-blue { background: var(--accent); color: #fff; }
+        .btn-blue:hover { background: #1d4ed8; }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0 14px; }
+            .nav-links { display: none; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
-  <nav>
-    <strong>Panel Ingeniero</strong>
-    <a href="{% url 'panel_ingeniero:dashboard' %}">Dashboard</a>
-    <a href="{% url 'panel_ingeniero:items_lista' %}">Checklists</a>
-    <a href="{% url 'panel_ingeniero:reportes_bi' %}">Reportes BI</a>
-    <a href="/bi/" style="color:#7dd3fc;">📊 Ir al BI</a>
-    <span class="spacer"></span>
-    <a href="{% url 'logout' %}">Cerrar sesión</a>
-  </nav>
-  <main>
-    {% if messages %}
-      {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
-    {% endif %}
+
+<header class="navbar">
+    <div class="navbar-left">
+        <a href="/panel-ingeniero/" class="brand">
+            <i class="fa-solid fa-bolt"></i> Panel Ingeniero
+        </a>
+        <nav class="nav-links">
+            <a href="/panel-ingeniero/" class="active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+            <a href="/checklists/"><i class="fa-solid fa-list-check"></i> Checklists</a>
+            <a href="/reportes-bi/"><i class="fa-solid fa-chart-pie"></i> Reportes BI</a>
+            <a href="/bi/"><i class="fa-solid fa-chart-line"></i> Ir al BI</a>
+        </nav>
+    </div>
+    <div class="nav-right">
+        <a href="/logout/"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a>
+    </div>
+</header>
+
+<main class="container">
     {% block content %}{% endblock %}
-  </main>
+</main>
+
+{% block extra_js %}{% endblock %}
 </body>
 </html>
