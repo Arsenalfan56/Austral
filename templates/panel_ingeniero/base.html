@@ -29,7 +29,7 @@
             min-height: 100vh;
         }
 
-        /* NAVBAR MODERNA */
+        /* NAVBAR */
         .navbar {
             background: linear-gradient(90deg, #064e3b, #0f766e);
             color: #fff;
@@ -93,7 +93,7 @@
             padding: 32px 24px 60px;
         }
 
-        /* BOTONES GENERALES REUTILIZABLES */
+        /* BOTONES */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -141,10 +141,6 @@
             <a href="{% url 'panel_ingeniero:dashboard' %}"
                class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
                 <i class="fa-solid fa-gauge-high"></i> Dashboard
-            </a>
-            <a href="{% url 'panel_ingeniero:items_lista' %}"
-               class="{% if 'item' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="fa-solid fa-list-check"></i> Checklists
             </a>
             <a href="{% url 'panel_ingeniero:reportes_bi' %}"
                class="{% if request.resolver_match.url_name == 'reportes_bi' %}active{% endif %}">
