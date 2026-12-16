@@ -1,0 +1,384 @@
+{% extends 'panel_ingeniero/base.html' %}
+
+{% block title %}Tiempo de Diagnóstico Predictivo | Panel Ingeniero{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .breadcrumb {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .page-top h1 { font-size: 25px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+    .page-top p { font-size: 14px; color: var(--muted); margin-top: 3px; }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+    .metric-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+    }
+    .metric-card::before {
+        content: "";
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 5px;
+        background: #6d28d9;
+    }
+    .metric-card.green::before { background: #16a34a; }
+    .metric-card.amber::before { background: #d97706; }
+    .metric-card.blue::before { background: #2563eb; }
+
+    .metric-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    .metric-label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--muted);
+    }
+    .metric-icon {
+        width: 36px; height: 36px;
+        border-radius: 9px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px;
+    }
+    .mi-purple { background: #ede9fe; color: #6d28d9; }
+    .mi-green { background: #dcfce7; color: #15803d; }
+    .mi-amber { background: #fef3c7; color: #b45309; }
+    .mi-blue { background: #dbeafe; color: #1d4ed8; }
+
+    .metric-num { font-size: 32px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .metric-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+    .toolbar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 18px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .search-box {
+        position: relative;
+        flex: 1;
+        min-width: 240px;
+        max-width: 460px;
+    }
+    .search-box i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 14px;
+    }
+    .search-box input {
+        width: 100%;
+        padding: 10px 14px 10px 36px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-family: inherit;
+        outline: none;
+    }
+    .search-box input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+    }
+
+    .table-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+    .table-card-header {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #fcfdfe;
+    }
+    .table-card-header h2 { font-size: 15px; font-weight: 700; }
+    .counter-chip {
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .table-responsive { overflow-x: auto; }
+    table.erp-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.erp-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-align: left;
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    table.erp-table tbody td {
+        padding: 15px 18px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    table.erp-table tbody tr:hover { background: #f8fafc; }
+
+    .equip-cell { display: flex; align-items: center; gap: 12px; }
+    .equip-avatar {
+        width: 36px; height: 36px; border-radius: 9px;
+        background: #ede9fe; color: #6d28d9;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 15px; font-weight: 700; flex-shrink: 0;
+    }
+    .equip-name { font-weight: 700; color: var(--text); }
+    .equip-code { font-size: 12px; color: var(--muted); }
+
+    .time-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        background: #ede9fe;
+        color: #6d28d9;
+        white-space: nowrap;
+    }
+    .time-pill.empty {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+    .btn-icon {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 12px; border-radius: 8px;
+        font-size: 12.5px; font-weight: 600;
+        text-decoration: none; background: #f1f5f9; color: #334155;
+        border: 1px solid #e2e8f0;
+    }
+    .btn-icon:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .empty-box { text-align: center; padding: 54px 24px; }
+    .empty-icon-wrap {
+        width: 68px; height: 68px; border-radius: 18px;
+        background: #f1f5f9; color: #64748b;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 28px; margin-bottom: 14px;
+    }
+    .empty-box h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 6px; }
+    .empty-box p { font-size: 13.5px; color: var(--muted); max-width: 420px; margin: 0 auto 18px; line-height: 1.5; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-top">
+    <div>
+        <div class="breadcrumb">
+            <a href="{% url 'panel_ingeniero:dashboard' %}">Dashboard</a>
+            <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+            <a href="{% url 'panel_ingeniero:reportes_bi' %}">Reportes BI</a>
+            <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+            <span>Diagnóstico Predictivo</span>
+        </div>
+        <h1>Tiempo de Diagnóstico Predictivo</h1>
+        <p>Control de fechas de inicio, fin y tiempo total en minutos por equipo.</p>
+    </div>
+    <div class="top-actions">
+        <a href="{% url 'panel_ingeniero:reportes_bi' %}" class="btn btn-outline">
+            <i class="fa-solid fa-arrow-left"></i> Volver a Reportes BI
+        </a>
+        <a href="/admin/logistica/diagnosticopredictivo/add/" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Nuevo diagnóstico
+        </a>
+    </div>
+</div>
+
+<div class="metrics-grid">
+    <div class="metric-card blue">
+        <div class="metric-head">
+            <span class="metric-label">Total Diagnósticos</span>
+            <div class="metric-icon mi-blue"><i class="fa-solid fa-layer-group"></i></div>
+        </div>
+        <div class="metric-num">{{ total }}</div>
+        <div class="metric-sub">Registros predictivos en el sistema</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-head">
+            <span class="metric-label">Tiempo Promedio</span>
+            <div class="metric-icon mi-purple"><i class="fa-solid fa-hourglass-half"></i></div>
+        </div>
+        <div class="metric-num" style="color:#6d28d9;">{{ avg_min }} <span style="font-size:15px; font-weight:600;">min</span></div>
+        <div class="metric-sub">Duración media de los diagnósticos</div>
+    </div>
+
+    <div class="metric-card amber">
+        <div class="metric-head">
+            <span class="metric-label">Tiempo Máximo</span>
+            <div class="metric-icon mi-amber"><i class="fa-solid fa-stopwatch"></i></div>
+        </div>
+        <div class="metric-num" style="color:#b45309;">{{ max_min }} <span style="font-size:15px; font-weight:600;">min</span></div>
+        <div class="metric-sub">Mayor tiempo total registrado</div>
+    </div>
+
+    <div class="metric-card green">
+        <div class="metric-head">
+            <span class="metric-label">Con Tiempo Válido</span>
+            <div class="metric-icon mi-green"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+        <div class="metric-num" style="color:#15803d;">{{ con_tiempo }}</div>
+        <div class="metric-sub">Diagnósticos con duración calculada</div>
+    </div>
+</div>
+
+<div class="toolbar">
+    <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Buscar por equipo, código de orden, cliente o servicio...">
+    </div>
+</div>
+
+<div class="table-card">
+    <div class="table-card-header">
+        <h2>Listado de Diagnósticos Predictivos</h2>
+        <span class="counter-chip" id="visibleCount">{{ total }} registros</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="erp-table" id="diagTable">
+            <thead>
+                <tr>
+                    <th>Equipo / Orden</th>
+                    <th>Cliente</th>
+                    <th>Servicio</th>
+                    <th>Fecha Inicio</th>
+                    <th>Fecha Fin</th>
+                    <th>Tiempo Total</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in diagnosticos %}
+                <tr>
+                    <td>
+                        <div class="equip-cell">
+                            <div class="equip-avatar">{{ d.equipo|slice:":1"|upper }}</div>
+                            <div>
+                                <div class="equip-name">{{ d.equipo }}</div>
+                                <div class="equip-code">Orden: {{ d.codigo_orden }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ d.cliente }}</td>
+                    <td>{{ d.servicio }}</td>
+                    <td>{{ d.fecha_inicio|date:"d/m/Y H:i"|default:"—" }}</td>
+                    <td>{{ d.fecha_fin|date:"d/m/Y H:i"|default:"—" }}</td>
+                    <td>
+                        {% if d.tiempo_total_minutos %}
+                            <span class="time-pill"><i class="fa-regular fa-clock"></i> {{ d.tiempo_total_minutos }} min</span>
+                        {% else %}
+                            <span class="time-pill empty">Sin calcular</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a class="btn-icon" href="/admin/logistica/diagnosticopredictivo/{{ d.pk }}/change/">
+                            <i class="fa-solid fa-pen-to-square"></i> Editar
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-box">
+                            <div class="empty-icon-wrap"><i class="fa-solid fa-chart-line"></i></div>
+                            <h3>Aún no hay diagnósticos predictivos</h3>
+                            <p>Registra el primer diagnóstico con fecha y hora de inicio/fin para habilitar el control de tiempos e informes.</p>
+                            <a href="/admin/logistica/diagnosticopredictivo/add/" class="btn btn-primary">
+                                <i class="fa-solid fa-plus"></i> Registrar primer diagnóstico
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('searchInput');
+    const rows = document.querySelectorAll('#diagTable tbody tr');
+    const visibleCount = document.getElementById('visibleCount');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            const query = this.value.toLowerCase().trim();
+            let visible = 0;
+
+            rows.forEach(row => {
+                if (row.querySelector('td[colspan]')) return;
+                const text = row.innerText.toLowerCase();
+                if (!query || text.includes(query)) {
+                    row.style.display = '';
+                    visible++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            if (visibleCount) {
+                visibleCount.textContent = visible + (visible === 1 ? ' registro' : ' registros');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
