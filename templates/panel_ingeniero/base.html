@@ -122,18 +122,28 @@
 
 <header class="navbar">
     <div class="navbar-left">
-        <a href="/panel-ingeniero/" class="brand">
+        <a href="{% url 'panel_ingeniero:dashboard' %}" class="brand">
             <i class="fa-solid fa-bolt"></i> Panel Ingeniero
         </a>
         <nav class="nav-links">
-            <a href="/panel-ingeniero/" class="active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
-            <a href="/checklists/"><i class="fa-solid fa-list-check"></i> Checklists</a>
-            <a href="/reportes-bi/"><i class="fa-solid fa-chart-pie"></i> Reportes BI</a>
-            <a href="/bi/"><i class="fa-solid fa-chart-line"></i> Ir al BI</a>
+            <a href="{% url 'panel_ingeniero:dashboard' %}" class="active">
+                <i class="fa-solid fa-gauge-high"></i> Dashboard
+            </a>
+            <a href="{% url 'panel_ingeniero:items_lista' %}">
+                <i class="fa-solid fa-list-check"></i> Checklists
+            </a>
+            <a href="{% url 'panel_ingeniero:reportes_bi' %}">
+                <i class="fa-solid fa-chart-pie"></i> Reportes BI
+            </a>
+            <a href="/bi/">
+                <i class="fa-solid fa-chart-line"></i> Ir al BI
+            </a>
         </nav>
     </div>
     <div class="nav-right">
-        <a href="/logout/"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a>
+        <a href="/admin/logout/">
+            <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+        </a>
     </div>
 </header>
 
