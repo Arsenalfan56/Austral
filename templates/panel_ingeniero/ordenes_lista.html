@@ -4,32 +4,146 @@
 
 {% block extra_css %}
 <style>
-    .page-header {
+    .page-top {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
-        margin-bottom: 22px;
-    }
-    .page-header h1 { font-size: 24px; font-weight: 700; }
-    .page-header p { font-size: 14px; color: var(--muted); }
-
-    .stats-row {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 16px;
         margin-bottom: 24px;
     }
-    .stat-box {
+    .breadcrumb {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .page-top h1 { font-size: 25px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+    .page-top p { font-size: 14px; color: var(--muted); margin-top: 3px; }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+    .metric-card {
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: 18px 20px;
+        padding: 20px 22px;
         box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
     }
-    .stat-box span { font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
-    .stat-box strong { display: block; font-size: 26px; margin-top: 6px; color: var(--text); }
+    .metric-card::before {
+        content: "";
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 5px;
+        background: var(--primary);
+    }
+    .metric-card.green::before { background: #16a34a; }
+    .metric-card.red::before { background: #dc2626; }
+    .metric-card.blue::before { background: #2563eb; }
+
+    .metric-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    .metric-label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--muted);
+    }
+    .metric-icon {
+        width: 36px; height: 36px;
+        border-radius: 9px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px;
+    }
+    .mi-teal { background: #ccfbf1; color: #0f766e; }
+    .mi-green { background: #dcfce7; color: #15803d; }
+    .mi-red { background: #fee2e2; color: #b91c1c; }
+    .mi-blue { background: #dbeafe; color: #1d4ed8; }
+
+    .metric-num { font-size: 32px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .metric-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .progress-track {
+        height: 7px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        margin-top: 12px;
+        overflow: hidden;
+    }
+    .progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #0f766e, #14b8a6);
+    }
+
+    .toolbar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 18px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .search-box {
+        position: relative;
+        flex: 1;
+        min-width: 240px;
+        max-width: 420px;
+    }
+    .search-box i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 14px;
+    }
+    .search-box input {
+        width: 100%;
+        padding: 10px 14px 10px 36px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-family: inherit;
+        outline: none;
+    }
+    .search-box input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+    }
+
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-pill {
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        color: #475569;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+    }
+    .filter-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
     .table-card {
         background: var(--surface);
@@ -38,132 +152,245 @@
         box-shadow: var(--shadow);
         overflow: hidden;
     }
-    .table-responsive { overflow-x: auto; }
-    table.data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    table.data-table thead th {
-        background: #f8fafc;
-        color: var(--muted);
+    .table-card-header {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #fcfdfe;
+    }
+    .table-card-header h2 { font-size: 15px; font-weight: 700; }
+    .counter-chip {
+        background: #f1f5f9;
+        color: #475569;
         font-size: 12px;
         font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .table-responsive { overflow-x: auto; }
+    table.erp-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.erp-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 11.5px;
+        font-weight: 700;
         text-transform: uppercase;
+        letter-spacing: 0.5px;
         text-align: left;
-        padding: 14px 16px;
+        padding: 13px 18px;
         border-bottom: 1px solid var(--border);
         white-space: nowrap;
     }
-    table.data-table tbody td {
-        padding: 14px 16px;
+    table.erp-table tbody td {
+        padding: 15px 18px;
         border-bottom: 1px solid #f1f5f9;
         vertical-align: middle;
     }
-    table.data-table tbody tr:hover { background: #f8fafc; }
+    table.erp-table tbody tr:hover { background: #f8fafc; }
 
-    .badge {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 12px;
-        font-weight: 600;
+    .equip-cell { display: flex; align-items: center; gap: 12px; }
+    .equip-avatar {
+        width: 36px; height: 36px; border-radius: 9px;
+        background: #ccfbf1; color: #0f766e;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 15px; font-weight: 700; flex-shrink: 0;
     }
-    .badge-yes { background: #dcfce7; color: #15803d; }
-    .badge-no { background: #fee2e2; color: #b91c1c; }
-    .badge-eff { background: #ccfbf1; color: #0f766e; }
-    .badge-noeff { background: #fef3c7; color: #b45309; }
+    .equip-name { font-weight: 700; color: var(--text); }
+    .equip-code { font-size: 12px; color: var(--muted); }
 
-    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
-    .empty-state i { font-size: 36px; display: block; margin-bottom: 10px; color: #cbd5e1; }
+    .indicator-chip {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 4px 10px; border-radius: 8px;
+        font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .chip-ok { background: #dcfce7; color: #15803d; }
+    .chip-no { background: #fee2e2; color: #b91c1c; }
+
+    .status-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 5px 12px; border-radius: 999px;
+        font-size: 12px; font-weight: 700;
+    }
+    .status-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+    .pill-effective { background: #dcfce7; color: #15803d; }
+    .pill-effective::before { background: #16a34a; }
+    .pill-noeffective { background: #fef3c7; color: #b45309; }
+    .pill-noeffective::before { background: #d97706; }
+
+    .btn-icon {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 12px; border-radius: 8px;
+        font-size: 12.5px; font-weight: 600;
+        text-decoration: none; background: #f1f5f9; color: #334155;
+        border: 1px solid #e2e8f0;
+    }
+    .btn-icon:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .empty-box { text-align: center; padding: 54px 24px; }
+    .empty-icon-wrap {
+        width: 68px; height: 68px; border-radius: 18px;
+        background: #f1f5f9; color: #64748b;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 28px; margin-bottom: 14px;
+    }
+    .empty-box h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 6px; }
+    .empty-box p { font-size: 13.5px; color: var(--muted); max-width: 420px; margin: 0 auto 18px; line-height: 1.5; }
 </style>
 {% endblock %}
 
 {% block content %}
 
-<div class="page-header">
+<div class="page-top">
     <div>
-        <h1>Órdenes de Vibración (Fase II)</h1>
-        <p>Listado completo de órdenes con sus 3 indicadores de efectividad.</p>
+        <div class="breadcrumb">
+            <a href="{% url 'panel_ingeniero:dashboard' %}">Dashboard</a>
+            <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+            <span>Órdenes de Vibración</span>
+        </div>
+        <h1>Órdenes de Vibración</h1>
+        <p>Seguimiento de diagnóstico completo, estándares y registro estructurado (meta: 95%).</p>
     </div>
-    <a href="/admin/logistica/ordenvibracion/add/" class="btn btn-primary">
-        <i class="fa-solid fa-plus"></i> Nueva orden
-    </a>
+    <div class="top-actions">
+        <a href="{% url 'panel_ingeniero:reportes_bi' %}" class="btn btn-outline">
+            <i class="fa-solid fa-arrow-left"></i> Volver a Reportes BI
+        </a>
+        <a href="/admin/logistica/ordenvibracion/add/" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Nueva orden
+        </a>
+    </div>
 </div>
 
-<div class="stats-row">
-    <div class="stat-box">
-        <span>Total órdenes</span>
-        <strong>{{ total }}</strong>
+<div class="metrics-grid">
+    <div class="metric-card blue">
+        <div class="metric-head">
+            <span class="metric-label">Total Órdenes</span>
+            <div class="metric-icon mi-blue"><i class="fa-solid fa-wave-square"></i></div>
+        </div>
+        <div class="metric-num">{{ total }}</div>
+        <div class="metric-sub">Órdenes de análisis vibracional</div>
     </div>
-    <div class="stat-box">
-        <span>Efectivas</span>
-        <strong style="color: #15803d;">{{ efectivas }}</strong>
+
+    <div class="metric-card green">
+        <div class="metric-head">
+            <span class="metric-label">Efectivas</span>
+            <div class="metric-icon mi-green"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+        <div class="metric-num" style="color:#15803d;">{{ efectivas }}</div>
+        <div class="metric-sub">Cumplen los 3 indicadores</div>
     </div>
-    <div class="stat-box">
-        <span>Porcentaje de efectividad</span>
-        <strong>{{ pct }}%</strong>
+
+    <div class="metric-card red">
+        <div class="metric-head">
+            <span class="metric-label">No Efectivas</span>
+            <div class="metric-icon mi-red"><i class="fa-solid fa-circle-xmark"></i></div>
+        </div>
+        <div class="metric-num" style="color:#b91c1c;">{{ no_efectivas }}</div>
+        <div class="metric-sub">Pendientes de corrección</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-head">
+            <span class="metric-label">Efectividad Global</span>
+            <div class="metric-icon mi-teal"><i class="fa-solid fa-gauge-high"></i></div>
+        </div>
+        <div class="metric-num">{{ pct }}%</div>
+        <div class="progress-track">
+            <div class="progress-fill" style="width: {{ pct }}%;"></div>
+        </div>
+    </div>
+</div>
+
+<div class="toolbar">
+    <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Buscar por equipo, código de orden o cliente...">
+    </div>
+    <div class="filter-pills">
+        <button type="button" class="filter-pill active" data-filter="all">Todas ({{ total }})</button>
+        <button type="button" class="filter-pill" data-filter="effective">Efectivas ({{ efectivas }})</button>
+        <button type="button" class="filter-pill" data-filter="noeffective">No efectivas ({{ no_efectivas }})</button>
     </div>
 </div>
 
 <div class="table-card">
+    <div class="table-card-header">
+        <h2>Listado de Órdenes de Vibración</h2>
+        <span class="counter-chip" id="visibleCount">{{ total }} registros</span>
+    </div>
+
     <div class="table-responsive">
-        <table class="data-table">
+        <table class="erp-table" id="ordenesTable">
             <thead>
                 <tr>
-                    <th>Equipo</th>
-                    <th>Código Orden</th>
+                    <th>Equipo / Orden</th>
                     <th>Cliente</th>
                     <th>Diagnóstico Completo</th>
                     <th>Cumple Estándares</th>
                     <th>Registro Estructurado</th>
-                    <th>Efectiva</th>
+                    <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 {% for o in ordenes %}
-                <tr>
-                    <td><strong>{{ o.equipo }}</strong></td>
-                    <td>{{ o.codigo_orden }}</td>
+                <tr data-status="{% if o.es_efectiva %}effective{% else %}noeffective{% endif %}">
+                    <td>
+                        <div class="equip-cell">
+                            <div class="equip-avatar">{{ o.equipo|slice:":1"|upper }}</div>
+                            <div>
+                                <div class="equip-name">{{ o.equipo }}</div>
+                                <div class="equip-code">Orden: {{ o.codigo_orden }}</div>
+                            </div>
+                        </div>
+                    </td>
                     <td>{{ o.cliente }}</td>
                     <td>
                         {% if o.diagnostico_completo %}
-                            <span class="badge badge-yes">Sí</span>
+                            <span class="indicator-chip chip-ok"><i class="fa-solid fa-check"></i> Sí</span>
                         {% else %}
-                            <span class="badge badge-no">No</span>
+                            <span class="indicator-chip chip-no"><i class="fa-solid fa-xmark"></i> No</span>
                         {% endif %}
                     </td>
                     <td>
                         {% if o.cumple_estandares %}
-                            <span class="badge badge-yes">Sí</span>
+                            <span class="indicator-chip chip-ok"><i class="fa-solid fa-check"></i> Sí</span>
                         {% else %}
-                            <span class="badge badge-no">No</span>
+                            <span class="indicator-chip chip-no"><i class="fa-solid fa-xmark"></i> No</span>
                         {% endif %}
                     </td>
                     <td>
                         {% if o.registro_estructurado %}
-                            <span class="badge badge-yes">Sí</span>
+                            <span class="indicator-chip chip-ok"><i class="fa-solid fa-check"></i> Sí</span>
                         {% else %}
-                            <span class="badge badge-no">No</span>
+                            <span class="indicator-chip chip-no"><i class="fa-solid fa-xmark"></i> No</span>
                         {% endif %}
                     </td>
                     <td>
                         {% if o.es_efectiva %}
-                            <span class="badge badge-eff">Efectiva</span>
+                            <span class="status-pill pill-effective">Efectiva</span>
                         {% else %}
-                            <span class="badge badge-noeff">No efectiva</span>
+                            <span class="status-pill pill-noeffective">No efectiva</span>
                         {% endif %}
                     </td>
                     <td>
-                        <a class="btn btn-outline" style="padding:6px 11px; font-size:12.5px;"
-                           href="/admin/logistica/ordenvibracion/{{ o.pk }}/change/">
-                            <i class="fa-solid fa-pen"></i> Ver / Editar
+                        <a class="btn-icon" href="/admin/logistica/ordenvibracion/{{ o.pk }}/change/">
+                            <i class="fa-solid fa-pen-to-square"></i> Editar
                         </a>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="8">
-                        <div class="empty-state">
-                            <i class="fa-solid fa-wave-square"></i>
-                            <p>No hay órdenes de vibración registradas todavía.</p>
+                    <td colspan="7">
+                        <div class="empty-box">
+                            <div class="empty-icon-wrap"><i class="fa-solid fa-wave-square"></i></div>
+                            <h3>Aún no hay órdenes de vibración</h3>
+                            <p>Crea la primera orden para evaluar diagnóstico completo, cumplimiento de estándares y registro estructurado.</p>
+                            <a href="/admin/logistica/ordenvibracion/add/" class="btn btn-primary">
+                                <i class="fa-solid fa-plus"></i> Registrar primera orden
+                            </a>
                         </div>
                     </td>
                 </tr>
@@ -173,4 +400,50 @@
     </div>
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('searchInput');
+    const pills = document.querySelectorAll('.filter-pill');
+    const rows = document.querySelectorAll('#ordenesTable tbody tr[data-status]');
+    const visibleCount = document.getElementById('visibleCount');
+    let currentFilter = 'all';
+
+    function applyFilters() {
+        const query = (searchInput.value || '').toLowerCase().trim();
+        let visible = 0;
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            const status = row.getAttribute('data-status');
+            const matchesSearch = !query || text.includes(query);
+            const matchesStatus = currentFilter === 'all' || status === currentFilter;
+
+            if (matchesSearch && matchesStatus) {
+                row.style.display = '';
+                visible++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        if (visibleCount) {
+            visibleCount.textContent = visible + (visible === 1 ? ' registro' : ' registros');
+        }
+    }
+
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+    pills.forEach(pill => {
+        pill.addEventListener('click', function () {
+            pills.forEach(p => p.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.getAttribute('data-filter');
+            applyFilters();
+        });
+    });
+});
+</script>
 {% endblock %}
