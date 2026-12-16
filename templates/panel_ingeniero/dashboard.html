@@ -68,7 +68,7 @@
     }
     .steps-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: 16px;
         margin-top: 18px;
     }
@@ -76,38 +76,29 @@
         background: #f8fafc;
         border: 1px solid var(--border);
         border-radius: 12px;
-        padding: 18px;
-        transition: border-color 0.2s, background 0.2s;
+        padding: 20px;
+        transition: border-color 0.2s, background 0.2s, transform 0.2s;
     }
     .step:hover {
         border-color: var(--primary);
         background: #f0fdfa;
+        transform: translateY(-2px);
     }
     .step-num {
-        width: 28px;
-        height: 28px;
+        width: 30px;
+        height: 30px;
         border-radius: 50%;
         background: var(--primary);
         color: #fff;
-        font-size: 13px;
+        font-size: 13.5px;
         font-weight: 700;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
     }
-    .step h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
-    .step p { font-size: 13px; color: var(--muted); line-height: 1.45; }
-    .step-tag {
-        display: inline-block;
-        margin-top: 10px;
-        font-size: 11px;
-        font-weight: 600;
-        padding: 3px 9px;
-        border-radius: 999px;
-        background: #e0f2fe;
-        color: #0369a1;
-    }
+    .step h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .step p { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0; }
 
     /* MÓDULOS / GUÍA */
     .modules-grid {
@@ -153,6 +144,7 @@
         font-size: 13px;
         color: var(--muted);
         line-height: 1.55;
+        margin: 0;
     }
 
     /* AYUDA RÁPIDA */
@@ -201,28 +193,24 @@
             <div class="step-num">1</div>
             <h3>Registro de Calibraciones</h3>
             <p>Evalúa <strong>precisión</strong>, <strong>confiabilidad</strong> y <strong>cumplimiento de estándares</strong> para determinar si la calibración es efectiva.</p>
-            <span class="step-tag">Fase I</span>
         </div>
 
         <div class="step">
             <div class="step-num">2</div>
             <h3>Órdenes de Vibración</h3>
             <p>Verifica <strong>diagnóstico completo</strong>, <strong>estándares</strong> y <strong>registro estructurado</strong>. Criterio esperado: <strong>95%</strong>.</p>
-            <span class="step-tag">Fase II</span>
         </div>
 
         <div class="step">
             <div class="step-num">3</div>
             <h3>Diagnóstico Predictivo</h3>
             <p>Registra el equipo y define <strong>fecha/hora de inicio y fin</strong>. Habilita el registro del informe.</p>
-            <span class="step-tag">Base de tiempos</span>
         </div>
 
         <div class="step">
             <div class="step-num">4</div>
             <h3>Tiempo de Informe</h3>
             <p>Registra el informe técnico asociado al diagnóstico para calcular automáticamente el <strong>tiempo de generación</strong>.</p>
-            <span class="step-tag">Cierre y BI</span>
         </div>
 
     </div>
@@ -237,7 +225,7 @@
             <i class="fa-solid fa-sliders"></i>
             <h3>1. Registro de Calibraciones</h3>
         </div>
-        <p>Evalúa instrumentos y equipos bajo los 3 indicadores de Fase I:</p>
+        <p>Evalúa instrumentos y equipos bajo los 3 indicadores técnicos:</p>
         <ul>
             <li><strong>Tiene precisión</strong></li>
             <li><strong>Tiene confiabilidad</strong></li>
@@ -250,7 +238,7 @@
             <i class="fa-solid fa-wave-square"></i>
             <h3>2. Órdenes de Vibración</h3>
         </div>
-        <p>Control de análisis vibracional con los 3 indicadores de Fase II:</p>
+        <p>Control de análisis vibracional con los 3 indicadores técnicos:</p>
         <ul>
             <li><strong>Diagnóstico completo</strong></li>
             <li><strong>Cumple estándares</strong></li>
@@ -289,7 +277,7 @@
         </div>
         <p>Visualiza indicadores consolidados de efectividad, tiempos y desempeño por cliente o servicio.</p>
         <ul>
-            <li>Comparativa Fase I vs. Fase II.</li>
+            <li>Comparativa de calibraciones vs. órdenes de vibración.</li>
             <li>Tableros por calibración, órdenes y listados.</li>
         </ul>
     </div>
