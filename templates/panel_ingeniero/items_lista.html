@@ -1,36 +1,271 @@
 {% extends 'panel_ingeniero/base.html' %}
-{% block content %}
-<h1>Ítems de Checklist</h1>
-<p><a class="btn" href="{% url 'panel_ingeniero:item_crear' %}">+ Nuevo ítem</a></p>
 
-<form method="get" style="margin-bottom:12px;">
-  <select name="tipo">
-    <option value="">Todos</option>
-    <option value="vibracion" {% if tipo == 'vibracion' %}selected{% endif %}>Vibración</option>
-    <option value="calibracion" {% if tipo == 'calibracion' %}selected{% endif %}>Calibración</option>
-  </select>
-  <button class="btn btn-secondary" type="submit">Filtrar</button>
+{% block title %}Ítems de Checklist | Panel Ingeniero{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .page-header h1 {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+    }
+    .page-header p {
+        font-size: 14px;
+        color: var(--muted);
+    }
+
+    .filter-bar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px 20px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+    .filter-bar label {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+    }
+    .filter-bar select {
+        padding: 9px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 13.5px;
+        font-family: inherit;
+        color: var(--text);
+        background: #fff;
+        min-width: 200px;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+    .filter-bar select:focus {
+        border-color: var(--primary);
+    }
+
+    .table-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+    table.checklist-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+    }
+    table.checklist-table thead th {
+        background: #f8fafc;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-align: left;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    table.checklist-table tbody td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        color: var(--text);
+        vertical-align: middle;
+    }
+    table.checklist-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    table.checklist-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .badge-vibracion { background: #ccfbf1; color: #0f766e; }
+    .badge-calibracion { background: #dbeafe; color: #1d4ed8; }
+    .badge-otro { background: #f1f5f9; color: #475569; }
+
+    .badge-yes { background: #dcfce7; color: #15803d; }
+    .badge-no { background: #fee2e2; color: #b91c1c; }
+
+    .badge-req-yes { background: #fef3c7; color: #b45309; }
+    .badge-req-no { background: #f1f5f9; color: #64748b; }
+
+    .order-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #334155;
+        font-weight: 700;
+        font-size: 12.5px;
+    }
+
+    .actions-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-sm {
+        padding: 6px 11px;
+        font-size: 12.5px;
+        border-radius: 7px;
+    }
+
+    .btn-danger {
+        background: #dc2626;
+        color: #fff;
+    }
+    .btn-danger:hover {
+        background: #b91c1c;
+        color: #fff;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 48px 20px;
+        color: var(--muted);
+    }
+    .empty-state i {
+        font-size: 36px;
+        color: #cbd5e1;
+        margin-bottom: 12px;
+        display: block;
+    }
+    .empty-state p {
+        font-size: 14.5px;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Ítems de Checklist</h1>
+        <p>Administra las preguntas de verificación para Vibración y Calibración.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'panel_ingeniero:item_crear' %}">
+        <i class="fa-solid fa-plus"></i> Nuevo ítem
+    </a>
+</div>
+
+<form method="get" class="filter-bar">
+    <label for="tipo"><i class="fa-solid fa-filter"></i> Filtrar por tipo:</label>
+    <select name="tipo" id="tipo">
+        <option value="">Todos los tipos</option>
+        <option value="vibracion" {% if tipo == 'vibracion' %}selected{% endif %}>Vibración</option>
+        <option value="calibracion" {% if tipo == 'calibracion' %}selected{% endif %}>Calibración</option>
+    </select>
+    <button class="btn btn-secondary" type="submit">
+        <i class="fa-solid fa-magnifying-glass"></i> Filtrar
+    </button>
+    {% if tipo %}
+        <a class="btn btn-outline" href="{% url 'panel_ingeniero:items_lista' %}">
+            Limpiar filtro
+        </a>
+    {% endif %}
 </form>
 
-<table>
-  <tr><th>Tipo</th><th>Texto</th><th>Orden</th><th>Activo</th><th>Obligatorio</th><th>Acciones</th></tr>
-  {% for i in items %}
-  <tr>
-    <td>{{ i.get_tipo_display }}</td>
-    <td>{{ i.texto }}</td>
-    <td>{{ i.orden }}</td>
-    <td>{{ i.activo|yesno:"Sí,No" }}</td>
-    <td>{{ i.obligatorio|yesno:"Sí,No" }}</td>
-    <td>
-      <a class="btn btn-secondary" href="{% url 'panel_ingeniero:item_editar' i.pk %}">Editar</a>
-      <form method="post" action="{% url 'panel_ingeniero:item_eliminar' i.pk %}" style="display:inline;">
-        {% csrf_token %}
-        <button class="btn btn-danger" type="submit">Eliminar</button>
-      </form>
-    </td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="6">No hay ítems.</td></tr>
-  {% endfor %}
-</table>
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="checklist-table">
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Texto</th>
+                    <th>Orden</th>
+                    <th>Activo</th>
+                    <th>Obligatorio</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in items %}
+                <tr>
+                    <td>
+                        {% if i.tipo == 'vibracion' %}
+                            <span class="badge badge-vibracion"><i class="fa-solid fa-wave-square" style="margin-right:5px;"></i>{{ i.get_tipo_display }}</span>
+                        {% elif i.tipo == 'calibracion' %}
+                            <span class="badge badge-calibracion"><i class="fa-solid fa-sliders" style="margin-right:5px;"></i>{{ i.get_tipo_display }}</span>
+                        {% else %}
+                            <span class="badge badge-otro">{{ i.get_tipo_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ i.texto }}</td>
+                    <td><span class="order-pill">{{ i.orden }}</span></td>
+                    <td>
+                        {% if i.activo %}
+                            <span class="badge badge-yes">Sí</span>
+                        {% else %}
+                            <span class="badge badge-no">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if i.obligatorio %}
+                            <span class="badge badge-req-yes">Sí</span>
+                        {% else %}
+                            <span class="badge badge-req-no">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            <a class="btn btn-outline btn-sm" href="{% url 'panel_ingeniero:item_editar' i.pk %}">
+                                <i class="fa-solid fa-pen"></i> Editar
+                            </a>
+                            <form method="post" action="{% url 'panel_ingeniero:item_eliminar' i.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button class="btn btn-danger btn-sm" type="submit" onclick="return confirm('¿Seguro que deseas eliminar este ítem?');">
+                                    <i class="fa-solid fa-trash"></i> Eliminar
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-clipboard-list"></i>
+                            <p>No hay ítems de checklist registrados{% if tipo %} para este filtro{% endif %}.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
 {% endblock %}
