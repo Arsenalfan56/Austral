@@ -180,8 +180,8 @@
     <div>
         <h1>Dashboard Ingeniero</h1>
         <p>
-            Centro de control operativo de <strong>Austral V&amp;T ERP</strong>. Supervisa diagnósticos predictivos,
-            registro de calibraciones, órdenes de vibración y tiempos de generación de informes.
+            Centro de control operativo de <strong>Austral V&amp;T ERP</strong>. Supervisa el registro de calibraciones,
+            las órdenes de vibración, los diagnósticos predictivos y los tiempos de generación de informes.
         </p>
     </div>
     <div class="hero-badge">
@@ -189,60 +189,53 @@
     </div>
 </section>
 
-<!-- FLUJO DE TRABAJO (AHORA ARRIBA, JUSTO DEBAJO DEL HEADER) -->
+<!-- FLUJO DE TRABAJO -->
 <section class="workflow">
     <h2 class="section-title"><i class="fa-solid fa-route"></i> Flujo de trabajo recomendado</h2>
     <p style="font-size:14px; color:var(--muted);">
-        Sigue este orden para mantener la trazabilidad de efectividad (Fase I, Fase II y tiempos de informe):
+        Orden operativo de los módulos del sistema (Calibraciones, Vibraciones, Diagnóstico y Tiempo de Informe):
     </p>
     <div class="steps-grid">
+
         <div class="step">
             <div class="step-num">1</div>
-            <h3>Diagnóstico Predictivo</h3>
-            <p>Registra el equipo y define <strong>fecha/hora de inicio y fin</strong>. Sin este paso no se habilita el registro de informe.</p>
-            <span class="step-tag">Base de tiempos</span>
+            <h3>Registro de Calibraciones</h3>
+            <p>Evalúa <strong>precisión</strong>, <strong>confiabilidad</strong> y <strong>cumplimiento de estándares</strong> para determinar si la calibración es efectiva.</p>
+            <span class="step-tag">Fase I</span>
         </div>
+
         <div class="step">
             <div class="step-num">2</div>
-            <h3>Calibraciones (Fase I)</h3>
-            <p>Evalúa <strong>precisión</strong>, <strong>confiabilidad</strong> y <strong>cumplimiento de estándares</strong> para determinar si es efectiva.</p>
-            <span class="step-tag">Efectividad Fase I</span>
+            <h3>Órdenes de Vibración</h3>
+            <p>Verifica <strong>diagnóstico completo</strong>, <strong>estándares</strong> y <strong>registro estructurado</strong>. Criterio esperado: <strong>95%</strong>.</p>
+            <span class="step-tag">Fase II</span>
         </div>
+
         <div class="step">
             <div class="step-num">3</div>
-            <h3>Órdenes de Vibración (Fase II)</h3>
-            <p>Verifica <strong>diagnóstico completo</strong>, <strong>estándares</strong> y <strong>registro estructurado</strong>. Criterio esperado: <strong>95%</strong>.</p>
-            <span class="step-tag">Efectividad Fase II</span>
+            <h3>Diagnóstico Predictivo</h3>
+            <p>Registra el equipo y define <strong>fecha/hora de inicio y fin</strong>. Habilita el registro del informe.</p>
+            <span class="step-tag">Base de tiempos</span>
         </div>
+
         <div class="step">
             <div class="step-num">4</div>
-            <h3>Registro de Informe</h3>
-            <p>Registra el informe técnico asociado al diagnóstico para calcular automáticamente el tiempo de generación.</p>
+            <h3>Tiempo de Informe</h3>
+            <p>Registra el informe técnico asociado al diagnóstico para calcular automáticamente el <strong>tiempo de generación</strong>.</p>
             <span class="step-tag">Cierre y BI</span>
         </div>
+
     </div>
 </section>
 
-<!-- GUÍA DE MÓDULOS (SIN BOTONES) -->
+<!-- GUÍA DE MÓDULOS -->
 <h2 class="section-title"><i class="fa-solid fa-cubes"></i> ¿Para qué sirve cada módulo?</h2>
 <div class="modules-grid">
 
     <div class="module-card">
         <div class="module-header">
-            <i class="fa-solid fa-chart-line"></i>
-            <h3>Diagnósticos Predictivos</h3>
-        </div>
-        <p>Punto de partida del servicio técnico. Asocia el equipo, cliente y servicio con su ventana de tiempo real.</p>
-        <ul>
-            <li>Calcula automáticamente el <strong>tiempo total en minutos</strong>.</li>
-            <li>Habilita las fechas en el Registro de Informe.</li>
-        </ul>
-    </div>
-
-    <div class="module-card">
-        <div class="module-header">
             <i class="fa-solid fa-sliders"></i>
-            <h3>Registro de Calibraciones</h3>
+            <h3>1. Registro de Calibraciones</h3>
         </div>
         <p>Evalúa instrumentos y equipos bajo los 3 indicadores de Fase I:</p>
         <ul>
@@ -255,7 +248,7 @@
     <div class="module-card">
         <div class="module-header">
             <i class="fa-solid fa-wave-square"></i>
-            <h3>Órdenes de Vibración</h3>
+            <h3>2. Órdenes de Vibración</h3>
         </div>
         <p>Control de análisis vibracional con los 3 indicadores de Fase II:</p>
         <ul>
@@ -267,8 +260,20 @@
 
     <div class="module-card">
         <div class="module-header">
+            <i class="fa-solid fa-chart-line"></i>
+            <h3>3. Diagnósticos Predictivos</h3>
+        </div>
+        <p>Asocia el equipo, cliente y servicio con su ventana de tiempo real.</p>
+        <ul>
+            <li>Calcula automáticamente el <strong>tiempo total en minutos</strong>.</li>
+            <li>Habilita las fechas en el Registro de Informe.</li>
+        </ul>
+    </div>
+
+    <div class="module-card">
+        <div class="module-header">
             <i class="fa-solid fa-file-lines"></i>
-            <h3>Registros de Informes</h3>
+            <h3>4. Tiempo de Informe</h3>
         </div>
         <p>Documenta la entrega del informe técnico y mide el tiempo de generación respecto al diagnóstico.</p>
         <ul>
@@ -295,9 +300,9 @@
 <div class="help-banner">
     <i class="fa-solid fa-circle-info"></i>
     <div>
-        <strong>Consejo operativo:</strong> Si un equipo aún no aparece habilitado para registrar un informe,
-        primero crea su <strong>Diagnóstico Predictivo</strong> con fecha y hora de finalización. Los porcentajes
-        de efectividad se calculan automáticamente a partir de los 3 indicadores de Calibración y Vibración.
+        <strong>Consejo operativo:</strong> Para habilitar el <strong>Tiempo de Informe</strong> de un equipo,
+        primero debe existir su <strong>Diagnóstico Predictivo</strong> con fecha y hora de finalización.
+        Los porcentajes de efectividad se calculan automáticamente a partir de los 3 indicadores de Calibración y Vibración.
     </div>
 </div>
 
