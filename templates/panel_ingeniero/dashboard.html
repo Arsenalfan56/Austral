@@ -99,6 +99,11 @@
         color: var(--text);
         line-height: 1;
     }
+    .kpi-sub {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--primary);
+    }
     .kpi-desc {
         font-size: 13px;
         color: var(--muted);
@@ -260,7 +265,7 @@
         <h1>Dashboard Ingeniero</h1>
         <p>
             Centro de control operativo de <strong>Austral V&amp;T ERP</strong>. Supervisa diagnósticos predictivos,
-            calibraciones, órdenes de vibración, checklists y tiempos de generación de informes.
+            registro de calibraciones, órdenes de vibración y tiempos de generación de informes.
         </p>
     </div>
     <div class="hero-badge">
@@ -268,30 +273,18 @@
     </div>
 </section>
 
-<!-- KPI CARDS -->
+<!-- TARJETAS KPI -->
 <div class="kpi-grid">
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-title">Vibración Activa</span>
-            <div class="kpi-icon icon-teal"><i class="fa-solid fa-wave-square"></i></div>
-        </div>
-        <div class="kpi-value">{{ items_vibracion_activos|default:"0" }}</div>
-        <p class="kpi-desc">
-            Ítems de checklist activos para <strong>Órdenes de Vibración</strong> pendientes de evaluar.
-        </p>
-        <a class="kpi-link" href="/admin/logistica/ordenvibracion/">
-            Revisar órdenes <i class="fa-solid fa-arrow-right"></i>
-        </a>
-    </div>
 
     <div class="kpi-card">
         <div class="kpi-top">
-            <span class="kpi-title">Calibración Activa</span>
+            <span class="kpi-title">Registro de Calibraciones</span>
             <div class="kpi-icon icon-blue"><i class="fa-solid fa-sliders"></i></div>
         </div>
-        <div class="kpi-value">{{ items_calibracion_activos|default:"0" }}</div>
+        <div class="kpi-value">{{ total_calibraciones|default:"0" }}</div>
+        <div class="kpi-sub">Efectividad: {{ pct_calibraciones }}% ({{ calibraciones_efectivas }} efectivas)</div>
         <p class="kpi-desc">
-            Ítems de checklist activos para <strong>Registro de Calibraciones</strong>.
+            Fase I: evalúa precisión, confiabilidad y cumplimiento de estándares.
         </p>
         <a class="kpi-link" href="/admin/logistica/registrocalibracion/">
             Revisar calibraciones <i class="fa-solid fa-arrow-right"></i>
@@ -300,31 +293,47 @@
 
     <div class="kpi-card">
         <div class="kpi-top">
-            <span class="kpi-title">Checklists</span>
-            <div class="kpi-icon icon-amber"><i class="fa-solid fa-clipboard-check"></i></div>
+            <span class="kpi-title">Órdenes de Vibración</span>
+            <div class="kpi-icon icon-teal"><i class="fa-solid fa-wave-square"></i></div>
         </div>
-        <div class="kpi-value">{{ total_respuestas_checklist|default:"—" }}</div>
+        <div class="kpi-value">{{ total_ordenes_vibracion|default:"0" }}</div>
+        <div class="kpi-sub">Efectividad: {{ pct_vibracion }}% ({{ ordenes_efectivas }} efectivas)</div>
         <p class="kpi-desc">
-            Respuestas registradas y verificación operativa por equipo.
+            Fase II: diagnóstico completo, estándares y registro estructurado (meta 95%).
         </p>
-        <a class="kpi-link" href="/checklists/">
-            Gestionar Checklists <i class="fa-solid fa-arrow-right"></i>
+        <a class="kpi-link" href="/admin/logistica/ordenvibracion/">
+            Revisar órdenes <i class="fa-solid fa-arrow-right"></i>
         </a>
     </div>
 
     <div class="kpi-card">
         <div class="kpi-top">
-            <span class="kpi-title">Reportes e Informes</span>
-            <div class="kpi-icon icon-purple"><i class="fa-solid fa-file-lines"></i></div>
+            <span class="kpi-title">Diagnósticos Predictivos</span>
+            <div class="kpi-icon icon-purple"><i class="fa-solid fa-chart-line"></i></div>
         </div>
-        <div class="kpi-value">{{ total_informes|default:"—" }}</div>
+        <div class="kpi-value">{{ total_diagnosticos|default:"0" }}</div>
         <p class="kpi-desc">
-            Tiempos de generación de informes y métricas consolidadas.
+            Base de tiempos que habilita el registro de informes para cada equipo.
         </p>
-        <a class="kpi-link" href="/reportes-bi/">
-            Ver Reportes BI <i class="fa-solid fa-arrow-right"></i>
+        <a class="kpi-link" href="/admin/logistica/diagnosticopredictivo/">
+            Ver diagnósticos <i class="fa-solid fa-arrow-right"></i>
         </a>
     </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-title">Registros de Informes</span>
+            <div class="kpi-icon icon-amber"><i class="fa-solid fa-file-lines"></i></div>
+        </div>
+        <div class="kpi-value">{{ total_informes|default:"0" }}</div>
+        <p class="kpi-desc">
+            Control del tiempo de generación de informes técnicos.
+        </p>
+        <a class="kpi-link" href="/admin/logistica/registroinforme/">
+            Ver informes <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
 </div>
 
 <!-- FLUJO DE TRABAJO -->
@@ -343,19 +352,19 @@
         <div class="step">
             <div class="step-num">2</div>
             <h3>Calibraciones (Fase I)</h3>
-            <p>Evalúa precisión, confiabilidad y cumplimiento de estándares para determinar si es efectiva.</p>
+            <p>Evalúa <strong>precisión</strong>, <strong>confiabilidad</strong> y <strong>cumplimiento de estándares</strong> para determinar si es efectiva.</p>
             <span class="step-tag">Efectividad Fase I</span>
         </div>
         <div class="step">
             <div class="step-num">3</div>
             <h3>Órdenes de Vibración (Fase II)</h3>
-            <p>Verifica diagnóstico completo, estándares y registro estructurado. Criterio esperado: <strong>95%</strong>.</p>
+            <p>Verifica <strong>diagnóstico completo</strong>, <strong>estándares</strong> y <strong>registro estructurado</strong>. Criterio esperado: <strong>95%</strong>.</p>
             <span class="step-tag">Efectividad Fase II</span>
         </div>
         <div class="step">
             <div class="step-num">4</div>
-            <h3>Checklist e Informe</h3>
-            <p>Completa las respuestas de checklist y registra el informe para calcular el tiempo de generación.</p>
+            <h3>Registro de Informe</h3>
+            <p>Registra el informe técnico asociado al diagnóstico para calcular automáticamente el tiempo de generación.</p>
             <span class="step-tag">Cierre y BI</span>
         </div>
     </div>
@@ -388,10 +397,11 @@
             <i class="fa-solid fa-sliders"></i>
             <h3>Registro de Calibraciones</h3>
         </div>
-        <p>Evalúa instrumentos y equipos bajo criterios de precisión, confiabilidad y estándares técnicos.</p>
+        <p>Evalúa instrumentos y equipos bajo los 3 indicadores de Fase I:</p>
         <ul>
-            <li>Indicadores editables: precisión, confiabilidad y cumplimiento.</li>
-            <li>Resumen automático de efectividad.</li>
+            <li><strong>Tiene precisión</strong></li>
+            <li><strong>Tiene confiabilidad</strong></li>
+            <li><strong>Cumple estándares</strong></li>
         </ul>
         <div class="module-actions">
             <a href="/admin/logistica/registrocalibracion/add/" class="btn btn-primary">
@@ -406,10 +416,11 @@
             <i class="fa-solid fa-wave-square"></i>
             <h3>Órdenes de Vibración</h3>
         </div>
-        <p>Control de análisis vibracional con tres indicadores clave para determinar órdenes efectivas.</p>
+        <p>Control de análisis vibracional con los 3 indicadores de Fase II:</p>
         <ul>
-            <li>Diagnóstico completo, cumplimiento y registro estructurado.</li>
-            <li>Meta de efectividad: <strong>95%</strong>.</li>
+            <li><strong>Diagnóstico completo</strong></li>
+            <li><strong>Cumple estándares</strong></li>
+            <li><strong>Registro estructurado</strong></li>
         </ul>
         <div class="module-actions">
             <a href="/admin/logistica/ordenvibracion/add/" class="btn btn-primary">
@@ -439,37 +450,19 @@
 
     <div class="module-card">
         <div class="module-header">
-            <i class="fa-solid fa-clipboard-list"></i>
-            <h3>Respuestas de Checklist</h3>
-        </div>
-        <p>Verificación operativa asociada a cada orden de vibración o registro de calibración.</p>
-        <ul>
-            <li>Marca cumplimiento y observaciones por ítem.</li>
-            <li>Vincula ítems activos de vibración y calibración.</li>
-        </ul>
-        <div class="module-actions">
-            <a href="/checklists/" class="btn btn-primary">
-                <i class="fa-solid fa-list-check"></i> Gestionar Checklists
-            </a>
-            <a href="/admin/logistica/respuestachecklist/" class="btn btn-outline">Ver respuestas</a>
-        </div>
-    </div>
-
-    <div class="module-card">
-        <div class="module-header">
             <i class="fa-solid fa-chart-pie"></i>
             <h3>Reportes BI / Analítica</h3>
         </div>
         <p>Visualiza indicadores consolidados de efectividad, tiempos y desempeño por cliente o servicio.</p>
         <ul>
             <li>Comparativa Fase I vs. Fase II.</li>
-            <li>Tiempos de generación de informes.</li>
+            <li>Tableros por calibración, órdenes y Kanban.</li>
         </ul>
         <div class="module-actions">
-            <a href="/bi/" class="btn btn-blue">
-                <i class="fa-solid fa-chart-column"></i> Ir al Dashboard BI
+            <a href="{% url 'panel_ingeniero:reportes_bi' %}" class="btn btn-blue">
+                <i class="fa-solid fa-chart-column"></i> Ver Reportes BI
             </a>
-            <a href="/reportes-bi/" class="btn btn-outline">Ver Reportes BI</a>
+            <a href="/bi/" class="btn btn-outline">Ir al BI</a>
         </div>
     </div>
 
@@ -480,8 +473,8 @@
     <i class="fa-solid fa-circle-info"></i>
     <div>
         <strong>Consejo operativo:</strong> Si un equipo aún no aparece habilitado para registrar un informe,
-        primero crea su <strong>Diagnóstico Predictivo</strong> con fecha y hora de finalización. Los contadores
-        de <em>Vibración</em> y <em>Calibración</em> reflejan los ítems de checklist activos configurados.
+        primero crea su <strong>Diagnóstico Predictivo</strong> con fecha y hora de finalización. Los porcentajes
+        de efectividad se calculan automáticamente a partir de los 3 indicadores de Calibración y Vibración.
     </div>
 </div>
 
