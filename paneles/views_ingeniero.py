@@ -1,3 +1,4 @@
+from django.db.models import Avg, Max
 from django.shortcuts import render
 
 from logistica.models import (
@@ -65,6 +66,49 @@ def ordenes_lista(request):
         'efectivas': efectivas,
         'no_efectivas': no_efectivas,
         'pct': pct,
+    })
+
+
+@rol_requerido('ADMIN', 'INGENIERO')
+def diagnosticos_lista(request):
+    diagnosticos = DiagnosticoPredictivo.objects.all().order_by('-id')
+    total = diagnosticos.count()
+
+    avg_min = diagnosticos.aggregate(avg=Avg('tiempo_total_minutos'))['avg'] or 0
+    avg_min = round(avg_min, 1)
+
+    max_min = diagnosticos.aggregate(m=Max('tiempo_total_minutos'))['m'] or 0
+
+    # Diagnósticos con tiempo registrado (> 0)
+    con_tiempo = diagnosticos.filter(tiempo_total_minutos__gt=0).count()
+
+    return render(request, 'panel_ingeniero/diagnosticos_lista.html', {
+        'diagnosticos': diagnosticos,
+        'total': total,
+        'avg_min': avg_min,
+        'max_min': max_min,
+        'con_tiempo': con_tiempo,
+    })
+
+
+@rol_requerido('ADMIN', 'INGENIERO')
+def informes_lista(request):
+    informes = RegistroInforme.objects.all().order_by('-id')
+    total = informes.count()
+
+    avg_horas = informes.aggregate(avg=Avg('tiempo_generacion_horas'))['avg'] or 0
+    avg_horas = round(avg_horas, 2)
+
+    max_horas = informes.aggregate(m=Max('tiempo_generacion_horas'))['m'] or 0
+
+    con_tiempo = informes.filter(tiempo_generacion_horas__gt=0).count()
+
+    return render(request, 'panel_ingeniero/informes_lista.html', {
+        'informes': informes,
+        'total': total,
+        'avg_horas': avg_horas,
+        'max_horas': max_horas,
+        'con_tiempo': con_tiempo,
     })
 
 
