@@ -14,6 +14,7 @@
     
     .filtro-item select, .filtro-item input[type="date"] { width: 100%; padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 14px; color: #1e293b; background-color: #ffffff; font-family: inherit; cursor: pointer; box-sizing: border-box;}
     .filtro-item select:focus, .filtro-item input[type="date"]:focus { border-color: #4a7c8c; outline: none; box-shadow: 0 0 0 3px rgba(74, 124, 140, 0.15); }
+    .filtro-item select:disabled { background-color: #f1f5f9; cursor: wait; opacity: 0.75; }
     
     .btn-filtrar { padding: 10px 24px; background-color: #4a7c8c; color: #ffffff; border: none; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; height: 42px; }
     .btn-filtrar:hover { background-color: #3b6373; }
@@ -23,6 +24,7 @@
     /* Estilo para el botón de PDF */
     .btn-pdf { padding: 10px 20px; background-color: #dc3545; color: #ffffff; border: none; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer; height: 42px; display: flex; align-items: center; gap: 8px; transition: background-color 0.2s; }
     .btn-pdf:hover { background-color: #c82333; }
+    .btn-pdf:disabled { opacity: 0.7; cursor: wait; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 25px; }
     .kpi-card { background-color: #ffffff; border-radius: 12px; padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border-left: 6px solid #cbd5e1; transition: transform 0.2s ease, box-shadow 0.2s ease; }
@@ -184,14 +186,16 @@
     <!-- FIN DEL CONTENEDOR PARA EL PDF -->
 </div>
 
-<!-- Validación de Fechas y Función de Exportar PDF -->
+<!-- Validación de Fechas, Carga Dinámica de Equipos y Función de Exportar PDF -->
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        // --- Lógica de validación de fechas ---
+        // ==========================================================
+        // 1. VALIDACIÓN DE FECHAS
+        // ==========================================================
         const fechaInicio = document.getElementById("fecha_inicio");
         const fechaFin = document.getElementById("fecha_fin");
 
-        if(fechaInicio && fechaFin) {
+        if (fechaInicio && fechaFin) {
             const hoy = new Date();
             const year = hoy.getFullYear();
             const month = String(hoy.getMonth() + 1).padStart(2, '0');
@@ -205,7 +209,7 @@
                 if (fechaInicio.value) {
                     fechaFin.min = fechaInicio.value;
                     if (fechaFin.value && fechaFin.value < fechaInicio.value) {
-                        fechaFin.value = ""; 
+                        fechaFin.value = "";
                     }
                 } else {
                     fechaFin.removeAttribute("min");
@@ -215,13 +219,67 @@
             fechaInicio.addEventListener("change", actualizarLimite);
             actualizarLimite();
         }
+
+        // ==========================================================
+        // 2. CARGA DINÁMICA DE EQUIPOS SEGÚN CLIENTE (AJAX)
+        // ==========================================================
+        const clienteSelect = document.getElementById("cliente");
+        const equipoSelect = document.getElementById("equipo");
+        const ajaxEquiposUrl = "{% url 'bi:equipos_por_cliente' %}";
+
+        async function cargarEquiposPorCliente(clienteCode, equipoPreseleccionado = "") {
+            if (!equipoSelect) return;
+
+            equipoSelect.innerHTML = '<option value="">-- Cargando equipos... --</option>';
+            equipoSelect.disabled = true;
+
+            try {
+                const url = `${ajaxEquiposUrl}?cliente=${encodeURIComponent(clienteCode || '')}`;
+                const response = await fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const data = await response.json();
+
+                equipoSelect.innerHTML = '<option value="">-- Todos los equipos --</option>';
+
+                (data.equipos || []).forEach(eq => {
+                    const option = document.createElement('option');
+                    option.value = eq.value;
+                    option.textContent = eq.label;
+
+                    if (String(eq.value) === String(equipoPreseleccionado)) {
+                        option.selected = true;
+                    }
+                    equipoSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error("Error cargando equipos:", error);
+                equipoSelect.innerHTML = '<option value="">-- Error al cargar equipos --</option>';
+            } finally {
+                equipoSelect.disabled = false;
+            }
+        }
+
+        if (clienteSelect && equipoSelect) {
+            // Cuando el usuario cambia el cliente, recargamos sus equipos y limpiamos el actual
+            clienteSelect.addEventListener("change", function() {
+                cargarEquiposPorCliente(this.value, "");
+            });
+
+            // Si la página carga con un cliente ya seleccionado (tras presionar Filtrar),
+            // refrescamos el combo manteniendo el equipo seleccionado si pertenece a ese cliente.
+            if (clienteSelect.value) {
+                cargarEquiposPorCliente(clienteSelect.value, equipoSelect.value);
+            }
+        }
     });
 
-    // --- Función para Exportar a PDF ---
+    // ==========================================================
+    // 3. FUNCIÓN PARA EXPORTAR A PDF
+    // ==========================================================
     function exportarPDF() {
         const elemento = document.getElementById('reporte-pdf');
-        
-        // Opciones de configuración del PDF
+
         const opciones = {
             margin:       10,
             filename:     'Reporte_BI_Austral.pdf',
@@ -230,15 +288,12 @@
             jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
 
-        // Mostrar un mensaje de "Generando..."
         const boton = document.querySelector('.btn-pdf');
         const textoOriginal = boton.innerHTML;
         boton.innerHTML = '⏳ Generando...';
         boton.disabled = true;
 
-        // Generar y descargar
         html2pdf().set(opciones).from(elemento).save().then(() => {
-            // Restaurar el botón cuando termine
             boton.innerHTML = textoOriginal;
             boton.disabled = false;
         });
