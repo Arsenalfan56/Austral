@@ -7,9 +7,7 @@ from django.utils.html import format_html
 
 from .models import (
     Equipo, PerfilUsuario, RegistroCalibracion,
-    OrdenVibracion, DiagnosticoPredictivo, RegistroInforme,
-    RespuestaChecklist
-    # ItemChecklist eliminado para que no aparezca en el panel
+    OrdenVibracion, DiagnosticoPredictivo, RegistroInforme
 )
 
 from .forms import (
@@ -26,33 +24,30 @@ _original_get_app_list = admin.site.get_app_list
 def custom_get_app_list(request, app_label=None):
     app_list = _original_get_app_list(request, app_label)
 
-    # Orden deseado de arriba a abajo
     orden_logistica = [
-        "RegistroCalibracion",    # Registro de Calibraciones
-        "OrdenVibracion",         # Órdenes de Vibración
-        "DiagnosticoPredictivo",  # Diagnósticos Predictivos
-        "RegistroInforme",        # Registros de Informes
-        "RespuestaChecklist",     # Respuestas de Checklist
+        "RegistroCalibracion",    # 1. Registro de Calibraciones
+        "OrdenVibracion",         # 2. Órdenes de Vibración
+        "DiagnosticoPredictivo",  # 3. Diagnósticos Predictivos
+        "RegistroInforme",        # 4. Registros de Informes
     ]
 
     modelos_excluidos = {
-        "ItemChecklist",          # Eliminar Ítems de Checklist
+        "ItemChecklist",
+        "RespuestaChecklist",
     }
 
     for app in app_list:
         if app.get("app_label") == "logistica":
-            # 1. Filtrar modelos eliminados
             app["models"] = [
                 m for m in app["models"]
                 if m.get("object_name") not in modelos_excluidos
             ]
 
-            # 2. Ordenar según la lista personalizada
             def clave_orden(model):
                 nombre = model.get("object_name")
                 if nombre in orden_logistica:
                     return orden_logistica.index(nombre)
-                return 999  # Cualquier otro modelo va al final
+                return 999
 
             app["models"].sort(key=clave_orden)
 
@@ -126,7 +121,7 @@ class RegistroCalibracionAdmin(admin.ModelAdmin):
 
         mensaje = mark_safe(
             f'<div style="background-color: #f0f8ff; padding: 10px; border: 1px solid #ccc; margin-bottom: 10px;">'
-            f'<strong>Resumen Automático (Fase I):</strong><br>'
+            f'<strong>Resumen Automático de Calibraciones:</strong><br>'
             f'Total de calibraciones registradas: <strong>{total}</strong><br>'
             f'Calibraciones Efectivas: <strong style="color: green;">{efectivas}</strong><br>'
             f'Calibraciones No Efectivas: <strong style="color: red;">{no_efectivas}</strong><br>'
@@ -174,7 +169,7 @@ class OrdenVibracionAdmin(admin.ModelAdmin):
 
         mensaje = mark_safe(
             f'<div style="background-color: #fff8e1; padding: 10px; border: 1px solid #ffc107; margin-bottom: 10px;">'
-            f'<strong>Resumen Automático (Fase II - Órdenes de Vibración):</strong><br>'
+            f'<strong>Resumen Automático de Órdenes de Vibración:</strong><br>'
             f'Total de órdenes registradas: <strong>{total}</strong><br>'
             f'Órdenes Efectivas (cumplen los 3 indicadores): <strong style="color: green;">{efectivas}</strong><br>'
             f'Órdenes No Efectivas: <strong style="color: red;">{no_efectivas}</strong><br>'
@@ -235,12 +230,3 @@ class RegistroInformeAdmin(admin.ModelAdmin):
     def fecha_fin_display(self, obj):
         return obj.hora_fin
     fecha_fin_display.short_description = "Fecha y Hora Fin"
-
-
-# ==========================================================
-# 5. RESPUESTAS DE CHECKLIST (SE CONSERVA)
-# ==========================================================
-@admin.register(RespuestaChecklist)
-class RespuestaChecklistAdmin(admin.ModelAdmin):
-    list_display = ('id', '__str__')
-    search_fields = ('id',)
