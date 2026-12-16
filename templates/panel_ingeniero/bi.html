@@ -30,7 +30,7 @@
 
     .bi-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
         gap: 20px;
         margin-bottom: 32px;
     }
@@ -66,7 +66,6 @@
     .bi-icon-blue { background: #dbeafe; color: #1d4ed8; }
     .bi-icon-teal { background: #ccfbf1; color: #0f766e; }
     .bi-icon-amber { background: #fef3c7; color: #b45309; }
-    .bi-icon-purple { background: #ede9fe; color: #6d28d9; }
 
     .bi-card h3 { font-size: 16.5px; font-weight: 700; color: var(--text); }
     .bi-card p { font-size: 13.5px; color: #475569; line-height: 1.5; }
@@ -88,9 +87,8 @@
 <section class="bi-hero">
     <h1>Reportes de Business Intelligence</h1>
     <p>
-        Selecciona el tablero analítico que deseas visualizar. Cada vista te permite monitorear
-        efectividad (Fase I y Fase II), tiempos de generación de informes y el flujo operativo
-        de las órdenes de vibración.
+        Selecciona el tablero analítico o la lista de registros que deseas visualizar. Cada vista te permite
+        monitorear efectividad (Fase I y Fase II) y el detalle de las operaciones registradas.
     </p>
 </section>
 
@@ -115,7 +113,7 @@
         </div>
     </div>
 
-    <!-- DASHBOARD CALIBRACIONES -->
+    <!-- VER CALIBRACIONES -->
     <div class="bi-card">
         <div class="bi-card-header">
             <div class="bi-icon bi-icon-teal"><i class="fa-solid fa-sliders"></i></div>
@@ -123,18 +121,18 @@
         </div>
         <p>Enfocado en la Fase I: precisión, confiabilidad y cumplimiento de estándares de calibración.</p>
         <ul>
-            <li>Porcentaje de calibraciones efectivas vs. no efectivas.</li>
-            <li>Detalle por equipo y cliente.</li>
-            <li>Seguimiento de indicadores técnicos.</li>
+            <li>Lista completa de calibraciones registradas.</li>
+            <li>Estado de los 3 indicadores y efectividad.</li>
+            <li>Acceso rápido para agregar o modificar.</li>
         </ul>
         <div class="bi-actions">
-            <a class="btn btn-primary" href="{% url 'bi:dashboard_calibraciones' %}">
+            <a class="btn btn-primary" href="{% url 'panel_ingeniero:calibraciones_lista' %}">
                 <i class="fa-solid fa-ruler-combined"></i> Ver Calibraciones
             </a>
         </div>
     </div>
 
-    <!-- DASHBOARD ÓRDENES -->
+    <!-- VER ÓRDENES -->
     <div class="bi-card">
         <div class="bi-card-header">
             <div class="bi-icon bi-icon-amber"><i class="fa-solid fa-wave-square"></i></div>
@@ -142,32 +140,13 @@
         </div>
         <p>Análisis de la Fase II: órdenes de vibración y cumplimiento de la meta de efectividad del 95%.</p>
         <ul>
+            <li>Lista completa de órdenes de vibración.</li>
             <li>Diagnóstico completo, estándares y registro estructurado.</li>
-            <li>Volumen de órdenes por servicio y cliente.</li>
-            <li>Tendencias y evolución mensual.</li>
+            <li>Porcentaje de efectividad en tiempo real.</li>
         </ul>
         <div class="bi-actions">
-            <a class="btn btn-primary" href="{% url 'bi:dashboard_ordenes' %}">
+            <a class="btn btn-primary" href="{% url 'panel_ingeniero:ordenes_lista' %}">
                 <i class="fa-solid fa-bolt"></i> Ver Órdenes
-            </a>
-        </div>
-    </div>
-
-    <!-- KANBAN DE ÓRDENES -->
-    <div class="bi-card">
-        <div class="bi-card-header">
-            <div class="bi-icon bi-icon-purple"><i class="fa-solid fa-table-columns"></i></div>
-            <h3>Kanban de Órdenes</h3>
-        </div>
-        <p>Tablero visual de flujo operativo para organizar y dar seguimiento a las órdenes por estado.</p>
-        <ul>
-            <li>Arrastra o visualiza órdenes según su etapa.</li>
-            <li>Prioriza tareas pendientes del ingeniero.</li>
-            <li>Control rápido del cuello de botella.</li>
-        </ul>
-        <div class="bi-actions">
-            <a class="btn btn-outline" href="{% url 'bi:kanban_ordenes' %}">
-                <i class="fa-solid fa-table-columns"></i> Abrir Kanban
             </a>
         </div>
     </div>
