@@ -169,6 +169,32 @@
         cursor: wait;
     }
 
+    /* Metadatos del reporte (se incluye en el PDF) */
+    .pdf-meta {
+        background: #ffffff;
+        border: 1px solid var(--bi-border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        color: #334155;
+        display: grid;
+        gap: 6px;
+        animation: fadeUp .42s ease both;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    .pdf-meta-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        padding-top: 6px;
+        border-top: 1px dashed var(--bi-border);
+        font-size: 12.5px;
+        color: #475569;
+    }
+    .pdf-meta-filters span strong { color: #1e293b; }
+
     /* Grid de KPIs */
     .kpi-grid {
         display: grid;
@@ -187,6 +213,8 @@
         transition: transform .2s ease, box-shadow .2s ease;
         animation: fadeUp .5s ease both;
         overflow: hidden;
+        break-inside: avoid;
+        page-break-inside: avoid;
     }
     .kpi-card:hover {
         transform: translateY(-4px);
@@ -290,6 +318,8 @@
         box-shadow: var(--shadow);
         border: 1px solid var(--bi-border);
         animation: fadeUp .55s ease both;
+        break-inside: avoid;
+        page-break-inside: avoid;
     }
     .alertas-card h3 {
         margin: 0 0 14px 0;
@@ -303,6 +333,8 @@
         border-radius: 8px;
         margin-bottom: 10px;
         font-size: 13.5px;
+        break-inside: avoid;
+        page-break-inside: avoid;
     }
     .alerta-item:last-child { margin-bottom: 0; }
     .alerta-item p { margin: 5px 0 0 0; }
@@ -316,7 +348,8 @@
     body.exporting-pdf .kpi-card,
     body.exporting-pdf .bi-header,
     body.exporting-pdf .filtros-panel,
-    body.exporting-pdf .alertas-card {
+    body.exporting-pdf .alertas-card,
+    body.exporting-pdf .pdf-meta {
         animation: none !important;
         transform: none !important;
         box-shadow: none !important;
@@ -398,7 +431,7 @@
     </div>
 
     <!-- CONTENEDOR PARA PDF -->
-    <div id="reporte-pdf" style="background-color: var(--bi-bg); padding: 10px; border-radius: 14px;">
+    <div id="reporte-pdf" style="background-color: #f4f6f8; padding: 10px; border-radius: 14px;">
 
         <div class="bi-header">
             <div>
@@ -407,6 +440,18 @@
             </div>
             <div class="bi-header-badge">
                 {% if filtros.cliente_seleccionado %}Cliente activo{% else %}Vista general{% endif %}
+            </div>
+        </div>
+
+        <!-- Metadatos del reporte (se incluye en el PDF) -->
+        <div class="pdf-meta">
+            <div><strong>Reporte generado por:</strong> {{ request.user.username }}</div>
+            <div><strong>Fecha de emisión:</strong> {% now "d/m/Y H:i" %}</div>
+            <div class="pdf-meta-filters">
+                <span><strong>Cliente:</strong> {{ filtros.cliente_label|default:"Todos" }}</span>
+                <span><strong>Equipo:</strong> {{ filtros.equipo_label|default:"Todos" }}</span>
+                <span><strong>Desde:</strong> {{ filtros.fecha_inicio_seleccionada|default:"—" }}</span>
+                <span><strong>Hasta:</strong> {{ filtros.fecha_fin_seleccionada|default:"—" }}</span>
             </div>
         </div>
 
@@ -682,14 +727,18 @@
             filename:     'Reporte_BI_Austral.pdf',
             image:        { type: 'jpeg', quality: 0.98 },
             html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
-            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }  // evita cortar tarjetas
         };
 
-        html2pdf().set(opciones).from(elemento).save().finally(() => {
-            document.body.classList.remove('exporting-pdf');
-            boton.innerHTML = textoOriginal;
-            boton.disabled = false;
-        });
+        // Pequeño delay para que las animaciones/barras terminen antes de capturar
+        setTimeout(() => {
+            html2pdf().set(opciones).from(elemento).save().finally(() => {
+                document.body.classList.remove('exporting-pdf');
+                boton.innerHTML = textoOriginal;
+                boton.disabled = false;
+            });
+        }, 250);
     }
 </script>
 {% endblock %}
