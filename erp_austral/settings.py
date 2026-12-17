@@ -12,12 +12,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-mrm)l-f_685nvp&3ze5i2g^0bjzzc(%-z^ap-m=kin8^k+zmfd'
+# En Render configura la variable de entorno SECRET_KEY; el fallback es solo para desarrollo local.
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    'django-insecure-mrm)l-f_685nvp&3ze5i2g^0bjzzc(%-z^ap-m=kin8^k+zmfd'
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# En Render define DEBUG=False cuando tengas el collectstatic funcionando.
+DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+
+# Dominios confiables para POST/CSRF (Render + localhost)
+CSRF_TRUSTED_ORIGINS = os.environ.get(
+    'CSRF_TRUSTED_ORIGINS',
+    'https://austral-1.onrender.com,http://localhost:8000,http://127.0.0.1:8000'
+).split(',')
 
 
 # Application definition
@@ -150,5 +161,5 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = '09racl@gmail.com'
-EMAIL_HOST_PASSWORD = 'rzlt rewd tact yatl'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '09racl@gmail.com')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', 'rzlt rewd tact yatl')
