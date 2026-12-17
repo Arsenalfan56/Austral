@@ -210,6 +210,10 @@ def dashboard_general(request):
                 'mostrar': True
             })
 
+    # Labels legibles para el encabezado del PDF
+    cliente_label = dict(clientes_disponibles).get(cliente_filtro, cliente_filtro or 'Todos')
+    equipo_label = dict(equipos_disponibles).get(equipo_filtro, equipo_filtro or 'Todos')
+
     context = {
         'filtros': {
             'cliente_seleccionado': cliente_filtro,
@@ -219,6 +223,10 @@ def dashboard_general(request):
             'clientes_disponibles': clientes_disponibles,
             'equipos_disponibles': equipos_disponibles,
             'aplicar': aplicar,
+
+            # NUEVO: nombres legibles para PDF/cabeceras
+            'cliente_label': cliente_label,
+            'equipo_label': equipo_label,
         },
         'kpis': kpis,
         'alertas': Alerta.objects.filter(leida=False)[:10],
