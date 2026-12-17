@@ -1,25 +1,59 @@
 {% extends 'panel_admin/base.html' %}
+{% block title %}Dashboard Administrador{% endblock %}
+
 {% block content %}
 <h1>Dashboard Administrador</h1>
-<ul>
-  <li>Total usuarios: {{ total_usuarios }}</li>
-  <li>Usuarios activos: {{ usuarios_activos }}</li>
-  <li>Equipos: {{ total_equipos }}</li>
-  <li>Calibraciones: {{ total_calibraciones }}</li>
-  <li>Órdenes de vibración: {{ total_ordenes }}</li>
-</ul>
-<h3>Últimos accesos</h3>
-<table>
-  <tr><th>Usuario</th><th>Acción</th><th>IP</th><th>Fecha</th></tr>
-  {% for a in accesos_recientes %}
-  <tr>
-    <td>{{ a.usuario|default:a.username_intentado }}</td>
-    <td>{{ a.get_accion_display }}</td>
-    <td>{{ a.ip }}</td>
-    <td>{{ a.fecha }}</td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="4">Sin registros.</td></tr>
-  {% endfor %}
-</table>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total usuarios</div>
+    <div class="kpi-value">{{ total_usuarios }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Usuarios activos</div>
+    <div class="kpi-value">{{ usuarios_activos }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Equipos</div>
+    <div class="kpi-value">{{ total_equipos }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Calibraciones</div>
+    <div class="kpi-value">{{ total_calibraciones }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Órdenes de vibración</div>
+    <div class="kpi-value">{{ total_ordenes }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Últimos accesos</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Usuario</th>
+        <th>Acción</th>
+        <th>IP</th>
+        <th>Fecha</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in accesos_recientes %}
+      <tr>
+        <td>{{ a.usuario|default:a.username_intentado }}</td>
+        <td>{{ a.get_accion_display }}</td>
+        <td>{{ a.ip }}</td>
+        <td>{{ a.fecha }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4" style="color:#64748b; text-align:center; padding:20px;">
+          Sin registros.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}
