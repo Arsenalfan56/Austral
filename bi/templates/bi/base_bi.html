@@ -4,20 +4,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BI - Austral V&T</title>
+    <title>{% block title %}BI - Austral V&T{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        .navbar-brand { font-weight: bold; }
-        .card { border-radius: 12px; transition: transform 0.2s; }
-        .card:hover { transform: translateY(-5px); }
+        :root {
+            --bi-navbar: #111827;
+            --bi-navbar-hover: #1f2937;
+            --bi-primary: #4a7c8c;
+        }
+
+        body {
+            background-color: #f4f6f8;
+        }
+
+        /* Navbar moderna y sticky */
+        .bi-navbar {
+            background-color: var(--bi-navbar);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+        }
+
+        .bi-navbar .navbar-brand {
+            font-weight: 700;
+            letter-spacing: .2px;
+        }
+
+        .bi-navbar .nav-link {
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background-color .15s, color .15s;
+        }
+
+        .bi-navbar .nav-link:hover {
+            color: #ffffff;
+            background-color: var(--bi-navbar-hover);
+        }
+
+        .bi-navbar .nav-link.active {
+            color: #ffffff;
+            background-color: var(--bi-primary);
+            font-weight: 600;
+        }
+
+        .bi-navbar .user-pill {
+            color: #e2e8f0;
+            font-size: 13.5px;
+            background: rgba(255, 255, 255, .08);
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        .card {
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
         .bg-success-subtle { background-color: #d4edda; }
-        .bg-danger-subtle { background-color: #f8d7da; }
-        
-        /* Estilos para que la impresión del navegador (Ctrl+P) se vea limpia */
+        .bg-danger-subtle  { background-color: #f8d7da; }
+
+        /* Impresión limpia (Ctrl+P) */
         @media print {
-            .navbar, .filtros-panel, .btn-filtrar, .btn-limpiar, .btn-pdf {
+            .navbar,
+            .filtros-panel,
+            .btn-filtrar,
+            .btn-limpiar,
+            .btn-pdf {
                 display: none !important;
             }
+
+            body {
+                background-color: #ffffff !important;
+            }
+
             * {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -25,33 +89,51 @@
         }
     </style>
 </head>
-<body style="background-color: #f4f6f8;">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bi-navbar sticky-top">
         <div class="container-fluid">
             <a class="navbar-brand" href="{% url 'bi:dashboard_general' %}">
                 📊 BI - Austral V&T
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Menú">
                 <span class="navbar-toggler-icon"></span>
             </button>
+
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'bi:dashboard_general' %}">🏠 Dashboard</a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_general' %}active{% endif %}"
+                           href="{% url 'bi:dashboard_general' %}">
+                            🏠 Dashboard
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'bi:dashboard_calibraciones' %}">🔧 Calibraciones</a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_calibraciones' %}active{% endif %}"
+                           href="{% url 'bi:dashboard_calibraciones' %}">
+                            🔧 Calibraciones
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'bi:dashboard_ordenes' %}">📋 Órdenes</a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_ordenes' %}active{% endif %}"
+                           href="{% url 'bi:dashboard_ordenes' %}">
+                            📋 Órdenes
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'bi:kanban_ordenes' %}">📊 Resultados</a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'kanban_ordenes' %}active{% endif %}"
+                           href="{% url 'bi:kanban_ordenes' %}">
+                            📊 Resultados
+                        </a>
                     </li>
                 </ul>
+
                 <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <span class="nav-link">👤 {{ user.username }}</span>
+                    <li class="nav-item d-flex align-items-center">
+                        <span class="user-pill">👤 {{ user.username }}</span>
                     </li>
                 </ul>
             </div>
@@ -64,5 +146,8 @@
 
     <!-- Librería para exportar a PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- JS de Bootstrap (necesario para que funcione el menú en móvil) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
