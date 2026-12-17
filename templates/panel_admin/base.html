@@ -2,47 +2,288 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Panel Admin{% endblock %} | Austral</title>
   <style>
-    body { margin:0; font-family:Arial, sans-serif; background:#f4f6f9; }
-    nav { background:#1f2937; color:#fff; padding:12px 20px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:13px; }
-    nav a { color:#e5e7eb; text-decoration:none; }
-    nav a:hover { color:#fff; text-decoration:underline; }
-    nav .spacer { flex:1; }
-    main { padding:24px; max-width:1100px; margin:auto; }
-    table { width:100%; border-collapse:collapse; background:#fff; }
-    th, td { border:1px solid #ddd; padding:8px; text-align:left; font-size:14px; }
-    th { background:#f0f2f5; }
-    .btn { padding:6px 12px; background:#0d6efd; color:#fff; border:none; border-radius:4px; text-decoration:none; cursor:pointer; font-size:13px; display:inline-block; }
-    .btn-danger { background:#dc3545; }
-    .btn-secondary { background:#6c757d; }
-    .msg { padding:10px; background:#d1e7dd; border:1px solid #badbcc; margin-bottom:12px; }
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --sidebar: #0f172a;
+      --sidebar-hover: #1e293b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --danger: #dc2626;
+      --secondary: #64748b;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --success-text: #166534;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Barra lateral (reemplaza al header superior eliminado) */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      padding: 6px 10px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      margin-bottom: 14px;
+      letter-spacing: .3px;
+    }
+
+    .nav-section {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: #94a3b8;
+      padding: 12px 10px 6px;
+      font-weight: 600;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      transition: background .15s, color .15s;
+    }
+
+    .sidebar a:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .sidebar .spacer {
+      flex: 1;
+    }
+
+    .sidebar .logout-link {
+      margin-top: 12px;
+      background: rgba(220, 38, 38, .15);
+      color: #fca5a5;
+    }
+
+    .sidebar .logout-link:hover {
+      background: rgba(220, 38, 38, .3);
+      color: #fff;
+    }
+
+    /* Contenido principal */
+    .main-wrapper {
+      flex: 1;
+      padding: 28px 32px;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: 26px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    h3 {
+      margin: 26px 0 12px;
+      font-size: 17px;
+      color: #334155;
+    }
+
+    /* Mensajes flash */
+    .msg {
+      padding: 12px 14px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    /* Tarjetas KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 30px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+
+    /* Tarjetas contenedoras */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+      margin-bottom: 20px;
+    }
+
+    /* Tablas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    /* Botones y formularios */
+    .btn {
+      padding: 9px 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-block;
+      transition: opacity .15s;
+    }
+
+    .btn:hover { opacity: .9; }
+
+    .btn-danger { background: var(--danger); }
+    .btn-secondary { background: var(--secondary); }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    select, input[type="number"] {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    @media (max-width: 800px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; }
+      .sidebar-brand { border: none; padding: 6px 10px; margin: 0; }
+      .nav-section { display: none; }
+      .sidebar .spacer { display: none; }
+      .main-wrapper { padding: 18px; }
+    }
   </style>
 </head>
 <body>
-  <nav>
-    <strong>Admin</strong>
-    <a href="{% url 'panel_admin:dashboard' %}">Dashboard</a>
-    <a href="{% url 'panel_admin:usuarios_lista' %}">Usuarios</a>
-    <a href="{% url 'panel_admin:logs_acceso' %}">Logs</a>
-    <a href="{% url 'panel_admin:gestion_bd' %}">BD</a>
-    <span style="opacity:.4">|</span>
-    <strong>Operativo</strong>
-    <a href="/admin/">Inicio Admin</a>
-    <a href="/admin/logistica/registrocalibracion/">Calibraciones</a>
-    <a href="/admin/logistica/ordenvibracion/">Vibración</a>
-    <a href="/admin/logistica/diagnosticopredictivo/">Diagnósticos</a>
-    <a href="/admin/logistica/registroinforme/">Informes</a>
-    <span style="opacity:.4">|</span>
-    <a href="/bi/" style="color:#7dd3fc;">📊 Dashboard BI</a>
-    <span class="spacer"></span>
-    <a href="{% url 'logout' %}">Cerrar sesión</a>
-  </nav>
-  <main>
+
+  <!-- Se eliminó el <nav> superior (header). Navegación en barra lateral: -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">Austral · Admin</div>
+
+    <div class="nav-section">Panel</div>
+    <a href="{% url 'panel_admin:dashboard' %}">📊 Dashboard</a>
+    <a href="{% url 'panel_admin:usuarios_lista' %}">👥 Usuarios</a>
+    <a href="{% url 'panel_admin:logs_acceso' %}">📝 Logs</a>
+    <a href="{% url 'panel_admin:gestion_bd' %}">🗄️ BD</a>
+
+    <div class="nav-section">Operativo</div>
+    <a href="/admin/">⚙️ Inicio Admin</a>
+    <a href="/admin/logistica/registrocalibracion/">📏 Calibraciones</a>
+    <a href="/admin/logistica/ordenvibracion/">📈 Vibración</a>
+    <a href="/admin/logistica/diagnosticopredictivo/">🔍 Diagnósticos</a>
+    <a href="/admin/logistica/registroinforme/">📄 Informes</a>
+
+    <div class="nav-section">BI</div>
+    <a href="/bi/">📊 Dashboard BI</a>
+
+    <div class="spacer"></div>
+    <a class="logout-link" href="{% url 'logout' %}">🚪 Cerrar sesión</a>
+  </aside>
+
+  <main class="main-wrapper">
     {% if messages %}
-      {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
+      {% for m in messages %}
+        <div class="msg">{{ m }}</div>
+      {% endfor %}
     {% endif %}
+
     {% block content %}{% endblock %}
   </main>
+
 </body>
 </html>
