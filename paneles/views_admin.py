@@ -32,7 +32,11 @@ def dashboard_admin(request):
         'total_equipos': _count('Equipo'),
         'total_calibraciones': _count('RegistroCalibracion'),
         'total_ordenes': _count('OrdenVibracion'),
-        'accesos_recientes': RegistroAcceso.objects.select_related('usuario')[:10],
+        'accesos_recientes': (
+            RegistroAcceso.objects
+            .select_related('usuario')
+            .order_by('-fecha')[:10]
+        ),
     }
     return render(request, 'panel_admin/dashboard.html', context)
 
@@ -42,6 +46,7 @@ def usuarios_lista(request):
     q = request.GET.get('q', '').strip()
     rol = request.GET.get('rol', '').strip()
     qs = User.objects.select_related('perfil').order_by('username')
+
     if q:
         qs = qs.filter(
             Q(username__icontains=q) |
@@ -50,6 +55,7 @@ def usuarios_lista(request):
         )
     if rol:
         qs = qs.filter(perfil__rol=rol)
+
     return render(request, 'panel_admin/usuarios_lista.html', {
         'usuarios': qs,
         'q': q,
@@ -69,6 +75,7 @@ def usuario_crear(request):
         form.save()
         messages.success(request, 'Usuario creado correctamente.')
         return redirect('panel_admin:usuarios_lista')
+
     return render(request, 'panel_admin/usuario_form.html', {
         'form': form,
         'titulo': 'Crear usuario',
@@ -83,6 +90,7 @@ def usuario_editar(request, pk):
         form.save()
         messages.success(request, 'Usuario actualizado correctamente.')
         return redirect('panel_admin:usuarios_lista')
+
     return render(request, 'panel_admin/usuario_form.html', {
         'form': form,
         'titulo': f'Editar usuario: {usuario.username}',
@@ -96,6 +104,7 @@ def usuario_toggle(request, pk):
     if usuario == request.user:
         messages.error(request, 'No puedes desactivar tu propia cuenta.')
         return redirect('panel_admin:usuarios_lista')
+
     usuario.is_active = not usuario.is_active
     usuario.save(update_fields=['is_active'])
     estado = 'activado' if usuario.is_active else 'desactivado'
@@ -105,10 +114,15 @@ def usuario_toggle(request, pk):
 
 @rol_requerido('ADMIN')
 def logs_acceso(request):
-    qs = RegistroAcceso.objects.select_related('usuario').all()
+    qs = (
+        RegistroAcceso.objects
+        .select_related('usuario')
+        .order_by('-fecha')
+    )
     accion = request.GET.get('accion', '')
     if accion:
         qs = qs.filter(accion=accion)
+
     return render(request, 'panel_admin/logs.html', {
         'logs': qs[:500],
         'accion': accion,
@@ -153,6 +167,9 @@ def limpiar_bd(request):
         dias = int(request.POST.get('dias', 30))
     except ValueError:
         dias = 30
+
+    # Evita que un valor <= 0 borre registros recientes por error
+    dias = max(1, dias)
     limite = timezone.now() - timedelta(days=dias)
 
     mapa = {
