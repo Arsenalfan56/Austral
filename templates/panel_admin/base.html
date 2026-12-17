@@ -62,34 +62,53 @@
       font-weight: 600;
     }
 
-    .sidebar a {
+    .sidebar a,
+    .sidebar button.logout-link {
       display: flex;
       align-items: center;
       gap: 8px;
+      width: 100%;
       color: #cbd5e1;
       text-decoration: none;
       padding: 9px 10px;
       border-radius: 8px;
       font-size: 13.5px;
+      font-family: inherit;
+      text-align: left;
+      border: none;
+      background: transparent;
+      cursor: pointer;
       transition: background .15s, color .15s;
     }
 
-    .sidebar a:hover {
+    .sidebar a:hover,
+    .sidebar button.logout-link:hover {
       background: var(--sidebar-hover);
       color: #fff;
+    }
+
+    .sidebar a.active {
+      background: var(--sidebar-hover);
+      color: #fff;
+      font-weight: 600;
     }
 
     .sidebar .spacer {
       flex: 1;
     }
 
-    .sidebar .logout-link {
-      margin-top: 12px;
+    .sidebar .logout-form {
+      margin: 12px 0 0;
+    }
+
+    .sidebar .logout-link,
+    .sidebar button.logout-link {
       background: rgba(220, 38, 38, .15);
       color: #fca5a5;
     }
 
-    .sidebar .logout-link:hover {
+    .sidebar .logout-link:hover,
+    .sidebar button.logout-link:hover {
       background: rgba(220, 38, 38, .3);
       color: #fff;
     }
@@ -230,7 +249,7 @@
       margin-top: 10px;
     }
 
-    select, input[type="number"] {
+    select, input[type="number"], input[type="text"] {
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -241,25 +260,45 @@
 
     @media (max-width: 800px) {
       body { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 10px;
+      }
       .sidebar-brand { border: none; padding: 6px 10px; margin: 0; }
       .nav-section { display: none; }
       .sidebar .spacer { display: none; }
+      .sidebar a, .sidebar button.logout-link { width: auto; }
+      .sidebar .logout-form { margin: 0; }
       .main-wrapper { padding: 18px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Se eliminó el <nav> superior (header). Navegación en barra lateral: -->
+  <!-- Header superior eliminado. Navegación en barra lateral: -->
   <aside class="sidebar">
     <div class="sidebar-brand">Austral · Admin</div>
 
     <div class="nav-section">Panel</div>
-    <a href="{% url 'panel_admin:dashboard' %}">📊 Dashboard</a>
-    <a href="{% url 'panel_admin:usuarios_lista' %}">👥 Usuarios</a>
-    <a href="{% url 'panel_admin:logs_acceso' %}">📝 Logs</a>
-    <a href="{% url 'panel_admin:gestion_bd' %}">🗄️ BD</a>
+    <a href="{% url 'panel_admin:dashboard' %}"
+       class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      📊 Dashboard
+    </a>
+    <a href="{% url 'panel_admin:usuarios_lista' %}"
+       class="{% if request.resolver_match.url_name == 'usuarios_lista' or request.resolver_match.url_name == 'usuario_crear' or request.resolver_match.url_name == 'usuario_editar' %}active{% endif %}">
+      👥 Usuarios
+    </a>
+    <a href="{% url 'panel_admin:logs_acceso' %}"
+       class="{% if request.resolver_match.url_name == 'logs_acceso' %}active{% endif %}">
+      📝 Logs
+    </a>
+    <a href="{% url 'panel_admin:gestion_bd' %}"
+       class="{% if request.resolver_match.url_name == 'gestion_bd' %}active{% endif %}">
+      🗄️ BD
+    </a>
 
     <div class="nav-section">Operativo</div>
     <a href="/admin/">⚙️ Inicio Admin</a>
@@ -272,7 +311,12 @@
     <a href="/bi/">📊 Dashboard BI</a>
 
     <div class="spacer"></div>
-    <a class="logout-link" href="{% url 'logout' %}">🚪 Cerrar sesión</a>
+
+    <!-- Logout como POST (obligatorio en Django 5+/6) -->
+    <form method="post" action="{% url 'logout' %}" class="logout-form">
+      {% csrf_token %}
+      <button type="submit" class="logout-link">🚪 Cerrar sesión</button>
+    </form>
   </aside>
 
   <main class="main-wrapper">
