@@ -17,6 +17,51 @@ from .forms import (
 
 
 # ==========================================================
+# MIXIN: EL TÉCNICO PUEDE AÑADIR Y VER, PERO NO EDITAR/ELIMINAR
+# ==========================================================
+class TecnicoAgregarVerMixin:
+    def _es_tecnico(self, request):
+        return (
+            request.user.is_authenticated
+            and not request.user.is_superuser
+            and hasattr(request.user, 'perfil')
+            and request.user.perfil.rol == 'TECNICO'
+        )
+
+    def has_add_permission(self, request):
+        if self._es_tecnico(request):
+            return True
+        return super().has_add_permission(request)
+
+    def has_view_permission(self, request, obj=None):
+        if self._es_tecnico(request):
+            return True
+        return super().has_view_permission(request, obj)
+
+    def has_change_permission(self, request, obj=None):
+        if self._es_tecnico(request):
+            # Solo permite edición en la vista de Añadir (para mostrar campos y botón GUARDAR)
+            es_vista_add = (
+                obj is None
+                and request.resolver_match is not None
+                and request.resolver_match.url_name.endswith('_add')
+            )
+            return es_vista_add
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if self._es_tecnico(request):
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_list_editable(self, request):
+        # Desactiva la edición rápida en la tabla para el técnico
+        if self._es_tecnico(request):
+            return ()
+        return super().get_list_editable(request)
+
+
+# ==========================================================
 # ORDEN PERSONALIZADO DEL PANEL DE CONTROL (LOGISTICA)
 # ==========================================================
 _original_get_app_list = admin.site.get_app_list
@@ -94,7 +139,7 @@ admin.site.register(User, UserAdmin)
 # 1. REGISTRO DE CALIBRACIONES
 # ==========================================================
 @admin.register(RegistroCalibracion)
-class RegistroCalibracionAdmin(admin.ModelAdmin):
+class RegistroCalibracionAdmin(TecnicoAgregarVerMixin, admin.ModelAdmin):
     form = RegistroCalibracionForm
     list_display = (
         'equipo', 'codigo_orden', 'cliente',
@@ -138,7 +183,7 @@ class RegistroCalibracionAdmin(admin.ModelAdmin):
 # 2. ÓRDENES DE VIBRACIÓN
 # ==========================================================
 @admin.register(OrdenVibracion)
-class OrdenVibracionAdmin(admin.ModelAdmin):
+class OrdenVibracionAdmin(TecnicoAgregarVerMixin, admin.ModelAdmin):
     form = OrdenVibracionForm
     list_display = (
         'equipo',
