@@ -11,7 +11,7 @@
         .list-group-item { border-left: none; border-right: none; }
         .badge { font-size: 0.85em; padding: 6px 10px; }
         
-               /* --- NUEVO: Forzar texto blanco en el botón verde --- */
+        /* --- NUEVO: Forzar texto blanco en el botón verde --- */
         .btn-success {
             color: #ffffff !important;
             text-decoration: none !important;
@@ -62,7 +62,11 @@
                                             <a href="{{ model.add_url }}" class="btn btn-sm btn-success">+ Añadir</a>
                                         {% endif %}
                                         {% if model.admin_url %}
-                                            <a href="{{ model.admin_url }}" class="btn btn-sm btn-outline-primary ms-1">Ver / Modificar</a>
+                                            {% if model.view_only %}
+                                                <a href="{{ model.admin_url }}" class="btn btn-sm btn-outline-primary ms-1">Ver</a>
+                                            {% else %}
+                                                <a href="{{ model.admin_url }}" class="btn btn-sm btn-outline-primary ms-1">Modificar</a>
+                                            {% endif %}
                                         {% endif %}
                                     </div>
                                 </li>
@@ -106,7 +110,7 @@
                     </ul>
                 </div>
             </div>
-        </div> <!-- Cierre de la columna derecha -->
-    </div> <!-- Cierre del row -->
-</div> <!-- Cierre del container-fluid -->
+        </div> <!-- Cierre col-md-4 -->
+    </div> <!-- Cierre row -->
+</div> <!-- Cierre container-fluid -->
 {% endblock %}
