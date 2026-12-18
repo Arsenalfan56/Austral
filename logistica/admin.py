@@ -232,7 +232,7 @@ class OrdenVibracionAdmin(TecnicoAgregarVerMixin, admin.ModelAdmin):
 # 3. DIAGNÓSTICOS PREDICTIVOS
 # ==========================================================
 @admin.register(DiagnosticoPredictivo)
-class DiagnosticoPredictivoAdmin(admin.ModelAdmin):
+class DiagnosticoPredictivoAdmin(TecnicoAgregarVerMixin, admin.ModelAdmin):
     form = DiagnosticoPredictivoForm
     list_display = (
         'codigo_orden', 'equipo', 'cliente', 'servicio',
@@ -248,7 +248,7 @@ class DiagnosticoPredictivoAdmin(admin.ModelAdmin):
 # 4. REGISTROS DE INFORMES (TIEMPO DE INFORME)
 # ==========================================================
 @admin.register(RegistroInforme)
-class RegistroInformeAdmin(admin.ModelAdmin):
+class RegistroInformeAdmin(TecnicoAgregarVerMixin, admin.ModelAdmin):
     form = RegistroInformeForm
 
     list_display = (
