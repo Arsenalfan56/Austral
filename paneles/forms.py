@@ -10,6 +10,12 @@ ROLES = getattr(PerfilUsuario, 'ROL_CHOICES', [
     ('TECNICO', 'Técnico'),
 ])
 
+# Roles que el admin puede asignar desde el flujo de aprobación
+ROLES_SOLICITUD = [
+    ('TECNICO', 'Técnico'),
+    ('INGENIERO', 'Ingeniero'),
+]
+
 GRUPOS_POR_ROL = {
     'ADMIN': 'Administradores',
     'INGENIERO': 'Ingenieros',
@@ -56,13 +62,18 @@ class UsuarioCrearForm(forms.Form):
             perfil.telefono = self.cleaned_data['telefono']
         if hasattr(perfil, 'nombre_completo'):
             perfil.nombre_completo = self.cleaned_data['nombre_completo']
+        # Si el admin lo crea inactivo, lo marcamos como DESACTIVADO; si activo, APROBADO
+        if hasattr(perfil, 'estado_solicitud'):
+            perfil.estado_solicitud = 'APROBADO' if self.cleaned_data['is_active'] else 'DESACTIVADO'
         perfil.save()
         _asignar_grupo(user, rol)
         return user
 
 
 class UsuarioEditarForm(forms.ModelForm):
-    rol = forms.ChoiceField(choices=ROLES)
+    # Por defecto solo Técnico / Ingeniero (según requerimiento).
+    # Si el usuario editado ya era ADMIN, se agrega ADMIN como opción para no romperlo.
+    rol = forms.ChoiceField(choices=ROLES_SOLICITUD)
     telefono = forms.CharField(max_length=20, required=False)
     nombre_completo = forms.CharField(max_length=150, required=False)
 
@@ -73,6 +84,13 @@ class UsuarioEditarForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         perfil = getattr(self.instance, 'perfil', None)
+
+        # Construir choices dinámicamente
+        choices = list(ROLES_SOLICITUD)
+        if perfil and perfil.rol == 'ADMIN':
+            choices.append(('ADMIN', 'Administrador'))
+        self.fields['rol'].choices = choices
+
         if perfil:
             self.fields['rol'].initial = getattr(perfil, 'rol', 'TECNICO')
             if hasattr(perfil, 'telefono'):
