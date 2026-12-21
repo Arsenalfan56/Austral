@@ -27,24 +27,59 @@ def _obtener_mapa_equipos():
 
 def _obtener_equipos_por_cliente(cliente_code=None):
     """
-    Devuelve lista ordenada [(codigo, etiqueta), ...] de equipos.
-    Si cliente_code viene informado, solo consulta los equipos asociados
-    a ese cliente en los 4 modelos (usando .values_list('equipo') para no
-    cargar objetos completos en memoria).
+    Devuelve lista ordenada [(value, label), ...] de equipos/órdenes.
+    Cada opción muestra: "Nombre Equipo (Código de Orden)".
+    El value codifica "equipo|codigo_orden" para filtrar la orden específica.
     """
     mapa_equipos = _obtener_mapa_equipos()
-    equipos_set = set()
+    reverse_mapa = {v: k for k, v in mapa_equipos.items()}
+    equipos_set = {}
 
     modelos = (RegistroInforme, DiagnosticoPredictivo, RegistroCalibracion, OrdenVibracion)
     for modelo in modelos:
         qs = modelo.objects.all()
         if cliente_code:
             qs = qs.filter(cliente=cliente_code)
-        equipos_set.update(qs.values_list('equipo', flat=True).distinct())
+
+        for equipo, codigo_orden in qs.values_list('equipo', 'codigo_orden').distinct():
+            if not equipo:
+                continue
+
+            # Normalizar nombre legible y código canónico del equipo
+            if equipo in mapa_equipos:
+                label_equipo = mapa_equipos[equipo]
+                canonical_equipo = equipo
+            elif equipo in reverse_mapa:
+                canonical_equipo = reverse_mapa[equipo]
+                label_equipo = equipo
+            else:
+                canonical_equipo = equipo
+                label_equipo = equipo
+
+            codigo = (codigo_orden or '').strip()
+            if codigo:
+                value = f"{canonical_equipo}|{codigo}"
+                label = f"{label_equipo} ({codigo})"
+                # Deduplicar por código de orden (una opción por orden)
+                if codigo not in equipos_set:
+                    equipos_set[codigo] = (value, label)
+                else:
+                    prev_val, _ = equipos_set[codigo]
+                    prev_eq = prev_val.split('|', 1)[0]
+                    # Preferir la opción cuyo equipo sea un código conocido del mapa
+                    if prev_eq not in mapa_equipos and canonical_equipo in mapa_equipos:
+                        equipos_set[codigo] = (value, label)
+            else:
+                # Fallback por si algún registro no tuviera código de orden
+                value = canonical_equipo
+                label = label_equipo
+                clave = f"sin_codigo:{value}"
+                if clave not in equipos_set:
+                    equipos_set[clave] = (value, label)
 
     equipos_lista = sorted(
-        [(code, mapa_equipos.get(code, code)) for code in equipos_set if code],
-        key=lambda x: x[1]
+        equipos_set.values(),
+        key=lambda x: (x[1], x[0])
     )
     return equipos_lista
 
@@ -95,6 +130,14 @@ def dashboard_general(request):
     equipo_filtro = request.GET.get('equipo', '').strip()
     aplicar = request.GET.get('aplicar', '0')
 
+    # Separar equipo y codigo_orden del filtro (formato: "equipo|codigo_orden")
+    equipo_codigo_filtro = equipo_filtro
+    codigo_orden_filtro = ''
+    if '|' in equipo_filtro:
+        equipo_codigo_filtro, codigo_orden_filtro = equipo_filtro.split('|', 1)
+        equipo_codigo_filtro = equipo_codigo_filtro.strip()
+        codigo_orden_filtro = codigo_orden_filtro.strip()
+
     fecha_inicio_filtro = request.GET.get('fecha_inicio', '')
     fecha_fin_filtro = request.GET.get('fecha_fin', '')
     f_inicio = parse_date(fecha_inicio_filtro) if fecha_inicio_filtro else None
@@ -112,9 +155,15 @@ def dashboard_general(request):
 
     # Si el equipo seleccionado no pertenece al cliente seleccionado, lo limpiamos
     if cliente_filtro and equipo_filtro:
-        codigos_validos_cliente = {code for code, _ in equipos_disponibles}
-        if equipo_filtro not in codigos_validos_cliente:
+        valores_validos_cliente = {value for value, _ in equipos_disponibles}
+        equipos_validos_cliente = {
+            (value.split('|', 1)[0] if '|' in value else value)
+            for value, _ in equipos_disponibles
+        }
+        if equipo_filtro not in valores_validos_cliente and equipo_filtro not in equipos_validos_cliente:
             equipo_filtro = ''
+            equipo_codigo_filtro = ''
+            codigo_orden_filtro = ''
 
     # Valores por defecto de KPIs
     kpis = {
@@ -129,8 +178,18 @@ def dashboard_general(request):
 
         if cliente_filtro:
             informes = informes.filter(cliente=cliente_filtro)
-        if equipo_filtro:
-            informes = informes.filter(equipo=equipo_filtro)
+
+        if codigo_orden_filtro:
+            # Filtrar directamente por la orden seleccionada
+            informes = informes.filter(codigo_orden=codigo_orden_filtro)
+        elif equipo_codigo_filtro:
+            # Compatibilidad si llega un equipo sin código de orden
+            mapa_equipos = _obtener_mapa_equipos()
+            label_equipo = mapa_equipos.get(equipo_codigo_filtro, equipo_codigo_filtro)
+            informes = informes.filter(
+                Q(equipo=equipo_codigo_filtro) | Q(equipo=label_equipo)
+            )
+
         if f_inicio:
             informes = informes.filter(hora_inicio__date__gte=f_inicio)
         if f_fin:
@@ -212,7 +271,12 @@ def dashboard_general(request):
 
     # Labels legibles para el encabezado del PDF
     cliente_label = dict(clientes_disponibles).get(cliente_filtro, cliente_filtro or 'Todos')
-    equipo_label = dict(equipos_disponibles).get(equipo_filtro, equipo_filtro or 'Todos')
+
+    equipo_label = dict(equipos_disponibles).get(equipo_filtro)
+    if not equipo_label and equipo_filtro:
+        mapa_equipos = _obtener_mapa_equipos()
+        equipo_label = mapa_equipos.get(equipo_codigo_filtro, equipo_codigo_filtro)
+    equipo_label = equipo_label or 'Todos'
 
     context = {
         'filtros': {
@@ -224,7 +288,7 @@ def dashboard_general(request):
             'equipos_disponibles': equipos_disponibles,
             'aplicar': aplicar,
 
-            # NUEVO: nombres legibles para PDF/cabeceras
+            # Nombres legibles para PDF/cabeceras
             'cliente_label': cliente_label,
             'equipo_label': equipo_label,
         },
@@ -272,7 +336,3 @@ def kanban_ordenes(request):
 @rol_requerido('ADMIN', 'INGENIERO')
 def generar_alertas(request):
     messages.success(request, "Alertas verificadas/generadas correctamente.")
-    referer = request.META.get('HTTP_REFERER')
-    if referer:
-        return redirect(referer)
-    return redirect('/bi/')
