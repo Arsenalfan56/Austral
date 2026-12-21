@@ -32,7 +32,7 @@
       min-height: 100vh;
     }
 
-    /* Barra lateral (reemplaza al header superior eliminado) */
+    /* Barra lateral */
     .sidebar {
       width: 240px;
       background: var(--sidebar);
@@ -240,6 +240,7 @@
 
     .btn-danger { background: var(--danger); }
     .btn-secondary { background: var(--secondary); }
+    .btn-success { background: #16a34a; }
 
     .form-row {
       display: flex;
@@ -278,7 +279,6 @@
 </head>
 <body>
 
-  <!-- Header superior eliminado. Navegación en barra lateral: -->
   <aside class="sidebar">
     <div class="sidebar-brand">Austral · Admin</div>
 
@@ -286,6 +286,10 @@
     <a href="{% url 'panel_admin:dashboard' %}"
        class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
       📊 Dashboard
+    </a>
+    <a href="{% url 'panel_admin:solicitudes_pendientes' %}"
+       class="{% if request.resolver_match.url_name == 'solicitudes_pendientes' %}active{% endif %}">
+      ✉️ Solicitudes
     </a>
     <a href="{% url 'panel_admin:usuarios_lista' %}"
        class="{% if request.resolver_match.url_name == 'usuarios_lista' or request.resolver_match.url_name == 'usuario_crear' or request.resolver_match.url_name == 'usuario_editar' %}active{% endif %}">
@@ -312,7 +316,6 @@
 
     <div class="spacer"></div>
 
-    <!-- Logout como POST (obligatorio en Django 5+/6) -->
     <form method="post" action="{% url 'logout' %}" class="logout-form">
       {% csrf_token %}
       <button type="submit" class="logout-link">🚪 Cerrar sesión</button>
