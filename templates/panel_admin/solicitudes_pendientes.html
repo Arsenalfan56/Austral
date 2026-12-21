@@ -1,0 +1,58 @@
+{% extends 'panel_admin/base.html' %}
+{% block title %}Solicitudes pendientes{% endblock %}
+
+{% block content %}
+<h1>Solicitudes de registro pendientes</h1>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<table>
+  <thead>
+    <tr>
+      <th>Usuario</th>
+      <th>Nombre</th>
+      <th>Correo</th>
+      <th>Teléfono</th>
+      <th>Fecha</th>
+      <th>Rol a asignar</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for u in solicitudes %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td>{{ u.perfil.nombre_completo|default:u.first_name }}</td>
+      <td>{{ u.email }}</td>
+      <td>{{ u.perfil.telefono|default:"-" }}</td>
+      <td>{{ u.perfil.fecha_solicitud|date:"d/m/Y H:i" }}</td>
+      <td>
+        <form method="post" action="{% url 'panel_admin:usuario_aprobar' u.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <select name="rol" required>
+            <option value="TECNICO">Técnico</option>
+            <option value="INGENIERO">Ingeniero</option>
+          </select>
+          <button type="submit" class="btn btn-success">Aprobar</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" action="{% url 'panel_admin:usuario_rechazar' u.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger"
+                  onclick="return confirm('¿Rechazar esta solicitud?');">
+            Rechazar
+          </button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No hay solicitudes pendientes.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
