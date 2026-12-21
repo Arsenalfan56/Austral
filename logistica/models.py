@@ -41,10 +41,10 @@ class Equipo(models.Model):
     ]
 
     nombre = models.CharField(max_length=100, choices=OPCIONES_EQUIPO, verbose_name="Nombre del Equipo")
-    
+
     codigo_serial = models.CharField(
-        max_length=5, 
-        unique=True, 
+        max_length=5,
+        unique=True,
         verbose_name="Código Serial (Equipo Base)",
         validators=[
             RegexValidator(
@@ -54,7 +54,7 @@ class Equipo(models.Model):
             )
         ]
     )
-    
+
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE, default='pdvsa', verbose_name="Cliente")
     estado = models.CharField(max_length=50, default='Activo', verbose_name="Estado")
     qr_code = models.ImageField(upload_to='qrcodes/', blank=True, null=True, verbose_name="Código QR")
@@ -87,8 +87,28 @@ class PerfilUsuario(models.Model):
         ('TECNICO', 'Técnico'),
     ]
 
+    ESTADO_SOLICITUD_CHOICES = [
+        ('PENDIENTE', 'Pendiente de aprobación'),
+        ('APROBADO', 'Aprobado'),
+        ('RECHAZADO', 'Rechazado'),
+        ('DESACTIVADO', 'Desactivado'),
+    ]
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='perfil')
     rol = models.CharField(max_length=20, choices=ROL_CHOICES, default='TECNICO', verbose_name="Rol")
+
+    # NUEVO: control del flujo de aprobación
+    estado_solicitud = models.CharField(
+        max_length=20,
+        choices=ESTADO_SOLICITUD_CHOICES,
+        default='APROBADO',
+        verbose_name="Estado de la solicitud"
+    )
+    fecha_solicitud = models.DateTimeField(
+        default=timezone.now,
+        verbose_name="Fecha de solicitud"
+    )
+
     foto = models.ImageField(upload_to='perfiles/', blank=True, null=True)
     telefono = models.CharField(max_length=20, blank=True, null=True, verbose_name="Teléfono")
     nombre_completo = models.CharField(max_length=150, blank=True, null=True, verbose_name="Nombre completo")
@@ -228,7 +248,7 @@ class DiagnosticoPredictivo(models.Model):
     ]
 
     codigo_orden = models.CharField(max_length=5, unique=True, blank=True, null=True, verbose_name="Código de Orden")
-    
+
     equipo = models.CharField(max_length=150, verbose_name="Equipo")
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE, verbose_name="Cliente", default='pdvsa')
     servicio = models.CharField(max_length=20, choices=OPCIONES_SERVICIO, verbose_name="Servicio", default='calibracion')
@@ -275,7 +295,7 @@ class RegistroInforme(models.Model):
     ]
 
     codigo_orden = models.CharField(max_length=5, unique=True, blank=True, null=True, verbose_name="Código de Orden")
-    
+
     titulo = models.CharField(max_length=200, verbose_name="Título del informe", editable=False, blank=True)
     equipo = models.CharField(max_length=150, verbose_name="Equipo", blank=True)
     cliente = models.CharField(max_length=100, choices=OPCIONES_CLIENTE, verbose_name="Cliente", default='pdvsa')
@@ -300,7 +320,7 @@ class RegistroInforme(models.Model):
         if self.hora_fin:
             diferencia = self.hora_fin - self.hora_inicio
             self.tiempo_generacion_horas = round(diferencia.total_seconds() / 3600, 2)
-            
+
         super().save(*args, **kwargs)
 
     def __str__(self):
