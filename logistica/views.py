@@ -18,6 +18,37 @@ from .forms import RegistroUsuarioForm
 from paneles.decorators import rol_requerido
 
 
+def _usuario_previo_reutilizable(user):
+    """
+    True si el usuario está inactivo y su perfil permite reutilizar
+    su correo/usuario porque fue desactivado, rechazado o aprobado pero inactivo.
+    No permite reutilizar usuarios PENDIENTES.
+    """
+    if user.is_active:
+        return False
+    perfil = getattr(user, 'perfil', None)
+    if not perfil:
+        return False
+    return perfil.estado_solicitud in ('DESACTIVADO', 'RECHAZADO', 'APROBADO')
+
+
+def _eliminar_usuarios_reutilizables(username, email):
+    """
+    Elimina usuarios anteriores que estén inactivos y sean reutilizables
+    y que coincidan con el username o email que se está intentando registrar.
+    """
+    query = Q(pk__in=[])  # siempre falso, para poder usar OR
+    if username:
+        query |= Q(username__iexact=username)
+    if email:
+        query |= Q(email__iexact=email)
+
+    usuarios = User.objects.filter(query).distinct()
+    for u in usuarios:
+        if _usuario_previo_reutilizable(u):
+            u.delete()
+
+
 # ==========================================
 # 1. DASHBOARD BI
 # ==========================================
@@ -67,10 +98,14 @@ def registro_usuario(request):
         if form.is_valid():
             cd = form.cleaned_data
             username = cd.get('username', '').strip()
-            email = cd.get('email', '').strip()
+            email = (cd.get('email') or '').strip().lower()
             password = cd.get('password1', '')
             nombre = cd.get('nombre_completo', '') or username
             telefono = cd.get('telefono', '')
+
+            # Elimina usuarios anteriores desactivados/rechazados que coincidan
+            # con el mismo username o correo, para permitir reutilizarlos.
+            _eliminar_usuarios_reutilizables(username, email)
 
             if User.objects.filter(username__iexact=username).exists():
                 messages.error(request, 'Ese nombre de usuario ya existe. Elige otro.')
