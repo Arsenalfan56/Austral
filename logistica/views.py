@@ -287,7 +287,9 @@ def obtener_diagnostico(request):
                 'codigo_orden': codigo_orden,
             }
         })
-        # ==========================================
+
+
+# ==========================================
 # 5. AJAX: CONSULTAR ESTADO DE SOLICITUD
 # ==========================================
 def api_estado_solicitud(request):
@@ -295,7 +297,9 @@ def api_estado_solicitud(request):
     correo = request.GET.get('correo', '').strip()
 
     if not username and not correo:
-        return JsonResponse({'estado': 'pendiente'})
+        response = JsonResponse({'estado': 'pendiente'})
+        response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        return response
 
     query = Q()
     if username:
@@ -305,15 +309,26 @@ def api_estado_solicitud(request):
 
     user = User.objects.filter(query).first()
     if not user:
-        return JsonResponse({'estado': 'pendiente'})
+        response = JsonResponse({'estado': 'pendiente'})
+        response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        return response
 
     perfil = getattr(user, 'perfil', None)
-    estado_perfil = getattr(perfil, 'estado_solicitud', '') if perfil else ''
+    estado_perfil = (getattr(perfil, 'estado_solicitud', '') or '').upper()
 
-    if estado_perfil == 'APROBADO' or user.is_active:
-        return JsonResponse({'estado': 'aprobado'})
+    # Cuenta aprobada y activa
+    if user.is_active and estado_perfil != 'DESACTIVADO':
+        estado = 'aprobado'
+    # Solicitud rechazada
+    elif estado_perfil == 'RECHAZADO':
+        estado = 'rechazado'
+    # Cuenta desactivada (marcada como DESACTIVADO o estaba APROBADA y quedó inactiva)
+    elif estado_perfil == 'DESACTIVADO' or (estado_perfil == 'APROBADO' and not user.is_active):
+        estado = 'desactivado'
+    # En espera de aprobación
+    else:
+        estado = 'pendiente'
 
-    if estado_perfil == 'RECHAZADO':
-        return JsonResponse({'estado': 'rechazado'})
-
-    return JsonResponse({'estado': 'pendiente'})
+    response = JsonResponse({'estado': estado})
+    response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
