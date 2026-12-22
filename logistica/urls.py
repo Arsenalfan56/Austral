@@ -11,4 +11,6 @@ urlpatterns = [
     path('ajax/obtener-cliente/', views.obtener_cliente_por_equipo, name='obtener_cliente_por_equipo'),
     # 🆕 NUEVA URL para verificar si un equipo tiene diagnóstico
     path('ajax/obtener-diagnostico/', views.obtener_diagnostico, name='obtener_diagnostico'),
+    # 🆕 NUEVA URL para consultar en tiempo real si la solicitud fue aprobada
+    path('api/estado-solicitud/', views.api_estado_solicitud, name='api_estado_solicitud'),
 ]
