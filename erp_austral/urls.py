@@ -25,7 +25,7 @@ urlpatterns = [
     path('reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(), name='password_reset_confirm'),
     path('reset/done/', auth_views.PasswordResetCompleteView.as_view(), name='password_reset_complete'),
 
-    # 4. El admin de Django normal
+     # 4. Panel del Técnico
     path('tecnico/', admin.site.urls),
 
     # 5. Paneles nuevos por rol (Administrador e Ingeniero)
