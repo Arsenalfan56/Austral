@@ -26,7 +26,7 @@ urlpatterns = [
     path('reset/done/', auth_views.PasswordResetCompleteView.as_view(), name='password_reset_complete'),
 
     # 4. El admin de Django normal
-    path('admin/', admin.site.urls),
+    path('tecnico/', admin.site.urls),
 
     # 5. Paneles nuevos por rol (Administrador e Ingeniero)
     path('panel-admin/', include('paneles.urls_admin')),
