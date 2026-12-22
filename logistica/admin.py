@@ -272,6 +272,13 @@ class RegistroInformeAdmin(TecnicoAgregarVerMixin, admin.ModelAdmin):
         return obj.hora_inicio
     fecha_inicio_display.short_description = "Fecha y Hora Inicio"
 
+    # ==========================================================
+# IDENTIDAD DEL PANEL DEL TÉCNICO
+# ==========================================================
+admin.site.site_header = "Austral"
+admin.site.site_title = "Austral"
+admin.site.index_title = "Panel del Técnico"
+
     def fecha_fin_display(self, obj):
         return obj.hora_fin
     fecha_fin_display.short_description = "Fecha y Hora Fin"
