@@ -10,6 +10,20 @@ from .models import (
 )
 
 
+def _usuario_previo_reutilizable(user):
+    """
+    Devuelve True si el usuario existe pero está inactivo y su solicitud
+    fue DESACTIVADA, RECHAZADA o APROBADA pero luego desactivada.
+    No permite reutilizar usuarios PENDIENTES.
+    """
+    if user.is_active:
+        return False
+    perfil = getattr(user, 'perfil', None)
+    if not perfil:
+        return False
+    return perfil.estado_solicitud in ('DESACTIVADO', 'RECHAZADO', 'APROBADO')
+
+
 # ==========================================
 # 1. CHECKLIST DINÁMICO (Vibración / Calibración)
 # ==========================================
@@ -401,7 +415,8 @@ class RegistroUsuarioForm(forms.Form):
 
     def clean_email(self):
         email = (self.cleaned_data.get('email') or '').strip().lower()
-        if User.objects.filter(email__iexact=email).exists():
+        existentes = User.objects.filter(email__iexact=email)
+        if any(not _usuario_previo_reutilizable(u) for u in existentes):
             raise ValidationError("Este correo electrónico ya está registrado.")
         return email
 
@@ -419,7 +434,8 @@ class RegistroUsuarioForm(forms.Form):
             raise ValidationError("El usuario debe tener al menos 4 caracteres.")
         if not re.match(r"^[\w.@+-]+$", username):
             raise ValidationError("El usuario solo puede contener letras, números y los caracteres . @ + - _")
-        if User.objects.filter(username__iexact=username).exists():
+        existentes = User.objects.filter(username__iexact=username)
+        if any(not _usuario_previo_reutilizable(u) for u in existentes):
             raise ValidationError("Este nombre de usuario ya está en uso.")
         return username
 
