@@ -30,8 +30,10 @@
       <td>{{ u.email }}</td>
       <td>{{ u.perfil.telefono|default:"-" }}</td>
       <td>{{ u.perfil.fecha_solicitud|date:"d/m/Y H:i" }}</td>
+
       <td>
-        <form method="post" action="{% url 'panel_admin:usuario_aprobar' u.pk %}" style="display:inline;">
+        <form method="post" action="{% url 'panel_admin:usuario_aprobar' u.pk %}"
+              style="display:inline-flex; align-items:center; gap:16px;">
           {% csrf_token %}
           <select name="rol" required>
             <option value="TECNICO">Técnico</option>
@@ -40,6 +42,7 @@
           <button type="submit" class="btn btn-success">Aprobar</button>
         </form>
       </td>
+
       <td>
         <form method="post" action="{% url 'panel_admin:usuario_rechazar' u.pk %}" style="display:inline;">
           {% csrf_token %}
