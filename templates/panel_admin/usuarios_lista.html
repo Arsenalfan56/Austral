@@ -118,12 +118,15 @@
         <td>
           <div class="actions-cell">
             <a class="btn btn-secondary" href="{% url 'panel_admin:usuario_editar' u.pk %}">Editar</a>
-            <form method="post" action="{% url 'panel_admin:usuario_toggle' u.pk %}">
-              {% csrf_token %}
-              <button class="btn btn-danger" type="submit">
-                {% if u.is_active %}Desactivar{% else %}Activar{% endif %}
-              </button>
-            </form>
+
+            {% if u.pk != request.user.pk and not u.is_superuser %}
+              <form method="post" action="{% url 'panel_admin:usuario_toggle' u.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-danger" type="submit">
+                  {% if u.is_active %}Desactivar{% else %}Activar{% endif %}
+                </button>
+              </form>
+            {% endif %}
           </div>
         </td>
       </tr>
