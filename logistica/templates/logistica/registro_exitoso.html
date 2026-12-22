@@ -1,66 +1,48 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Solicitud registrada - Austral V&T</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Solicitud enviada - Austral Vibrations &amp; Technologies C.A.</title>
     <style>
         body {
-            background-color: #575f74;
-            color: #fff;
-            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
             display: flex;
-            align-items: center;
             justify-content: center;
-            padding: 20px 0;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
         }
         .card {
-            background-color: #5d5c5c;
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(135, 125, 125, 0.5);
-            max-width: 550px;
-            width: 100%;
-        }
-        .card-header {
-            background-color: #4a7c9e;
-            color: white;
-            border-radius: 12px 12px 0 0;
-            padding: 20px;
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-width: 520px;
             text-align: center;
-            font-size: 1.2rem;
+        }
+        h1 { color: #16a34a; margin-top: 0; }
+        p { color: #555; line-height: 1.6; }
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background: #4a7c9e;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 24px;
             font-weight: bold;
         }
-        .btn-primary {
-            background-color: #4a7c9e;
-            border: none;
-            padding: 10px;
-            font-weight: bold;
-        }
-        .btn-primary:hover {
-            background-color: #3a6280;
-        }
+        .btn:hover { background: #3a5f7c; }
     </style>
 </head>
 <body>
     <div class="card">
-        <div class="card-header">
-            ✅ Solicitud registrada
-        </div>
-        <div class="card-body p-4 text-center">
-            <p class="mb-3">
-                ¡Gracias por registrarte en <strong>Austral V&T ERP</strong>!
-            </p>
-            <p class="mb-4">
-                Tu cuenta ha quedado <strong>pendiente de aprobación por un administrador</strong>.
-                Te enviaremos un correo electrónico cuando sea activada.
-            </p>
-            <a href="/login/" class="btn btn-primary w-100">
-                ← Ir al inicio de sesión
-            </a>
-        </div>
+        <h1>¡Registro enviado!</h1>
+        <p>Tu solicitud de registro fue recibida correctamente.</p>
+        <p><strong>Tu cuenta está a la espera de la aprobación del administrador.</strong></p>
+        <p>Recibirás un correo electrónico cuando tu solicitud sea revisada.</p>
+        <a href="{% url 'login' %}" class="btn">Volver al inicio de sesión</a>
     </div>
 </body>
 </html>
