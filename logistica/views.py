@@ -287,3 +287,33 @@ def obtener_diagnostico(request):
                 'codigo_orden': codigo_orden,
             }
         })
+        # ==========================================
+# 5. AJAX: CONSULTAR ESTADO DE SOLICITUD
+# ==========================================
+def api_estado_solicitud(request):
+    username = request.GET.get('username', '').strip()
+    correo = request.GET.get('correo', '').strip()
+
+    if not username and not correo:
+        return JsonResponse({'estado': 'pendiente'})
+
+    query = Q()
+    if username:
+        query |= Q(username__iexact=username)
+    if correo:
+        query |= Q(email__iexact=correo)
+
+    user = User.objects.filter(query).first()
+    if not user:
+        return JsonResponse({'estado': 'pendiente'})
+
+    perfil = getattr(user, 'perfil', None)
+    estado_perfil = getattr(perfil, 'estado_solicitud', '') if perfil else ''
+
+    if estado_perfil == 'APROBADO' or user.is_active:
+        return JsonResponse({'estado': 'aprobado'})
+
+    if estado_perfil == 'RECHAZADO':
+        return JsonResponse({'estado': 'rechazado'})
+
+    return JsonResponse({'estado': 'pendiente'})
