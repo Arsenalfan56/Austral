@@ -47,22 +47,67 @@
 </head>
 <body>
     <div class="card">
-        <h1>¡Registro enviado!</h1>
+        <h1 id="titulo-registro">¡Registro enviado!</h1>
         {% if nombre %}
             <p>Hola <strong>{{ nombre }}</strong>, tu solicitud fue recibida correctamente.</p>
         {% else %}
             <p>Tu solicitud fue recibida correctamente.</p>
         {% endif %}
 
-        <div class="highlight">
+        <div id="estado-solicitud" class="highlight">
             Tu cuenta está a la espera de la aprobación del administrador.
         </div>
 
         {% if correo %}
-            <p>Te notificaremos a <strong>{{ correo }}</strong> cuando sea revisada.</p>
+            <p id="texto-correo">Te notificaremos a <strong>{{ correo }}</strong> cuando sea revisada.</p>
         {% endif %}
 
-        <a href="{% url 'login' %}" class="btn">Volver al menú principal</a>
+        <a id="btn-accion" href="{% url 'login' %}" class="btn">Volver al menú principal</a>
     </div>
+
+    {% if correo %}
+    <script>
+    (function () {
+        const correo = "{{ correo|escapejs }}";
+
+        const intervalo = setInterval(async () => {
+            try {
+                const res = await fetch("/logistica/api/estado-solicitud/?correo=" + encodeURIComponent(correo));
+                if (!res.ok) return;
+                const data = await res.json();
+
+                if (data.estado === "aprobado") {
+                    clearInterval(intervalo);
+
+                    const box = document.getElementById("estado-solicitud");
+                    if (box) {
+                        box.style.background = "#dcfce7";
+                        box.style.color = "#166534";
+                        box.style.borderLeft = "4px solid #16a34a";
+                        box.innerHTML = "<strong>¡Su solicitud ha sido aprobada!</strong> Ya puede iniciar sesión con su cuenta en el login.";
+                    }
+
+                    const btn = document.getElementById("btn-accion");
+                    if (btn) {
+                        btn.textContent = "Ir al Login";
+                        btn.href = "{% url 'login' %}";
+                    }
+                } else if (data.estado === "rechazado") {
+                    clearInterval(intervalo);
+                    const box = document.getElementById("estado-solicitud");
+                    if (box) {
+                        box.style.background = "#fee2e2";
+                        box.style.color = "#991b1b";
+                        box.style.borderLeft = "4px solid #ef4444";
+                        box.innerHTML = "<strong>Su solicitud fue rechazada.</strong>";
+                    }
+                }
+            } catch (e) {
+                console.error("Error consultando estado:", e);
+            }
+        }, 2000);
+    })();
+    </script>
+    {% endif %}
 </body>
 </html>
