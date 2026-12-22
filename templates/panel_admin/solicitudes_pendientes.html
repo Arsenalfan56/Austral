@@ -18,6 +18,7 @@
       <th>Correo</th>
       <th>Teléfono</th>
       <th>Fecha</th>
+      <th>Rol a asignar</th>
       <th>Acciones</th>
     </tr>
   </thead>
@@ -29,28 +30,35 @@
       <td>{{ u.email }}</td>
       <td>{{ u.perfil.telefono|default:"-" }}</td>
       <td>{{ u.perfil.fecha_solicitud|date:"d/m/Y H:i" }}</td>
-      <td>
 
+      <td>
         {% if u.perfil.estado_solicitud == 'PENDIENTE' %}
-          <div style="display:flex; align-items:center;">
-            <form method="post" action="{% url 'panel_admin:usuario_aprobar' u.pk %}"
-                  style="display:flex; align-items:center; gap:24px;">
-              {% csrf_token %}
-              <select name="rol" required>
-                <option value="TECNICO">Técnico</option>
-                <option value="INGENIERO">Ingeniero</option>
-              </select>
-              <button type="submit" class="btn btn-success">Aprobar</button>
-            </form>
-            <form method="post" action="{% url 'panel_admin:usuario_rechazar' u.pk %}"
-                  style="display:flex; margin-left:8px;">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-danger"
-                      onclick="return confirm('¿Rechazar esta solicitud?');">
-                Rechazar
-              </button>
-            </form>
-          </div>
+          <form id="form-aprobar-{{ u.pk }}" method="post"
+                action="{% url 'panel_admin:usuario_aprobar' u.pk %}" style="display:none;">
+            {% csrf_token %}
+          </form>
+          <select name="rol" form="form-aprobar-{{ u.pk }}" required>
+            <option value="TECNICO">Técnico</option>
+            <option value="INGENIERO">Ingeniero</option>
+          </select>
+        {% else %}
+          {{ u.perfil.get_rol_display }}
+        {% endif %}
+      </td>
+
+      <td style="white-space: nowrap;">
+        {% if u.perfil.estado_solicitud == 'PENDIENTE' %}
+          <button type="submit" form="form-aprobar-{{ u.pk }}" class="btn btn-success">
+            Aprobar
+          </button>
+          <form method="post" action="{% url 'panel_admin:usuario_rechazar' u.pk %}"
+                style="display:inline; margin-left: 6px;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger"
+                    onclick="return confirm('¿Rechazar esta solicitud?');">
+              Rechazar
+            </button>
+          </form>
 
         {% elif u.perfil.estado_solicitud == 'APROBADO' %}
           <button type="button" class="btn btn-success" disabled>Aprobado</button>
@@ -63,11 +71,10 @@
             {{ u.perfil.get_estado_solicitud_display }}
           </button>
         {% endif %}
-
       </td>
     </tr>
     {% empty %}
-    <tr><td colspan="6">No hay solicitudes.</td></tr>
+    <tr><td colspan="7">No hay solicitudes.</td></tr>
     {% endfor %}
   </tbody>
 </table>
