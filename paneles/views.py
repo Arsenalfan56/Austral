@@ -22,4 +22,4 @@ def redirigir_por_rol(request):
         return redirect('panel_admin:dashboard')
     if rol == 'INGENIERO':
         return redirect('panel_ingeniero:dashboard')
-    return redirect('/admin/')
+    return redirect('admin:index')
