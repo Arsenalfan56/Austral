@@ -1,6 +1,7 @@
 # paneles/views_admin.py
 from datetime import timedelta
 from io import StringIO
+import traceback
 
 from django.apps import apps
 from django.conf import settings
@@ -24,6 +25,13 @@ from .forms import UsuarioCrearForm, UsuarioEditarForm, _asignar_grupo
 # ==========================================
 # HELPERS
 # ==========================================
+ROL_LABELS = {
+    'ADMIN': 'Administrador',
+    'INGENIERO': 'Ingeniero',
+    'TECNICO': 'Técnico',
+}
+
+
 def _count(model_name):
     try:
         return apps.get_model('logistica', model_name).objects.count()
@@ -60,7 +68,7 @@ def _plantilla_correo(titulo, color, cuerpo_html):
                 Este es un correo automático, por favor no responder.
             </p>
             <p style="color: #888; font-size: 0.8em; text-align: center; margin-bottom: 0;">
-                <strong>Austral V&T ERP</strong> - Sistema de gestión
+                <strong>Austral Vibrations &amp; Technologies C.A.</strong> - Sistema de gestión
             </p>
         </div>
     </body>
@@ -120,36 +128,49 @@ def usuario_aprobar(request, pk):
         messages.error(request, 'Rol no válido. Solo se permite Técnico o Ingeniero.')
         return redirect('panel_admin:solicitudes_pendientes')
 
-    perfil.rol = rol
-    perfil.estado_solicitud = 'APROBADO'
-    perfil.save(update_fields=['rol', 'estado_solicitud'])
+    rol_label = ROL_LABELS.get(rol, rol)
 
-    usuario.is_active = True
-    usuario.is_staff = (rol == 'TECNICO')  # Técnico usa /admin/, Ingeniero usa su panel
-    usuario.save(update_fields=['is_active', 'is_staff'])
+    try:
+        perfil.rol = rol
+        perfil.estado_solicitud = 'APROBADO'
+        perfil.save(update_fields=['rol', 'estado_solicitud'])
 
-    _asignar_grupo(usuario, rol)
+        usuario.is_active = True
+        usuario.is_staff = (rol == 'TECNICO')  # Técnico usa /admin/, Ingeniero usa su panel
+        usuario.save(update_fields=['is_active', 'is_staff'])
+
+        _asignar_grupo(usuario, rol)
+    except Exception as e:
+        traceback.print_exc()
+        messages.error(request, f'Error al aprobar la solicitud: {e}')
+        return redirect('panel_admin:solicitudes_pendientes')
+
+    nombre = getattr(perfil, 'nombre_completo', '') or usuario.first_name or usuario.username
 
     cuerpo = f"""
-        <p>Hola <strong>{perfil.nombre_completo or usuario.first_name or usuario.username}</strong>,</p>
-        <p>¡Buenas noticias! Tu solicitud de registro fue <strong>aprobada</strong>. Ya puedes iniciar sesión en el sistema.</p>
+        <p>Hola <strong>{nombre}</strong>,</p>
+        <p>¡Buenas noticias! Tu solicitud de registro fue <strong>aprobada</strong>.
+        Ya puedes iniciar sesión en el sistema <strong>Austral Vibrations &amp; Technologies C.A.</strong>
+        con el usuario y la contraseña que registraste en el formulario.</p>
         <div style="background-color: #f8f9fa; border-left: 4px solid #4a7c9e; padding: 15px; margin: 20px 0; border-radius: 4px;">
             <ul style="list-style: none; padding: 0; margin: 0;">
                 <li style="padding: 5px 0;"><strong>Usuario:</strong> {usuario.username}</li>
-                <li style="padding: 5px 0;"><strong>Rol asignado:</strong> {perfil.get_rol_display()}</li>
+                <li style="padding: 5px 0;"><strong>Correo:</strong> {usuario.email}</li>
+                <li style="padding: 5px 0;"><strong>Rol asignado:</strong> {rol_label}</li>
             </ul>
         </div>
         <p>Ingresa desde: <a href="{request.build_absolute_uri('/login/')}">Iniciar sesión</a></p>
+        <p>¡Bienvenido a Austral Vibrations &amp; Technologies C.A.!</p>
     """
     _enviar_correo_estado(
         usuario,
-        "¡Tu cuenta ha sido activada! - Austral V&T ERP",
-        _plantilla_correo("¡Tu cuenta ha sido activada!", "#16a34a", cuerpo),
+        "Registro exitoso - Austral Vibrations & Technologies C.A.",
+        _plantilla_correo("¡Registro exitoso!", "#16a34a", cuerpo),
     )
 
     messages.success(
         request,
-        f'Usuario {usuario.username} aprobado como {perfil.get_rol_display()}.'
+        f'Usuario {usuario.username} aprobado como {rol_label}.'
     )
     return redirect('panel_admin:solicitudes_pendientes')
 
@@ -164,20 +185,28 @@ def usuario_rechazar(request, pk):
         messages.error(request, 'Este usuario no tiene una solicitud pendiente.')
         return redirect('panel_admin:solicitudes_pendientes')
 
-    perfil.estado_solicitud = 'RECHAZADO'
-    perfil.save(update_fields=['estado_solicitud'])
+    try:
+        perfil.estado_solicitud = 'RECHAZADO'
+        perfil.save(update_fields=['estado_solicitud'])
 
-    usuario.is_active = False
-    usuario.save(update_fields=['is_active'])
+        usuario.is_active = False
+        usuario.save(update_fields=['is_active'])
+    except Exception as e:
+        traceback.print_exc()
+        messages.error(request, f'Error al rechazar la solicitud: {e}')
+        return redirect('panel_admin:solicitudes_pendientes')
+
+    nombre = getattr(perfil, 'nombre_completo', '') or usuario.first_name or usuario.username
 
     cuerpo = f"""
-        <p>Hola <strong>{perfil.nombre_completo or usuario.first_name or usuario.username}</strong>,</p>
-        <p>Lamentamos informarte que tu solicitud de registro <strong>no fue aprobada</strong> por el administrador.</p>
+        <p>Hola <strong>{nombre}</strong>,</p>
+        <p>Lamentamos informarte que tu solicitud de registro <strong>no fue aprobada</strong>
+        por el administrador de Austral Vibrations &amp; Technologies C.A.</p>
         <p>Si crees que se trata de un error, contacta al administrador del sistema.</p>
     """
     _enviar_correo_estado(
         usuario,
-        "Solicitud de registro rechazada - Austral V&T ERP",
+        "Solicitud de registro rechazada - Austral Vibrations & Technologies C.A.",
         _plantilla_correo("Solicitud rechazada", "#dc2626", cuerpo),
     )
 
@@ -286,12 +315,12 @@ def usuario_toggle(request, pk):
 
             cuerpo = f"""
                 <p>Hola <strong>{perfil.nombre_completo or usuario.first_name or usuario.username}</strong>,</p>
-                <p>Te informamos que tu cuenta en el sistema ERP de Austral V&T ha sido <strong>desactivada</strong> por un administrador.</p>
+                <p>Te informamos que tu cuenta en el sistema ERP de Austral V&amp;T ha sido <strong>desactivada</strong> por un administrador.</p>
                 <p>Si tienes dudas o crees que se trata de un error, contacta al administrador del sistema.</p>
             """
             _enviar_correo_estado(
                 usuario,
-                "Tu cuenta ha sido desactivada - Austral V&T ERP",
+                "Tu cuenta ha sido desactivada - Austral Vibrations & Technologies C.A.",
                 _plantilla_correo("Cuenta desactivada", "#dc2626", cuerpo),
             )
         else:
@@ -300,11 +329,11 @@ def usuario_toggle(request, pk):
 
             cuerpo = f"""
                 <p>Hola <strong>{perfil.nombre_completo or usuario.first_name or usuario.username}</strong>,</p>
-                <p>Tu cuenta en el sistema ERP de Austral V&T ha sido <strong>reactivada</strong>. Ya puedes iniciar sesión con tus credenciales.</p>
+                <p>Tu cuenta en el sistema ERP de Austral V&amp;T ha sido <strong>reactivada</strong>. Ya puedes iniciar sesión con tus credenciales.</p>
             """
             _enviar_correo_estado(
                 usuario,
-                "Tu cuenta ha sido reactivada - Austral V&T ERP",
+                "Tu cuenta ha sido reactivada - Austral Vibrations & Technologies C.A.",
                 _plantilla_correo("Cuenta reactivada", "#16a34a", cuerpo),
             )
 
@@ -314,7 +343,7 @@ def usuario_toggle(request, pk):
 
 
 # ==========================================
-# LOGS Y BD (sin cambios)
+# LOGS Y BD
 # ==========================================
 @rol_requerido('ADMIN')
 def logs_acceso(request):
