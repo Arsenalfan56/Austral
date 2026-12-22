@@ -51,100 +51,61 @@ def dashboard_bi(request):
 
 
 # ==========================================
-# 2. REGISTRO DE USUARIO (ahora queda PENDIENTE)
+# 2. REGISTRO DE USUARIO (queda PENDIENTE)
 # ==========================================
 def registro_usuario(request):
     if request.method == 'POST':
         form = RegistroUsuarioForm(request.POST)
         if form.is_valid():
-            # 1) Usuario INACTIVO hasta que el admin apruebe
-            user = User.objects.create_user(
-                username=form.cleaned_data['username'],
-                email=form.cleaned_data['email'],
-                password=form.cleaned_data['password1'],
-                first_name=form.cleaned_data['nombre_completo'],
-                is_active=False,
-                is_staff=False,
-            )
+            cd = form.cleaned_data
+            username = cd.get('username', '').strip()
+            email = cd.get('email', '').strip()
+            password = cd.get('password1', '')
+            nombre = cd.get('nombre_completo', '') or username
+            telefono = cd.get('telefono', '')
 
-            # 2) Perfil en estado PENDIENTE
-            perfil, created = PerfilUsuario.objects.get_or_create(user=user)
-            perfil.telefono = form.cleaned_data['telefono']
-            perfil.nombre_completo = form.cleaned_data['nombre_completo']
-            perfil.rol = 'TECNICO'  # valor inicial; el admin lo ajustará al aprobar
-            perfil.estado_solicitud = 'PENDIENTE'
-            perfil.fecha_solicitud = timezone.now()
-            perfil.save()
+            # Validar duplicados antes de crear (evita IntegrityError -> 500)
+            if User.objects.filter(username__iexact=username).exists():
+                messages.error(request, 'Ese nombre de usuario ya existe. Elige otro.')
+                return render(request, 'logistica/registro.html', {'form': form})
 
-            # 3) Correo al solicitante: "pendiente de aprobación"
+            if email and User.objects.filter(email__iexact=email).exists():
+                messages.error(request, 'Ese correo electrónico ya está registrado.')
+                return render(request, 'logistica/registro.html', {'form': form})
+
             try:
-                asunto = "Solicitud de registro recibida - Austral V&T ERP"
-                mensaje_html = f"""
-                <html>
-                <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
-                    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-                        <h2 style="color: #4a7c9e; text-align: center; margin-top: 0;">
-                            Solicitud recibida
-                        </h2>
-                        <p>Hola <strong>{form.cleaned_data['nombre_completo']}</strong>,</p>
-                        <p>Tu solicitud de registro en el sistema ERP de Austral V&T ha sido recibida correctamente.</p>
-                        <p><strong>Tu cuenta está a la espera de ser aprobada por un administrador.</strong></p>
-                        <div style="background-color: #f8f9fa; border-left: 4px solid #4a7c9e; padding: 15px; margin: 20px 0; border-radius: 4px;">
-                            <h3 style="color: #4a7c9e; margin-top: 0;">Datos de tu solicitud</h3>
-                            <ul style="list-style: none; padding: 0;">
-                                <li style="padding: 5px 0;"><strong>Usuario:</strong> {form.cleaned_data['username']}</li>
-                                <li style="padding: 5px 0;"><strong>Correo:</strong> {form.cleaned_data['email']}</li>
-                                <li style="padding: 5px 0;"><strong>Teléfono:</strong> {form.cleaned_data['telefono']}</li>
-                            </ul>
-                        </div>
-                        <p>Te notificaremos por este medio cuando tu cuenta sea activada.</p>
-                        <hr style="border: none; border-top: 1px solid #eee; margin: 25px 0;">
-                        <p style="color: #888; font-size: 0.9em; text-align: center;">
-                            Este es un correo automático, por favor no responder.
-                        </p>
-                        <p style="color: #888; font-size: 0.8em; text-align: center; margin-bottom: 0;">
-                            <strong>Austral V&T ERP</strong> - Sistema de gestión
-                        </p>
-                    </div>
-                </body>
-                </html>
-                """
-                send_mail(
-                    asunto,
-                    strip_tags(mensaje_html),
-                    settings.DEFAULT_FROM_EMAIL,
-                    [form.cleaned_data['email']],
-                    html_message=mensaje_html,
-                    fail_silently=True,
+                # 1) Usuario INACTIVO hasta aprobación
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    password=password,
+                    first_name=nombre,
+                    is_active=False,
+                    is_staff=False,
                 )
-            except Exception as e:
-                print(f"⚠️ Error enviando correo al solicitante: {e}")
 
-            # 4) (Opcional) Notificar a los administradores
-            try:
-                admins_qs = User.objects.filter(
-                    Q(is_superuser=True) | Q(perfil__rol='ADMIN'),
-                    is_active=True,
-                ).exclude(email='').distinct()
-                emails_admins = list(admins_qs.values_list('email', flat=True))
-                if emails_admins:
-                    send_mail(
-                        "Nueva solicitud de registro pendiente",
-                        f"El usuario {user.username} ({user.email}) ha solicitado registro. "
-                        f"Revísalo en el panel: /panel-admin/solicitudes/",
-                        settings.DEFAULT_FROM_EMAIL,
-                        emails_admins,
-                        fail_silently=True,
-                    )
-            except Exception as e:
-                print(f"⚠️ Error notificando a administradores: {e}")
+                # 2) Perfil en estado PENDIENTE
+                perfil, _ = PerfilUsuario.objects.get_or_create(user=user)
+                perfil.telefono = telefono
+                perfil.nombre_completo = nombre
+                perfil.rol = 'TECNICO'
+                perfil.estado_solicitud = 'PENDIENTE'
+                perfil.fecha_solicitud = timezone.now()
+                perfil.save()
 
-            messages.success(
-                request,
-                "¡Solicitud registrada! Tu cuenta queda pendiente de aprobación. "
-                "Te avisaremos por correo cuando el administrador la revise."
-            )
-            return redirect('logistica:registro_exitoso')
+            except Exception as e:
+                print(f"⚠️ Error creando usuario en registro: {e}")
+                messages.error(request, f'No se pudo completar el registro: {e}')
+                return render(request, 'logistica/registro.html', {'form': form})
+
+            # NOTA: No se envía correo aquí para evitar que Render bloquee SMTP
+            # y devuelva 500/timeout al registrar.
+
+            return render(request, 'logistica/registro_exitoso.html', {
+                'nombre': nombre,
+                'username': username,
+                'correo': email,
+            })
     else:
         form = RegistroUsuarioForm()
 
@@ -153,125 +114,3 @@ def registro_usuario(request):
 
 def registro_exitoso(request):
     return render(request, 'logistica/registro_exitoso.html')
-
-
-# ==========================================
-# 3. VISTA AJAX PARA AUTOCOMPLETAR CLIENTE Y SERVICIO
-# ==========================================
-def obtener_cliente_por_equipo(request):
-    equipo_param = request.GET.get('equipo', None)
-    if not equipo_param:
-        return JsonResponse({'cliente': None, 'servicio': None, 'error': 'No se proporcionó un equipo'}, status=400)
-
-    partes = equipo_param.split('|')
-    equipo = partes[0] if len(partes) > 0 else None
-    cliente_esperado = partes[1] if len(partes) > 1 else None
-    codigo_esperado = partes[2] if len(partes) > 2 else None
-
-    qs_calibracion = RegistroCalibracion.objects.filter(equipo=equipo)
-    if cliente_esperado:
-        qs_calibracion = qs_calibracion.filter(cliente=cliente_esperado)
-    if codigo_esperado:
-        qs_calibracion = qs_calibracion.filter(codigo_orden=codigo_esperado)
-    registro = qs_calibracion.first()
-    if registro:
-        return JsonResponse({
-            'cliente': registro.cliente,
-            'servicio': 'calibracion',
-            'codigo_orden': registro.codigo_orden,
-            'origen': 'calibracion'
-        })
-
-    qs_vibracion = OrdenVibracion.objects.filter(equipo=equipo)
-    if cliente_esperado:
-        qs_vibracion = qs_vibracion.filter(cliente=cliente_esperado)
-    if codigo_esperado:
-        qs_vibracion = qs_vibracion.filter(codigo_orden=codigo_esperado)
-    orden = qs_vibracion.first()
-    if orden:
-        return JsonResponse({
-            'cliente': orden.cliente,
-            'servicio': 'vibracion',
-            'codigo_orden': orden.codigo_orden,
-            'origen': 'vibracion'
-        })
-
-    registro = RegistroCalibracion.objects.filter(equipo=equipo).first()
-    if registro:
-        return JsonResponse({
-            'cliente': registro.cliente,
-            'servicio': 'calibracion',
-            'codigo_orden': registro.codigo_orden,
-            'origen': 'calibracion'
-        })
-
-    orden = OrdenVibracion.objects.filter(equipo=equipo).first()
-    if orden:
-        return JsonResponse({
-            'cliente': orden.cliente,
-            'servicio': 'vibracion',
-            'codigo_orden': orden.codigo_orden,
-            'origen': 'vibracion'
-        })
-
-    return JsonResponse({'cliente': None, 'servicio': None, 'error': 'No se encontró cliente para este equipo'}, status=404)
-
-
-# ==========================================
-# 4. VISTA AJAX PARA VERIFICAR DIAGNÓSTICO
-# ==========================================
-def obtener_diagnostico(request):
-    equipo_param = request.GET.get('equipo', None)
-    if not equipo_param:
-        return JsonResponse({'tiene_diagnostico': False, 'error': 'No se proporcionó un equipo'}, status=400)
-
-    partes = equipo_param.split('|')
-    equipo_codigo = partes[0] if len(partes) > 0 else None
-    cliente = partes[1] if len(partes) > 1 else None
-    codigo_orden = partes[2] if len(partes) > 2 else None
-
-    mapa_equipos = {}
-    mapa_equipos.update(dict(RegistroCalibracion.OPCIONES_EQUIPO_CALIBRACION))
-    mapa_equipos.update(dict(OrdenVibracion.OPCIONES_EQUIPO_VIBRACION))
-    equipo_nombre = mapa_equipos.get(equipo_codigo, equipo_codigo)
-
-    qs = DiagnosticoPredictivo.objects.filter(
-        Q(equipo=equipo_codigo) | Q(equipo=equipo_nombre),
-        fecha_fin__isnull=False
-    )
-
-    if cliente:
-        qs = qs.filter(cliente=cliente)
-
-    if codigo_orden:
-        qs = qs.filter(codigo_orden=codigo_orden)
-
-    ultimo_diagnostico = qs.order_by('-fecha_fin').first()
-
-    if not ultimo_diagnostico:
-        qs_fallback = DiagnosticoPredictivo.objects.filter(
-            Q(equipo=equipo_codigo) | Q(equipo=equipo_nombre),
-            fecha_fin__isnull=False
-        )
-        if cliente:
-            qs_fallback = qs_fallback.filter(cliente=cliente)
-        ultimo_diagnostico = qs_fallback.order_by('-fecha_fin').first()
-
-    if ultimo_diagnostico and ultimo_diagnostico.fecha_fin:
-        fecha_local = timezone.localtime(ultimo_diagnostico.fecha_fin)
-
-        return JsonResponse({
-            'tiene_diagnostico': True,
-            'fecha_fin': fecha_local.strftime('%Y-%m-%dT%H:%M'),
-            'debug_equipo_encontrado': ultimo_diagnostico.equipo,
-        })
-    else:
-        return JsonResponse({
-            'tiene_diagnostico': False,
-            'debug_buscado': {
-                'equipo_codigo': equipo_codigo,
-                'equipo_nombre': equipo_nombre,
-                'cliente': cliente,
-                'codigo_orden': codigo_orden,
-            }
-        })
