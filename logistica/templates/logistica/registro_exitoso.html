@@ -47,7 +47,7 @@
 </head>
 <body>
     <div class="card">
-        <h1 id="titulo-registro">¡Registro enviado!</h1>
+        <h1>¡Registro enviado!</h1>
         {% if nombre %}
             <p>Hola <strong>{{ nombre }}</strong>, tu solicitud fue recibida correctamente.</p>
         {% else %}
@@ -65,14 +65,21 @@
         <a id="btn-accion" href="{% url 'login' %}" class="btn">Volver al menú principal</a>
     </div>
 
-    {% if correo %}
     <script>
     (function () {
-        const correo = "{{ correo|escapejs }}";
+        const username = "{{ username|default:''|escapejs }}";
+        const correo = "{{ correo|default:''|escapejs }}";
+
+        if (!username && !correo) return;
+
+        const url = "/logistica/api/estado-solicitud/?username="
+            + encodeURIComponent(username)
+            + "&correo="
+            + encodeURIComponent(correo);
 
         const intervalo = setInterval(async () => {
             try {
-                const res = await fetch("/logistica/api/estado-solicitud/?correo=" + encodeURIComponent(correo));
+                const res = await fetch(url);
                 if (!res.ok) return;
                 const data = await res.json();
 
@@ -87,6 +94,11 @@
                         box.innerHTML = "<strong>¡Su solicitud ha sido aprobada!</strong> Ya puede iniciar sesión con su cuenta en el login.";
                     }
 
+                    const textoCorreo = document.getElementById("texto-correo");
+                    if (textoCorreo) {
+                        textoCorreo.style.display = "none";
+                    }
+
                     const btn = document.getElementById("btn-accion");
                     if (btn) {
                         btn.textContent = "Ir al Login";
@@ -94,6 +106,7 @@
                     }
                 } else if (data.estado === "rechazado") {
                     clearInterval(intervalo);
+
                     const box = document.getElementById("estado-solicitud");
                     if (box) {
                         box.style.background = "#fee2e2";
@@ -108,6 +121,5 @@
         }, 2000);
     })();
     </script>
-    {% endif %}
 </body>
 </html>
