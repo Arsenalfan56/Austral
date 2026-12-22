@@ -9,7 +9,7 @@ from django.contrib import messages
 from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.core.mail import send_mail
-from django.db.models import Q
+from django.db.models import Q, Case, When, Value, IntegerField
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
@@ -98,13 +98,16 @@ def dashboard_admin(request):
 
 
 # ==========================================
-# SOLICITUDES PENDIENTES
+# SOLICITUDES PENDIENTES / HISTORIAL
 # ==========================================
 @rol_requerido('ADMIN')
 def solicitudes_pendientes(request):
+    # Mostramos pendientes primero (orden=0) y luego aprobadas/rechazadas recientes (orden=1)
+    # Excluimos superusuarios y ADMIN para no llenar la tabla con cuentas administrativas.
     solicitudes = (
         User.objects
         .filter(perfil__estado_solicitud__in=['PENDIENTE', 'APROBADO', 'RECHAZADO'])
+        .exclude(Q(is_superuser=True) | Q(perfil__rol='ADMIN'))
         .select_related('perfil')
         .annotate(
             orden=Case(
@@ -113,7 +116,7 @@ def solicitudes_pendientes(request):
                 output_field=IntegerField(),
             )
         )
-        .order_by('orden', '-perfil__fecha_solicitud')[:100]
+        .order_by('orden', '-perfil__fecha_solicitud')[:60]
     )
     return render(request, 'panel_admin/solicitudes_pendientes.html', {
         'solicitudes': solicitudes,
@@ -175,10 +178,7 @@ def usuario_aprobar(request, pk):
         _plantilla_correo("¡Registro exitoso!", "#16a34a", cuerpo),
     )
 
-    messages.success(
-        request,
-        f'Usuario {usuario.username} aprobado como {rol_label}.'
-    )
+    messages.success(request, f'Usuario {usuario.username} aprobado como {rol_label}.')
     return redirect('panel_admin:solicitudes_pendientes')
 
 
@@ -273,7 +273,6 @@ def usuario_editar(request, pk):
     if request.method == 'POST' and form.is_valid():
         perfil = getattr(usuario, 'perfil', None)
 
-        # Proteger solicitudes pendientes: no se pueden activar desde aquí
         if perfil and perfil.estado_solicitud == 'PENDIENTE' and form.cleaned_data.get('is_active'):
             messages.error(
                 request,
@@ -304,7 +303,6 @@ def usuario_toggle(request, pk):
 
     perfil = getattr(usuario, 'perfil', None)
 
-    # No permitir activar/desactivar desde aquí una solicitud PENDIENTE
     if perfil and perfil.estado_solicitud == 'PENDIENTE':
         messages.error(
             request,
