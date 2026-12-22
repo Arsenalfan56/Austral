@@ -104,9 +104,16 @@ def dashboard_admin(request):
 def solicitudes_pendientes(request):
     solicitudes = (
         User.objects
-        .filter(perfil__estado_solicitud='PENDIENTE')
+        .filter(perfil__estado_solicitud__in=['PENDIENTE', 'APROBADO', 'RECHAZADO'])
         .select_related('perfil')
-        .order_by('perfil__fecha_solicitud')
+        .annotate(
+            orden=Case(
+                When(perfil__estado_solicitud='PENDIENTE', then=Value(0)),
+                default=Value(1),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by('orden', '-perfil__fecha_solicitud')[:100]
     )
     return render(request, 'panel_admin/solicitudes_pendientes.html', {
         'solicitudes': solicitudes,
