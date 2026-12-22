@@ -2,73 +2,606 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Solicitud enviada - Austral Vibrations &amp; Technologies C.A.</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estado de solicitud - Austral Vibrations &amp; Technologies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-1: #0f172a;
+            --bg-2: #1e293b;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #f59e0b;
+            --accent-soft: #fffbeb;
+            --accent-border: #fde68a;
+            --accent-text: #92400e;
+            --accent-glow: rgba(245, 158, 11, 0.25);
+        }
+
+        * { box-sizing: border-box; }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: var(--text-main);
+            background:
+                radial-gradient(900px 500px at 10% 10%, rgba(56, 189, 248, 0.18), transparent 60%),
+                radial-gradient(800px 500px at 90% 20%, rgba(168, 85, 247, 0.16), transparent 60%),
+                radial-gradient(900px 600px at 50% 100%, rgba(16, 185, 129, 0.14), transparent 60%),
+                linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f0fdf4 100%);
+            overflow-x: hidden;
+            position: relative;
         }
+
+        /* Orbes animados de fondo */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatOrb 12s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 280px; height: 280px; background: #38bdf8; top: -60px; left: -60px; }
+        .orb-2 { width: 260px; height: 260px; background: #a855f7; bottom: -70px; right: -50px; animation-delay: -4s; }
+        .orb-3 { width: 220px; height: 220px; background: #34d399; top: 45%; right: 15%; animation-delay: -8s; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -25px) scale(1.12); }
+        }
+
         .card {
-            background: #fff;
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            max-width: 540px;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 560px;
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 28px;
+            padding: 40px 36px 34px;
+            box-shadow:
+                0 24px 60px -12px rgba(15, 23, 42, 0.16),
+                0 8px 20px -6px rgba(15, 23, 42, 0.08);
             text-align: center;
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
         }
-        h1 { color: #16a34a; margin-top: 0; }
-        p { color: #555; line-height: 1.6; }
-        .highlight {
-            background: #fef9c3;
-            border-left: 4px solid #eab308;
-            padding: 14px;
-            border-radius: 6px;
-            margin: 20px 0;
-            color: #854d0e;
-            font-weight: bold;
+
+        /* Barra superior de color según estado */
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            transition: background 0.4s ease;
         }
-        .btn {
-            display: inline-block;
-            padding: 12px 28px;
-            background: #4a7c9e;
+
+        /* Variables por estado */
+        .card[data-state="pendiente"] {
+            --accent: #f59e0b;
+            --accent-soft: #fffbeb;
+            --accent-border: #fde68a;
+            --accent-text: #92400e;
+            --accent-glow: rgba(245, 158, 11, 0.25);
+        }
+        .card[data-state="aprobado"] {
+            --accent: #10b981;
+            --accent-soft: #ecfdf5;
+            --accent-border: #a7f3d0;
+            --accent-text: #065f46;
+            --accent-glow: rgba(16, 185, 129, 0.3);
+        }
+        .card[data-state="rechazado"] {
+            --accent: #ef4444;
+            --accent-soft: #fef2f2;
+            --accent-border: #fecaca;
+            --accent-text: #991b1b;
+            --accent-glow: rgba(239, 68, 68, 0.25);
+        }
+        .card[data-state="desactivado"] {
+            --accent: #475569;
+            --accent-soft: #f1f5f9;
+            --accent-border: #cbd5e1;
+            --accent-text: #334155;
+            --accent-glow: rgba(71, 85, 105, 0.22);
+        }
+
+        /* Icono principal animado */
+        .icon-wrap {
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 22px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            color: var(--accent);
+            box-shadow: 0 10px 25px -5px var(--accent-glow);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .icon-wrap svg {
+            width: 40px;
+            height: 40px;
+            display: none;
+            stroke-width: 2.2;
+        }
+
+        .card[data-state="pendiente"] .icon-pendiente,
+        .card[data-state="aprobado"] .icon-aprobado,
+        .card[data-state="rechazado"] .icon-rechazado,
+        .card[data-state="desactivado"] .icon-desactivado {
+            display: block;
+            animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .card[data-state="pendiente"] .icon-wrap::after {
+            content: "";
+            position: absolute;
+            inset: -6px;
+            border-radius: 28px;
+            border: 2px solid var(--accent);
+            opacity: 0.45;
+            animation: pulseRing 2s ease-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.55; }
+            100% { transform: scale(1.18); opacity: 0; }
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            margin: 0 0 24px;
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.55;
+        }
+
+        .subtitle strong { color: var(--text-main); }
+
+        /* Caja de estado principal */
+        .status-box {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            border-left: 4px solid var(--accent);
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 26px;
+            text-align: left;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            transition: all 0.4s ease;
+        }
+
+        .status-box .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-top: 5px;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        .card[data-state="pendiente"] .status-box .status-dot {
+            animation: blinkDot 1.4s ease-in-out infinite;
+        }
+
+        @keyframes blinkDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .status-title {
+            font-weight: 700;
+            font-size: 14.5px;
+            color: var(--accent-text);
+            margin: 0 0 3px;
+        }
+
+        .status-desc {
+            font-size: 13.5px;
+            color: var(--accent-text);
+            opacity: 0.9;
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        /* Pasos / Progreso */
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+
+        .step {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #94a3b8;
+            transition: all 0.35s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .step .step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            transition: all 0.35s ease;
+        }
+
+        /* Paso 1 siempre completado */
+        .step-1 {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #1d4ed8;
+        }
+        .step-1 .step-num {
+            background: #2563eb;
             color: #fff;
-            text-decoration: none;
-            border-radius: 6px;
-            margin-top: 20px;
-            font-weight: bold;
         }
-        .btn:hover { background: #3a5f7c; }
+
+        /* Paso 2 y 3 según estado */
+        .card[data-state="pendiente"] .step-2 {
+            background: #fffbeb;
+            border-color: #fde68a;
+            color: #b45309;
+        }
+        .card[data-state="pendiente"] .step-2 .step-num {
+            background: #f59e0b;
+            color: #fff;
+        }
+
+        .card[data-state="aprobado"] .step-2,
+        .card[data-state="aprobado"] .step-3 {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #047857;
+        }
+        .card[data-state="aprobado"] .step-2 .step-num,
+        .card[data-state="aprobado"] .step-3 .step-num {
+            background: #10b981;
+            color: #fff;
+        }
+
+        .card[data-state="rechazado"] .step-2 {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+        .card[data-state="rechazado"] .step-2 .step-num {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .card[data-state="desactivado"] .step-2,
+        .card[data-state="desactivado"] .step-3 {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #475569;
+        }
+        .card[data-state="desactivado"] .step-2 .step-num,
+        .card[data-state="desactivado"] .step-3 .step-num {
+            background: #64748b;
+            color: #fff;
+        }
+
+        /* Botón principal */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            color: #fff;
+            background: linear-gradient(135deg, #334155, #1e293b);
+            box-shadow: 0 10px 20px -6px rgba(30, 41, 59, 0.35);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px -6px rgba(30, 41, 59, 0.45);
+        }
+
+        .card[data-state="aprobado"] .btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 10px 22px -6px rgba(16, 185, 129, 0.5);
+        }
+
+        .card[data-state="rechazado"] .btn {
+            background: linear-gradient(135deg, #64748b, #475569);
+        }
+
+        .card[data-state="desactivado"] .btn {
+            background: linear-gradient(135deg, #64748b, #334155);
+        }
+
+        /* Indicador en vivo */
+        .live-bar {
+            margin-top: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #64748b;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 7px 14px;
+            border-radius: 999px;
+            transition: all 0.3s ease;
+        }
+
+        .live-bar .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+            animation: blinkDot 1.4s infinite;
+        }
+
+        .live-bar.resolved .live-dot {
+            animation: none;
+            background: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        /* Confeti ligero al aprobar */
+        .confetti-piece {
+            position: fixed;
+            width: 9px;
+            height: 9px;
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall 1.6s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) rotate(540deg); opacity: 0; }
+        }
+
+        @media (max-width: 480px) {
+            .card { padding: 30px 22px 26px; border-radius: 22px; }
+            h1 { font-size: 22px; }
+            .steps { gap: 6px; }
+            .step { font-size: 11px; padding: 10px 4px; }
+        }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h1>¡Registro enviado!</h1>
-        {% if nombre %}
-            <p>Hola <strong>{{ nombre }}</strong>, tu solicitud fue recibida correctamente.</p>
-        {% else %}
-            <p>Tu solicitud fue recibida correctamente.</p>
-        {% endif %}
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
 
-        <div id="estado-solicitud" class="highlight">
-            Tu cuenta está a la espera de la aprobación del administrador.
+    <div class="card" id="status-card" data-state="pendiente">
+        <!-- Iconos por estado -->
+        <div class="icon-wrap">
+            <!-- Pendiente: reloj -->
+            <svg class="icon-pendiente" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+
+            <!-- Aprobado: check -->
+            <svg class="icon-aprobado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+
+            <!-- Rechazado: X -->
+            <svg class="icon-rechazado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+
+            <!-- Desactivado: candado/ban -->
+            <svg class="icon-desactivado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="5.7" y1="5.7" x2="18.3" y2="18.3"></line>
+            </svg>
         </div>
 
-        {% if correo %}
-            <p id="texto-correo">Te notificaremos a <strong>{{ correo }}</strong> cuando sea revisada.</p>
-        {% endif %}
+        <h1 id="main-title">¡Registro enviado!</h1>
 
-        <a id="btn-accion" href="{% url 'login' %}" class="btn">Volver al menú principal</a>
+        <p class="subtitle" id="subtitle-text">
+            {% if nombre %}
+                Hola <strong>{{ nombre }}</strong>, tu solicitud fue recibida correctamente.
+            {% elif username %}
+                Hola <strong>{{ username }}</strong>, tu solicitud fue recibida correctamente.
+            {% else %}
+                Tu solicitud fue recibida correctamente.
+            {% endif %}
+        </p>
+
+        <!-- Caja de estado dinámica -->
+        <div class="status-box" id="estado-solicitud">
+            <span class="status-dot"></span>
+            <div>
+                <p class="status-title" id="status-title">Solicitud en revisión</p>
+                <p class="status-desc" id="status-desc">Tu cuenta está a la espera de la aprobación del administrador. Esta pantalla se actualizará automáticamente.</p>
+            </div>
+        </div>
+
+        <!-- Pasos -->
+        <div class="steps">
+            <div class="step step-1">
+                <span class="step-num" id="step1-num">✓</span>
+                <span>Registro enviado</span>
+            </div>
+            <div class="step step-2">
+                <span class="step-num" id="step2-num">2</span>
+                <span id="step2-label">En revisión</span>
+            </div>
+            <div class="step step-3">
+                <span class="step-num" id="step3-num">3</span>
+                <span id="step3-label">Acceso activo</span>
+            </div>
+        </div>
+
+        <a id="btn-accion" href="{% url 'login' %}" class="btn">
+            Volver al menú principal
+        </a>
+
+        <div class="live-bar" id="live-bar">
+            <span class="live-dot"></span>
+            <span id="live-text">Comprobando estado en tiempo real…</span>
+        </div>
     </div>
 
     <script>
     (function () {
         const username = "{{ username|default:''|escapejs }}";
         const correo = "{{ correo|default:''|escapejs }}";
+        const loginUrl = "{% url 'login' %}";
+
+        const card = document.getElementById('status-card');
+        const mainTitle = document.getElementById('main-title');
+        const subtitleText = document.getElementById('subtitle-text');
+        const statusTitle = document.getElementById('status-title');
+        const statusDesc = document.getElementById('status-desc');
+        const btnAccion = document.getElementById('btn-accion');
+        const liveBar = document.getElementById('live-bar');
+        const liveText = document.getElementById('live-text');
+        const step2Num = document.getElementById('step2-num');
+        const step2Label = document.getElementById('step2-label');
+        const step3Num = document.getElementById('step3-num');
+        const step3Label = document.getElementById('step3-label');
+
+        function lanzarConfeti() {
+            const colores = ['#10b981', '#34d399', '#3b82f6', '#f59e0b', '#a855f7'];
+            const rect = card.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + 90;
+
+            for (let i = 0; i < 28; i++) {
+                const piece = document.createElement('span');
+                piece.className = 'confetti-piece';
+                piece.style.left = cx + 'px';
+                piece.style.top = cy + 'px';
+                piece.style.background = colores[i % colores.length];
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 90 + Math.random() * 180;
+                piece.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                piece.style.setProperty('--ty', Math.sin(angle) * dist - 40 + 'px');
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 1700);
+            }
+        }
+
+        function aplicarEstado(estado) {
+            card.setAttribute('data-state', estado);
+
+            if (estado === 'aprobado') {
+                mainTitle.textContent = '¡Cuenta aprobada!';
+                subtitleText.innerHTML = 'Tu solicitud ha sido revisada y aprobada correctamente.';
+                statusTitle.textContent = '¡Su solicitud ha sido aprobada!';
+                statusDesc.textContent = 'Ya puede iniciar sesión con su cuenta en el login.';
+                step2Num.textContent = '✓';
+                step2Label.textContent = 'Aprobada';
+                step3Num.textContent = '✓';
+                step3Label.textContent = 'Acceso activo';
+                btnAccion.innerHTML = 'Iniciar sesión ahora <span>→</span>';
+                btnAccion.href = loginUrl;
+                liveText.textContent = 'Estado actualizado';
+                liveBar.classList.add('resolved');
+                lanzarConfeti();
+            } else if (estado === 'rechazado') {
+                mainTitle.textContent = 'Solicitud rechazada';
+                subtitleText.innerHTML = 'Tu solicitud de registro no fue aprobada por el administrador.';
+                statusTitle.textContent = 'Solicitud rechazada';
+                statusDesc.textContent = 'Si consideras que esto es un error, comunícate con el administrador para más información.';
+                step2Num.textContent = '✕';
+                step2Label.textContent = 'Rechazada';
+                step3Num.textContent = '—';
+                step3Label.textContent = 'Sin acceso';
+                btnAccion.textContent = 'Volver al inicio';
+                btnAccion.href = loginUrl;
+                liveText.textContent = 'Estado actualizado';
+                liveBar.classList.add('resolved');
+            } else if (estado === 'desactivado') {
+                mainTitle.textContent = 'Cuenta desactivada';
+                subtitleText.innerHTML = 'El acceso de tu cuenta ha sido desactivado por un administrador.';
+                statusTitle.textContent = 'Cuenta desactivada';
+                statusDesc.textContent = 'Tu cuenta no está activa en este momento. Contacta con el administrador si necesitas reactivarla.';
+                step2Num.textContent = '!';
+                step2Label.textContent = 'Inactiva';
+                step3Num.textContent = '—';
+                step3Label.textContent = 'Acceso bloqueado';
+                btnAccion.textContent = 'Volver al inicio';
+                btnAccion.href = loginUrl;
+                liveText.textContent = 'Estado actualizado';
+                liveBar.classList.add('resolved');
+            } else {
+                mainTitle.textContent = '¡Registro enviado!';
+                statusTitle.textContent = 'Solicitud en revisión';
+                statusDesc.textContent = 'Tu cuenta está a la espera de la aprobación del administrador. Esta pantalla se actualizará automáticamente.';
+                step2Num.textContent = '2';
+                step2Label.textContent = 'En revisión';
+                step3Num.textContent = '3';
+                step3Label.textContent = 'Acceso activo';
+                btnAccion.textContent = 'Volver al menú principal';
+                btnAccion.href = loginUrl;
+                liveText.textContent = 'Comprobando estado en tiempo real…';
+                liveBar.classList.remove('resolved');
+            }
+        }
 
         if (!username && !correo) return;
 
@@ -79,44 +612,22 @@
 
         const intervalo = setInterval(async () => {
             try {
-                const res = await fetch(url);
+                const res = await fetch(url, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
 
-                if (data.estado === "aprobado") {
+                if (data.estado === 'aprobado') {
                     clearInterval(intervalo);
-
-                    const box = document.getElementById("estado-solicitud");
-                    if (box) {
-                        box.style.background = "#dcfce7";
-                        box.style.color = "#166534";
-                        box.style.borderLeft = "4px solid #16a34a";
-                        box.innerHTML = "<strong>¡Su solicitud ha sido aprobada!</strong> Ya puede iniciar sesión con su cuenta en el login.";
-                    }
-
-                    const textoCorreo = document.getElementById("texto-correo");
-                    if (textoCorreo) {
-                        textoCorreo.style.display = "none";
-                    }
-
-                    const btn = document.getElementById("btn-accion");
-                    if (btn) {
-                        btn.textContent = "Ir al Login";
-                        btn.href = "{% url 'login' %}";
-                    }
-                } else if (data.estado === "rechazado") {
+                    aplicarEstado('aprobado');
+                } else if (data.estado === 'rechazado') {
                     clearInterval(intervalo);
-
-                    const box = document.getElementById("estado-solicitud");
-                    if (box) {
-                        box.style.background = "#fee2e2";
-                        box.style.color = "#991b1b";
-                        box.style.borderLeft = "4px solid #ef4444";
-                        box.innerHTML = "<strong>Su solicitud fue rechazada.</strong>";
-                    }
+                    aplicarEstado('rechazado');
+                } else if (data.estado === 'desactivado') {
+                    clearInterval(intervalo);
+                    aplicarEstado('desactivado');
                 }
             } catch (e) {
-                console.error("Error consultando estado:", e);
+                console.error('Error consultando estado:', e);
             }
         }, 2000);
     })();
