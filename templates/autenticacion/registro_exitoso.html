@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro enviado - Austral Vibrations &amp; Technologies C.A.</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-width: 520px;
+            text-align: center;
+        }
+        h1 { color: #16a34a; margin-top: 0; }
+        p { color: #555; line-height: 1.6; }
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background: #4a7c9e;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 24px;
+            font-weight: bold;
+        }
+        .btn:hover { background: #3a5f7c; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>¡Registro enviado!</h1>
+        <p>Tu solicitud de registro fue recibida correctamente.</p>
+        <p><strong>Tu cuenta está a la espera de la aprobación del administrador.</strong></p>
+        <p>Recibirás un correo electrónico a <strong>{{ correo }}</strong> cuando tu solicitud sea revisada.</p>
+        <a href="{% url 'login' %}" class="btn">Volver al inicio de sesión</a>
+    </div>
+</body>
+</html>
