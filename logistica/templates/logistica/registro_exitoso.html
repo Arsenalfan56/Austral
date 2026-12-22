@@ -18,11 +18,20 @@
             padding: 40px;
             border-radius: 10px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            max-width: 520px;
+            max-width: 540px;
             text-align: center;
         }
         h1 { color: #16a34a; margin-top: 0; }
         p { color: #555; line-height: 1.6; }
+        .highlight {
+            background: #fef9c3;
+            border-left: 4px solid #eab308;
+            padding: 14px;
+            border-radius: 6px;
+            margin: 20px 0;
+            color: #854d0e;
+            font-weight: bold;
+        }
         .btn {
             display: inline-block;
             padding: 12px 28px;
@@ -30,7 +39,7 @@
             color: #fff;
             text-decoration: none;
             border-radius: 6px;
-            margin-top: 24px;
+            margin-top: 20px;
             font-weight: bold;
         }
         .btn:hover { background: #3a5f7c; }
@@ -39,10 +48,21 @@
 <body>
     <div class="card">
         <h1>¡Registro enviado!</h1>
-        <p>Tu solicitud de registro fue recibida correctamente.</p>
-        <p><strong>Tu cuenta está a la espera de la aprobación del administrador.</strong></p>
-        <p>Recibirás un correo electrónico cuando tu solicitud sea revisada.</p>
-        <a href="{% url 'login' %}" class="btn">Volver al inicio de sesión</a>
+        {% if nombre %}
+            <p>Hola <strong>{{ nombre }}</strong>, tu solicitud fue recibida correctamente.</p>
+        {% else %}
+            <p>Tu solicitud fue recibida correctamente.</p>
+        {% endif %}
+
+        <div class="highlight">
+            Tu cuenta está a la espera de la aprobación del administrador.
+        </div>
+
+        {% if correo %}
+            <p>Te notificaremos a <strong>{{ correo }}</strong> cuando sea revisada.</p>
+        {% endif %}
+
+        <a href="{% url 'login' %}" class="btn">Volver al menú principal</a>
     </div>
 </body>
 </html>
