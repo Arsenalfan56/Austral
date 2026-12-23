@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.db.models import Avg, Max
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 
 from logistica.models import (
     RegistroInforme,
@@ -17,6 +18,9 @@ from logistica.forms import (
 from .decorators import rol_requerido
 
 
+# ==========================================================
+# DASHBOARD PRINCIPAL
+# ==========================================================
 @rol_requerido('ADMIN', 'INGENIERO')
 def dashboard_ingeniero(request):
     total_calibraciones = RegistroCalibracion.objects.count()
@@ -30,6 +34,47 @@ def dashboard_ingeniero(request):
     total_diagnosticos = DiagnosticoPredictivo.objects.count()
     total_informes = RegistroInforme.objects.count()
 
+    # ----------------------------------------------------------
+    # Acciones recientes: últimos 2 registros de cada módulo
+    # ----------------------------------------------------------
+    acciones = []
+
+    for obj in RegistroCalibracion.objects.order_by('-id')[:2]:
+        acciones.append({
+            'id': obj.id,
+            'titulo': f'Calibración: {obj}',
+            'icono': 'fa-sliders',
+            'detalle': 'Calibración',
+            'url': reverse('panel_ingeniero:calibracion_editar', args=[obj.pk]),
+        })
+
+    for obj in OrdenVibracion.objects.order_by('-id')[:2]:
+        acciones.append({
+            'id': obj.id,
+            'titulo': f'Orden de vibración: {obj}',
+            'icono': 'fa-wave-square',
+            'detalle': 'Vibración',
+            'url': reverse('panel_ingeniero:orden_editar', args=[obj.pk]),
+        })
+
+    for obj in DiagnosticoPredictivo.objects.order_by('-id')[:2]:
+        acciones.append({
+            'id': obj.id,
+            'titulo': f'Diagnóstico: {obj}',
+            'icono': 'fa-chart-line',
+            'detalle': 'Diagnóstico',
+            'url': reverse('panel_ingeniero:diagnostico_editar', args=[obj.pk]),
+        })
+
+    for obj in RegistroInforme.objects.order_by('-id')[:2]:
+        acciones.append({
+            'id': obj.id,
+            'titulo': f'Informe: {obj}',
+            'icono': 'fa-file-lines',
+            'detalle': 'Informe',
+            'url': reverse('panel_ingeniero:informe_editar', args=[obj.pk]),
+        })
+
     return render(request, 'panel_ingeniero/dashboard.html', {
         'total_calibraciones': total_calibraciones,
         'calibraciones_efectivas': calibraciones_efectivas,
@@ -39,6 +84,7 @@ def dashboard_ingeniero(request):
         'pct_vibracion': pct_vibracion,
         'total_diagnosticos': total_diagnosticos,
         'total_informes': total_informes,
+        'acciones_recientes': acciones,
     })
 
 
@@ -203,9 +249,35 @@ def informe_form(request, pk=None):
 # ==========================================================
 @rol_requerido('ADMIN', 'INGENIERO')
 def reportes_bi(request):
+    # === RECONSTRUIDO ===
+    # Ajusta estos nombres de contexto si tu plantilla bi.html usa otros.
+    total_calibraciones = RegistroCalibracion.objects.count()
+    calibraciones_efectivas = RegistroCalibracion.objects.filter(es_efectiva=True).count()
+    pct_calibraciones = round((calibraciones_efectivas / total_calibraciones) * 100, 1) if total_calibraciones else 0
+
+    total_ordenes_vibracion = OrdenVibracion.objects.count()
+    ordenes_efectivas = OrdenVibracion.objects.filter(es_efectiva=True).count()
+    pct_vibracion = round((ordenes_efectivas / total_ordenes_vibracion) * 100, 1) if total_ordenes_vibracion else 0
+
+    total_diagnosticos = DiagnosticoPredictivo.objects.count()
+    avg_min = round(DiagnosticoPredictivo.objects.aggregate(avg=Avg('tiempo_total_minutos'))['avg'] or 0, 1)
+    max_min = DiagnosticoPredictivo.objects.aggregate(m=Max('tiempo_total_minutos'))['m'] or 0
+
+    total_informes = RegistroInforme.objects.count()
+    avg_horas = round(RegistroInforme.objects.aggregate(avg=Avg('tiempo_generacion_horas'))['avg'] or 0, 2)
+    max_horas = RegistroInforme.objects.aggregate(m=Max('tiempo_generacion_horas'))['m'] or 0
+
     return render(request, 'panel_ingeniero/bi.html', {
-        'total_calibraciones': RegistroCalibracion.objects.count(),
-        'total_ordenes_vibracion': OrdenVibracion.objects.count(),
-        'total_diagnosticos': DiagnosticoPredictivo.objects.count(),
-        'total_informes': RegistroInforme.objects.count(),
+        'total_calibraciones': total_calibraciones,
+        'calibraciones_efectivas': calibraciones_efectivas,
+        'pct_calibraciones': pct_calibraciones,
+        'total_ordenes_vibracion': total_ordenes_vibracion,
+        'ordenes_efectivas': ordenes_efectivas,
+        'pct_vibracion': pct_vibracion,
+        'total_diagnosticos': total_diagnosticos,
+        'avg_min': avg_min,
+        'max_min': max_min,
+        'total_informes': total_informes,
+        'avg_horas': avg_horas,
+        'max_horas': max_horas,
     })
