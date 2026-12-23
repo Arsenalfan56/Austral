@@ -4,7 +4,7 @@
 
 {% block extra_css %}
 <style>
-    /* HERO */
+    /* ================= HERO ================= */
     .hero {
         background: linear-gradient(135deg, #0f766e 0%, #1e40af 100%);
         color: #fff;
@@ -16,7 +16,7 @@
         justify-content: space-between;
         gap: 20px;
         box-shadow: var(--shadow);
-        margin-bottom: 26px;
+        margin-bottom: 24px;
         position: relative;
         overflow: hidden;
     }
@@ -26,41 +26,131 @@
         font-weight: 900;
         position: absolute;
         right: 20px;
-        bottom: -20px;
-        font-size: 120px;
+        bottom: -22px;
+        font-size: 125px;
         opacity: 0.08;
         pointer-events: none;
     }
     .hero h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
-    .hero p { font-size: 14px; opacity: 0.92; max-width: 650px; line-height: 1.5; margin: 0; }
+    .hero p { font-size: 14px; opacity: 0.92; max-width: 660px; line-height: 1.5; margin: 0; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .hero-badge {
         background: rgba(255,255,255,0.16);
         border: 1px solid rgba(255,255,255,0.3);
-        padding: 8px 16px;
+        padding: 8px 15px;
         border-radius: 999px;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 600;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
+    }
+    .hero-btn {
+        background: #fff;
+        color: #0f766e;
+        padding: 9px 15px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .hero-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+        color: #115e59;
     }
 
-    /* TÍTULOS DE SECCIÓN */
+    /* ================= TÍTULOS SECCIÓN ================= */
     .section-title {
         font-size: 17px;
         font-weight: 700;
-        margin-bottom: 14px;
+        margin: 0 0 14px;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 9px;
         color: var(--text);
     }
     .section-title i { color: var(--primary); }
 
-    /* TARJETAS DE OPERACIONES */
+    /* ================= KPI STRIP ================= */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 26px;
+    }
+    .kpi-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .kpi-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .kpi-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+    .kpi-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+    }
+    .kpi-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.1;
+    }
+    .kpi-sub {
+        font-size: 12.5px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Barras de progreso */
+    .progress-track {
+        width: 100%;
+        height: 7px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 4px;
+    }
+    .progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #0f766e, #14b8a6);
+        transition: width 0.4s ease;
+    }
+    .progress-fill.blue {
+        background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+    }
+
+    /* ================= OPERACIONES (4 TARJETAS) ================= */
     .operations-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
         gap: 18px;
         margin-bottom: 28px;
     }
@@ -97,7 +187,12 @@
         font-size: 18px;
         flex-shrink: 0;
     }
-    .op-header h3 { font-size: 15.5px; font-weight: 700; margin: 0; color: var(--text); }
+    .op-header h3 {
+        font-size: 15.5px;
+        font-weight: 700;
+        margin: 0;
+        color: var(--text);
+    }
     .op-card p {
         font-size: 13px;
         color: var(--muted);
@@ -105,11 +200,11 @@
         margin: 0;
         flex-grow: 1;
     }
-    .op-tags {
+    .op-meta {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        margin: 4px 0;
+        margin: 2px 0;
     }
     .op-tag {
         background: #f1f5f9;
@@ -124,16 +219,45 @@
         gap: 8px;
         margin-top: 6px;
     }
-    .op-actions .btn { flex: 1; justify-content: center; }
+    .op-actions .btn {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 12px;
+        font-size: 12.5px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.18s;
+    }
+    .btn-add {
+        background: var(--success);
+        color: #fff;
+        border: 1px solid var(--success);
+    }
+    .btn-add:hover { background: #15803d; color: #fff; }
 
-    /* LAYOUT INFERIOR (2 COLUMNAS) */
+    .btn-view {
+        background: #fff;
+        color: var(--accent);
+        border: 1px solid #bfdbfe;
+    }
+    .btn-view:hover {
+        background: #eff6ff;
+        border-color: var(--accent);
+        color: #1d4ed8;
+    }
+
+    /* ================= BOTTOM GRID ================= */
     .bottom-grid {
         display: grid;
-        grid-template-columns: 1.5fr 1fr;
+        grid-template-columns: 1.45fr 1fr;
         gap: 20px;
-        margin-bottom: 28px;
+        margin-bottom: 26px;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
         .bottom-grid { grid-template-columns: 1fr; }
     }
     .panel-card {
@@ -142,6 +266,8 @@
         border-radius: var(--radius);
         box-shadow: var(--shadow);
         overflow: hidden;
+        display: flex;
+        flex-direction: column;
     }
     .panel-card-header {
         padding: 16px 20px;
@@ -158,33 +284,81 @@
         gap: 9px;
         margin: 0;
     }
-    .panel-card-body { padding: 20px; }
+    .panel-card-body { padding: 18px 20px; flex-grow: 1; }
 
-    /* ESTADO VACÍO */
+    /* Estado vacío */
     .empty-state {
         text-align: center;
-        padding: 34px 16px;
+        padding: 30px 14px;
         color: var(--muted);
     }
     .empty-state i {
-        font-size: 36px;
+        font-size: 34px;
         color: #cbd5e1;
         margin-bottom: 10px;
         display: block;
     }
-    .empty-state p { font-size: 13.5px; margin: 0; }
+    .empty-state p { font-size: 13.5px; margin: 0; line-height: 1.5; }
 
-    /* FLUJO COMPACTO */
-    .workflow-steps {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    /* Lista de acciones recientes */
+    .recent-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+    }
+    .recent-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #f8fafc;
+        text-decoration: none;
+        color: var(--text);
+        transition: border-color 0.15s, background 0.15s;
+    }
+    .recent-item:hover {
+        border-color: var(--primary);
+        background: #f0fdfa;
+    }
+    .recent-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+    }
+    .recent-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: #e0f2fe;
+        color: #0369a1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+    }
+
+    /* Flujo compacto */
+    .workflow-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
     }
     .step-mini {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
         background: #f8fafc;
         border: 1px solid var(--border);
         border-radius: 10px;
-        padding: 14px;
+        padding: 11px 14px;
     }
     .step-mini .num {
         width: 26px;
@@ -194,28 +368,46 @@
         color: #fff;
         font-size: 12px;
         font-weight: 700;
-        display: inline-flex;
+        display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 8px;
+        flex-shrink: 0;
+        margin-top: 1px;
     }
-    .step-mini h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
-    .step-mini p { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0; }
+    .step-mini h4 {
+        font-size: 13.5px;
+        font-weight: 700;
+        margin: 0 0 2px;
+    }
+    .step-mini p {
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.4;
+        margin: 0;
+    }
 
-    /* AYUDA RÁPIDA */
+    /* Banner BI */
     .help-banner {
         background: #eff6ff;
         border: 1px solid #bfdbfe;
         border-radius: var(--radius);
         padding: 16px 20px;
         display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        font-size: 13px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 13.5px;
         color: #1e3a8a;
         line-height: 1.5;
     }
-    .help-banner i { font-size: 18px; color: #2563eb; margin-top: 2px; }
+    .help-banner-left {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        max-width: 760px;
+    }
+    .help-banner i { font-size: 19px; color: #2563eb; margin-top: 2px; }
 </style>
 {% endblock %}
 
@@ -224,18 +416,90 @@
 <!-- HERO -->
 <section class="hero">
     <div>
-        <h1>Panel del Técnico / Ingeniero</h1>
+        <h1>Panel del Técnico</h1>
         <p>
-            Centro de control operativo de <strong>Austral V&amp;T ERP</strong>. Gestiona calibraciones,
-            órdenes de vibración, diagnósticos predictivos y registros de informes.
+            Centro de control operativo de <strong>Austral V&amp;T ERP</strong>. Registra calibraciones,
+            órdenes de vibración, diagnósticos predictivos e informes técnicos.
         </p>
     </div>
-    <div class="hero-badge">
-        <i class="fa-solid fa-circle-check"></i> Sesión Activa
+    <div class="hero-actions">
+        <span class="hero-badge">
+            <i class="fa-solid fa-circle-check"></i> Sesión Activa
+        </span>
+        <a href="{% url 'panel_ingeniero:reportes_bi' %}" class="hero-btn">
+            <i class="fa-solid fa-chart-pie"></i> Reportes BI
+        </a>
     </div>
 </section>
 
-<!-- OPERACIONES TÉCNICAS (ACCIONABLES) -->
+<!-- KPIs REALES DE LA VISTA -->
+<section class="kpi-grid">
+    <!-- Calibraciones -->
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Calibraciones</span>
+            <div class="kpi-icon" style="background:#f0fdfa; color:#0f766e;">
+                <i class="fa-solid fa-sliders"></i>
+            </div>
+        </div>
+        <div class="kpi-value">{{ total_calibraciones|default:"0" }}</div>
+        <div class="kpi-sub">
+            <i class="fa-solid fa-check-circle" style="color:var(--success);"></i>
+            {{ pct_calibraciones|default:"0" }}% efectivas ({{ calibraciones_efectivas|default:"0" }})
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" style="width: {{ pct_calibraciones|default:'0' }}%;"></div>
+        </div>
+    </div>
+
+    <!-- Órdenes de Vibración -->
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Órdenes de Vibración</span>
+            <div class="kpi-icon" style="background:#eff6ff; color:#2563eb;">
+                <i class="fa-solid fa-wave-square"></i>
+            </div>
+        </div>
+        <div class="kpi-value">{{ total_ordenes_vibracion|default:"0" }}</div>
+        <div class="kpi-sub">
+            <i class="fa-solid fa-check-circle" style="color:var(--accent);"></i>
+            {{ pct_vibracion|default:"0" }}% efectivas ({{ ordenes_efectivas|default:"0" }})
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill blue" style="width: {{ pct_vibracion|default:'0' }}%;"></div>
+        </div>
+    </div>
+
+    <!-- Diagnósticos Predictivos -->
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Diagnósticos</span>
+            <div class="kpi-icon" style="background:#fef3c7; color:#d97706;">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+        </div>
+        <div class="kpi-value">{{ total_diagnosticos|default:"0" }}</div>
+        <div class="kpi-sub">
+            <i class="fa-solid fa-clock"></i> Ventanas de tiempo registradas
+        </div>
+    </div>
+
+    <!-- Registros de Informes -->
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Informes</span>
+            <div class="kpi-icon" style="background:#f3e8ff; color:#7c3aed;">
+                <i class="fa-solid fa-file-lines"></i>
+            </div>
+        </div>
+        <div class="kpi-value">{{ total_informes|default:"0" }}</div>
+        <div class="kpi-sub">
+            <i class="fa-solid fa-paper-plane"></i> Entregas técnicas registradas
+        </div>
+    </div>
+</section>
+
+<!-- OPERACIONES TÉCNICAS -->
 <h2 class="section-title"><i class="fa-solid fa-briefcase"></i> Operaciones Técnicas</h2>
 <div class="operations-grid">
 
@@ -246,17 +510,16 @@
             <h3>Registro de Calibraciones</h3>
         </div>
         <p>Evalúa precisión, confiabilidad y cumplimiento de estándares del equipo.</p>
-        <div class="op-tags">
+        <div class="op-meta">
             <span class="op-tag">Precisión</span>
             <span class="op-tag">Confiabilidad</span>
             <span class="op-tag">Estándares</span>
         </div>
         <div class="op-actions">
-            <!-- Ajusta los nombres de URL según tu urls_ingeniero.py -->
-            <a href="{% url 'panel_ingeniero:calibraciones_lista' %}" class="btn btn-success btn-sm">
+            <a href="{% url 'panel_ingeniero:calibracion_crear' %}" class="btn-add">
                 <i class="fa-solid fa-plus"></i> Añadir
             </a>
-            <a href="{% url 'panel_ingeniero:calibraciones_lista' %}" class="btn btn-outline-blue btn-sm">
+            <a href="{% url 'panel_ingeniero:calibraciones_lista' %}" class="btn-view">
                 Ver
             </a>
         </div>
@@ -269,16 +532,16 @@
             <h3>Órdenes de Vibración</h3>
         </div>
         <p>Verifica diagnóstico completo, estándares y registro estructurado (meta 95%).</p>
-        <div class="op-tags">
+        <div class="op-meta">
             <span class="op-tag">Diagnóstico</span>
             <span class="op-tag">Estándares</span>
             <span class="op-tag">Estructurado</span>
         </div>
         <div class="op-actions">
-            <a href="{% url 'panel_ingeniero:ordenes_lista' %}" class="btn btn-success btn-sm">
+            <a href="{% url 'panel_ingeniero:orden_crear' %}" class="btn-add">
                 <i class="fa-solid fa-plus"></i> Añadir
             </a>
-            <a href="{% url 'panel_ingeniero:ordenes_lista' %}" class="btn btn-outline-blue btn-sm">
+            <a href="{% url 'panel_ingeniero:ordenes_lista' %}" class="btn-view">
                 Ver
             </a>
         </div>
@@ -291,15 +554,15 @@
             <h3>Diagnósticos Predictivos</h3>
         </div>
         <p>Asocia equipo, cliente y servicio con su ventana de tiempo real en minutos.</p>
-        <div class="op-tags">
-            <span class="op-tag">Fecha inicio/fin</span>
+        <div class="op-meta">
+            <span class="op-tag">Inicio / Fin</span>
             <span class="op-tag">Cálculo automático</span>
         </div>
         <div class="op-actions">
-            <a href="{% url 'panel_ingeniero:diagnosticos_lista' %}" class="btn btn-success btn-sm">
+            <a href="{% url 'panel_ingeniero:diagnostico_crear' %}" class="btn-add">
                 <i class="fa-solid fa-plus"></i> Añadir
             </a>
-            <a href="{% url 'panel_ingeniero:diagnosticos_lista' %}" class="btn btn-outline-blue btn-sm">
+            <a href="{% url 'panel_ingeniero:diagnosticos_lista' %}" class="btn-view">
                 Ver
             </a>
         </div>
@@ -312,15 +575,15 @@
             <h3>Registros de Informes</h3>
         </div>
         <p>Documenta entregas y calcula el tiempo de generación respecto al diagnóstico.</p>
-        <div class="op-tags">
+        <div class="op-meta">
             <span class="op-tag">Entrega</span>
             <span class="op-tag">Tiempo generación</span>
         </div>
         <div class="op-actions">
-            <a href="{% url 'panel_ingeniero:informes_lista' %}" class="btn btn-success btn-sm">
+            <a href="{% url 'panel_ingeniero:informe_crear' %}" class="btn-add">
                 <i class="fa-solid fa-plus"></i> Añadir
             </a>
-            <a href="{% url 'panel_ingeniero:informes_lista' %}" class="btn btn-outline-blue btn-sm">
+            <a href="{% url 'panel_ingeniero:informes_lista' %}" class="btn-view">
                 Ver
             </a>
         </div>
@@ -328,7 +591,7 @@
 
 </div>
 
-<!-- ACCIONES RECIENTES + FLUJO DE TRABAJO -->
+<!-- ACCIONES RECIENTES + FLUJO -->
 <div class="bottom-grid">
 
     <!-- Acciones Recientes -->
@@ -338,11 +601,16 @@
         </div>
         <div class="panel-card-body">
             {% if acciones_recientes %}
-                <!-- Si luego pasas una lista desde la vista, se renderiza aquí -->
-                <ul style="list-style:none; display:flex; flex-direction:column; gap:10px;">
+                <ul class="recent-list">
                     {% for accion in acciones_recientes %}
-                        <li style="font-size:13.5px; padding:8px 0; border-bottom:1px solid var(--border);">
-                            {{ accion }}
+                        <li>
+                            <a href="{{ accion.url }}" class="recent-item">
+                                <span class="recent-left">
+                                    <span class="recent-badge"><i class="fa-solid {{ accion.icono|default:'fa-file' }}"></i></span>
+                                    {{ accion.titulo }}
+                                </span>
+                                <span style="font-size:12px; color:var(--muted);">{{ accion.detalle }}</span>
+                            </a>
                         </li>
                     {% endfor %}
                 </ul>
@@ -355,32 +623,40 @@
         </div>
     </div>
 
-    <!-- Guía rápida / Flujo -->
+    <!-- Flujo Recomendado -->
     <div class="panel-card">
         <div class="panel-card-header">
-            <h3><i class="fa-solid fa-route" style="color: var(--primary);"></i> Flujo recomendado</h3>
+            <h3><i class="fa-solid fa-route" style="color: var(--primary);"></i> Flujo de trabajo</h3>
         </div>
         <div class="panel-card-body">
             <div class="workflow-steps">
                 <div class="step-mini">
                     <div class="num">1</div>
-                    <h4>Calibración</h4>
-                    <p>Valida precisión y estándares.</p>
+                    <div>
+                        <h4>Registro de Calibraciones</h4>
+                        <p>Valida precisión, confiabilidad y estándares.</p>
+                    </div>
                 </div>
                 <div class="step-mini">
                     <div class="num">2</div>
-                    <h4>Vibración</h4>
-                    <p>Verifica diagnóstico (95%).</p>
+                    <div>
+                        <h4>Órdenes de Vibración</h4>
+                        <p>Verifica diagnóstico completo y estructura (95%).</p>
+                    </div>
                 </div>
                 <div class="step-mini">
                     <div class="num">3</div>
-                    <h4>Diagnóstico</h4>
-                    <p>Define ventana inicio/fin.</p>
+                    <div>
+                        <h4>Diagnóstico Predictivo</h4>
+                        <p>Define la ventana de tiempo inicio/fin del equipo.</p>
+                    </div>
                 </div>
                 <div class="step-mini">
                     <div class="num">4</div>
-                    <h4>Informe</h4>
-                    <p>Calcula tiempo de entrega.</p>
+                    <div>
+                        <h4>Tiempo de Informe</h4>
+                        <p>Registra el informe asociado y calcula el tiempo de generación.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -388,13 +664,22 @@
 
 </div>
 
-<!-- AYUDA / REPORTES BI -->
+<!-- BANNER BI -->
 <div class="help-banner">
-    <i class="fa-solid fa-circle-info"></i>
-    <div>
-        <strong>Analítica y Reportes BI:</strong> consulta la comparativa consolidada de calibraciones, órdenes de vibración y desempeño por cliente desde
-        <a href="{% url 'panel_ingeniero:reportes_bi' %}" style="color:#1d4ed8; font-weight:600;">Reportes BI</a>
-        o directamente en el módulo <a href="/bi/" style="color:#1d4ed8; font-weight:600;">Ir al BI</a>.
+    <div class="help-banner-left">
+        <i class="fa-solid fa-chart-pie"></i>
+        <div>
+            <strong>Analítica y Reportes BI:</strong> consulta la comparativa consolidada de calibraciones,
+            órdenes de vibración y desempeño por cliente.
+        </div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'panel_ingeniero:reportes_bi' %}" class="btn btn-blue btn-sm" style="padding:8px 14px; border-radius:8px; font-size:12.5px;">
+            <i class="fa-solid fa-chart-simple"></i> Reportes BI
+        </a>
+        <a href="/bi/" class="btn btn-outline btn-sm" style="padding:8px 14px; border-radius:8px; font-size:12.5px;">
+            Ir al BI <i class="fa-solid fa-arrow-right"></i>
+        </a>
     </div>
 </div>
 
