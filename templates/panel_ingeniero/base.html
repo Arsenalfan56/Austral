@@ -127,6 +127,24 @@
             .navbar { padding: 0 14px; }
             .nav-links { display: none; }
         }
+        /* Variantes de botones para acciones */
+        .btn-success {
+        background: var(--success);
+        color: #fff;
+        }
+    .btn-success:hover { background: #15803d; color: #fff; }
+
+    .btn-outline-blue {
+    background: #fff;
+    color: var(--accent);
+    border-color: #bfdbfe;
+    }
+.btn-outline-blue:hover {
+    background: #eff6ff;
+    border-color: var(--accent);
+    color: #1d4ed8;
+}
+.btn-sm { padding: 7px 12px; font-size: 12.5px; }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
