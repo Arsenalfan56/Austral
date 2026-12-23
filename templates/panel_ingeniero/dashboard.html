@@ -1,6 +1,6 @@
 {% extends "panel_ingeniero/base.html" %}
 
-{% block title %}Dashboard Ingeniero | Austral V&T ERP{% endblock %}
+{% block title %}Panel del Técnico / Ingeniero | Austral V&T ERP{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -9,14 +9,14 @@
         background: linear-gradient(135deg, #0f766e 0%, #1e40af 100%);
         color: #fff;
         border-radius: var(--radius);
-        padding: 28px 32px;
+        padding: 26px 30px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 20px;
         box-shadow: var(--shadow);
-        margin-bottom: 28px;
+        margin-bottom: 26px;
         position: relative;
         overflow: hidden;
     }
@@ -27,12 +27,12 @@
         position: absolute;
         right: 20px;
         bottom: -20px;
-        font-size: 130px;
+        font-size: 120px;
         opacity: 0.08;
         pointer-events: none;
     }
-    .hero h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
-    .hero p { font-size: 14.5px; opacity: 0.92; max-width: 640px; line-height: 1.5; }
+    .hero h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    .hero p { font-size: 14px; opacity: 0.92; max-width: 650px; line-height: 1.5; margin: 0; }
     .hero-badge {
         background: rgba(255,255,255,0.16);
         border: 1px solid rgba(255,255,255,0.3);
@@ -45,11 +45,11 @@
         gap: 8px;
     }
 
-    /* SECCIONES */
+    /* TÍTULOS DE SECCIÓN */
     .section-title {
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 700;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
         display: flex;
         align-items: center;
         gap: 10px;
@@ -57,240 +57,344 @@
     }
     .section-title i { color: var(--primary); }
 
-    /* FLUJO DE TRABAJO */
-    .workflow {
+    /* TARJETAS DE OPERACIONES */
+    .operations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+    .op-card {
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: 26px;
-        box-shadow: var(--shadow);
-        margin-bottom: 32px;
-    }
-    .steps-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 16px;
-        margin-top: 18px;
-    }
-    .step {
-        background: #f8fafc;
-        border: 1px solid var(--border);
-        border-radius: 12px;
         padding: 20px;
-        transition: border-color 0.2s, background 0.2s, transform 0.2s;
-    }
-    .step:hover {
-        border-color: var(--primary);
-        background: #f0fdfa;
-        transform: translateY(-2px);
-    }
-    .step-num {
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background: var(--primary);
-        color: #fff;
-        font-size: 13.5px;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 12px;
-    }
-    .step h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
-    .step p { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0; }
-
-    /* MÓDULOS / GUÍA */
-    .modules-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 20px;
-    }
-    .module-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 22px;
         box-shadow: var(--shadow);
         display: flex;
         flex-direction: column;
         gap: 10px;
-        transition: transform 0.2s, border-color 0.2s;
+        transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     }
-    .module-card:hover {
-        transform: translateY(-2px);
+    .op-card:hover {
+        transform: translateY(-3px);
         border-color: var(--primary);
+        box-shadow: 0 8px 24px rgba(15, 118, 110, 0.12);
     }
-    .module-header {
+    .op-header {
         display: flex;
         align-items: center;
         gap: 12px;
     }
-    .module-header i {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        background: #f1f5f9;
+    .op-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: #f0fdfa;
         color: var(--primary);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 17px;
+        font-size: 18px;
+        flex-shrink: 0;
     }
-    .module-header h3 { font-size: 16px; font-weight: 700; }
-    .module-card p { font-size: 13.5px; color: #475569; line-height: 1.5; }
-    .module-card ul {
-        padding-left: 18px;
+    .op-header h3 { font-size: 15.5px; font-weight: 700; margin: 0; color: var(--text); }
+    .op-card p {
         font-size: 13px;
         color: var(--muted);
-        line-height: 1.55;
+        line-height: 1.5;
+        margin: 0;
+        flex-grow: 1;
+    }
+    .op-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 4px 0;
+    }
+    .op-tag {
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+    .op-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 6px;
+    }
+    .op-actions .btn { flex: 1; justify-content: center; }
+
+    /* LAYOUT INFERIOR (2 COLUMNAS) */
+    .bottom-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+    @media (max-width: 900px) {
+        .bottom-grid { grid-template-columns: 1fr; }
+    }
+    .panel-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+    .panel-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .panel-card-header h3 {
+        font-size: 15px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 9px;
         margin: 0;
     }
+    .panel-card-body { padding: 20px; }
+
+    /* ESTADO VACÍO */
+    .empty-state {
+        text-align: center;
+        padding: 34px 16px;
+        color: var(--muted);
+    }
+    .empty-state i {
+        font-size: 36px;
+        color: #cbd5e1;
+        margin-bottom: 10px;
+        display: block;
+    }
+    .empty-state p { font-size: 13.5px; margin: 0; }
+
+    /* FLUJO COMPACTO */
+    .workflow-steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+    }
+    .step-mini {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px;
+    }
+    .step-mini .num {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 8px;
+    }
+    .step-mini h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+    .step-mini p { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0; }
 
     /* AYUDA RÁPIDA */
     .help-banner {
-        margin-top: 32px;
         background: #eff6ff;
         border: 1px solid #bfdbfe;
         border-radius: var(--radius);
-        padding: 18px 22px;
+        padding: 16px 20px;
         display: flex;
         align-items: flex-start;
-        gap: 14px;
-        font-size: 13.5px;
+        gap: 12px;
+        font-size: 13px;
         color: #1e3a8a;
         line-height: 1.5;
     }
-    .help-banner i { font-size: 20px; color: #2563eb; margin-top: 2px; }
+    .help-banner i { font-size: 18px; color: #2563eb; margin-top: 2px; }
 </style>
 {% endblock %}
 
 {% block content %}
 
-<!-- CABECERA -->
+<!-- HERO -->
 <section class="hero">
     <div>
-        <h1>Dashboard Ingeniero</h1>
+        <h1>Panel del Técnico / Ingeniero</h1>
         <p>
-            Centro de control operativo de <strong>Austral V&amp;T ERP</strong>. Supervisa el registro de calibraciones,
-            las órdenes de vibración, los diagnósticos predictivos y los tiempos de generación de informes.
+            Centro de control operativo de <strong>Austral V&amp;T ERP</strong>. Gestiona calibraciones,
+            órdenes de vibración, diagnósticos predictivos y registros de informes.
         </p>
     </div>
     <div class="hero-badge">
-        <i class="fa-solid fa-circle-check"></i> Sesión de Ingeniero Activa
+        <i class="fa-solid fa-circle-check"></i> Sesión Activa
     </div>
 </section>
 
-<!-- FLUJO DE TRABAJO -->
-<section class="workflow">
-    <h2 class="section-title"><i class="fa-solid fa-route"></i> Flujo de trabajo recomendado</h2>
-    <p style="font-size:14px; color:var(--muted);">
-        Orden operativo de los módulos del sistema (Calibraciones, Vibraciones, Diagnóstico y Tiempo de Informe):
-    </p>
-    <div class="steps-grid">
+<!-- OPERACIONES TÉCNICAS (ACCIONABLES) -->
+<h2 class="section-title"><i class="fa-solid fa-briefcase"></i> Operaciones Técnicas</h2>
+<div class="operations-grid">
 
-        <div class="step">
-            <div class="step-num">1</div>
+    <!-- 1. Calibraciones -->
+    <div class="op-card">
+        <div class="op-header">
+            <div class="op-icon"><i class="fa-solid fa-sliders"></i></div>
             <h3>Registro de Calibraciones</h3>
-            <p>Evalúa <strong>precisión</strong>, <strong>confiabilidad</strong> y <strong>cumplimiento de estándares</strong> para determinar si la calibración es efectiva.</p>
         </div>
+        <p>Evalúa precisión, confiabilidad y cumplimiento de estándares del equipo.</p>
+        <div class="op-tags">
+            <span class="op-tag">Precisión</span>
+            <span class="op-tag">Confiabilidad</span>
+            <span class="op-tag">Estándares</span>
+        </div>
+        <div class="op-actions">
+            <!-- Ajusta los nombres de URL según tu urls_ingeniero.py -->
+            <a href="{% url 'panel_ingeniero:calibraciones_lista' %}" class="btn btn-success btn-sm">
+                <i class="fa-solid fa-plus"></i> Añadir
+            </a>
+            <a href="{% url 'panel_ingeniero:calibraciones_lista' %}" class="btn btn-outline-blue btn-sm">
+                Ver
+            </a>
+        </div>
+    </div>
 
-        <div class="step">
-            <div class="step-num">2</div>
+    <!-- 2. Órdenes de Vibración -->
+    <div class="op-card">
+        <div class="op-header">
+            <div class="op-icon"><i class="fa-solid fa-wave-square"></i></div>
             <h3>Órdenes de Vibración</h3>
-            <p>Verifica <strong>diagnóstico completo</strong>, <strong>estándares</strong> y <strong>registro estructurado</strong>. Criterio esperado: <strong>95%</strong>.</p>
         </div>
-
-        <div class="step">
-            <div class="step-num">3</div>
-            <h3>Diagnóstico Predictivo</h3>
-            <p>Registra el equipo y define <strong>fecha/hora de inicio y fin</strong>. Habilita el registro del informe.</p>
+        <p>Verifica diagnóstico completo, estándares y registro estructurado (meta 95%).</p>
+        <div class="op-tags">
+            <span class="op-tag">Diagnóstico</span>
+            <span class="op-tag">Estándares</span>
+            <span class="op-tag">Estructurado</span>
         </div>
-
-        <div class="step">
-            <div class="step-num">4</div>
-            <h3>Tiempo de Informe</h3>
-            <p>Registra el informe técnico asociado al diagnóstico para calcular automáticamente el <strong>tiempo de generación</strong>.</p>
+        <div class="op-actions">
+            <a href="{% url 'panel_ingeniero:ordenes_lista' %}" class="btn btn-success btn-sm">
+                <i class="fa-solid fa-plus"></i> Añadir
+            </a>
+            <a href="{% url 'panel_ingeniero:ordenes_lista' %}" class="btn btn-outline-blue btn-sm">
+                Ver
+            </a>
         </div>
-
-    </div>
-</section>
-
-<!-- GUÍA DE MÓDULOS -->
-<h2 class="section-title"><i class="fa-solid fa-cubes"></i> ¿Para qué sirve cada módulo?</h2>
-<div class="modules-grid">
-
-    <div class="module-card">
-        <div class="module-header">
-            <i class="fa-solid fa-sliders"></i>
-            <h3>1. Registro de Calibraciones</h3>
-        </div>
-        <p>Evalúa instrumentos y equipos bajo los 3 indicadores técnicos:</p>
-        <ul>
-            <li><strong>Tiene precisión</strong></li>
-            <li><strong>Tiene confiabilidad</strong></li>
-            <li><strong>Cumple estándares</strong></li>
-        </ul>
     </div>
 
-    <div class="module-card">
-        <div class="module-header">
-            <i class="fa-solid fa-wave-square"></i>
-            <h3>2. Órdenes de Vibración</h3>
+    <!-- 3. Diagnósticos Predictivos -->
+    <div class="op-card">
+        <div class="op-header">
+            <div class="op-icon"><i class="fa-solid fa-chart-line"></i></div>
+            <h3>Diagnósticos Predictivos</h3>
         </div>
-        <p>Control de análisis vibracional con los 3 indicadores técnicos:</p>
-        <ul>
-            <li><strong>Diagnóstico completo</strong></li>
-            <li><strong>Cumple estándares</strong></li>
-            <li><strong>Registro estructurado</strong></li>
-        </ul>
+        <p>Asocia equipo, cliente y servicio con su ventana de tiempo real en minutos.</p>
+        <div class="op-tags">
+            <span class="op-tag">Fecha inicio/fin</span>
+            <span class="op-tag">Cálculo automático</span>
+        </div>
+        <div class="op-actions">
+            <a href="{% url 'panel_ingeniero:diagnosticos_lista' %}" class="btn btn-success btn-sm">
+                <i class="fa-solid fa-plus"></i> Añadir
+            </a>
+            <a href="{% url 'panel_ingeniero:diagnosticos_lista' %}" class="btn btn-outline-blue btn-sm">
+                Ver
+            </a>
+        </div>
     </div>
 
-    <div class="module-card">
-        <div class="module-header">
-            <i class="fa-solid fa-chart-line"></i>
-            <h3>3. Diagnósticos Predictivos</h3>
+    <!-- 4. Registros de Informes -->
+    <div class="op-card">
+        <div class="op-header">
+            <div class="op-icon"><i class="fa-solid fa-file-lines"></i></div>
+            <h3>Registros de Informes</h3>
         </div>
-        <p>Asocia el equipo, cliente y servicio con su ventana de tiempo real.</p>
-        <ul>
-            <li>Calcula automáticamente el <strong>tiempo total en minutos</strong>.</li>
-            <li>Habilita las fechas en el Registro de Informe.</li>
-        </ul>
-    </div>
-
-    <div class="module-card">
-        <div class="module-header">
-            <i class="fa-solid fa-file-lines"></i>
-            <h3>4. Tiempo de Informe</h3>
+        <p>Documenta entregas y calcula el tiempo de generación respecto al diagnóstico.</p>
+        <div class="op-tags">
+            <span class="op-tag">Entrega</span>
+            <span class="op-tag">Tiempo generación</span>
         </div>
-        <p>Documenta la entrega del informe técnico y mide el tiempo de generación respecto al diagnóstico.</p>
-        <ul>
-            <li>Bloquea fechas si el equipo no tiene diagnóstico previo.</li>
-            <li>Calcula horas de generación para reportes BI.</li>
-        </ul>
-    </div>
-
-    <div class="module-card">
-        <div class="module-header">
-            <i class="fa-solid fa-chart-pie"></i>
-            <h3>Reportes BI / Analítica</h3>
+        <div class="op-actions">
+            <a href="{% url 'panel_ingeniero:informes_lista' %}" class="btn btn-success btn-sm">
+                <i class="fa-solid fa-plus"></i> Añadir
+            </a>
+            <a href="{% url 'panel_ingeniero:informes_lista' %}" class="btn btn-outline-blue btn-sm">
+                Ver
+            </a>
         </div>
-        <p>Visualiza indicadores consolidados de efectividad, tiempos y desempeño por cliente o servicio.</p>
-        <ul>
-            <li>Comparativa de calibraciones vs. órdenes de vibración.</li>
-            <li>Tableros por calibración, órdenes y listados.</li>
-        </ul>
     </div>
 
 </div>
 
-<!-- AVISO -->
+<!-- ACCIONES RECIENTES + FLUJO DE TRABAJO -->
+<div class="bottom-grid">
+
+    <!-- Acciones Recientes -->
+    <div class="panel-card">
+        <div class="panel-card-header">
+            <h3><i class="fa-solid fa-clock-rotate-left" style="color: var(--accent);"></i> Acciones Recientes</h3>
+        </div>
+        <div class="panel-card-body">
+            {% if acciones_recientes %}
+                <!-- Si luego pasas una lista desde la vista, se renderiza aquí -->
+                <ul style="list-style:none; display:flex; flex-direction:column; gap:10px;">
+                    {% for accion in acciones_recientes %}
+                        <li style="font-size:13.5px; padding:8px 0; border-bottom:1px solid var(--border);">
+                            {{ accion }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa-regular fa-folder-open"></i>
+                    <p>No hay acciones registradas aún.<br>Comienza añadiendo una calibración, orden o diagnóstico.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Guía rápida / Flujo -->
+    <div class="panel-card">
+        <div class="panel-card-header">
+            <h3><i class="fa-solid fa-route" style="color: var(--primary);"></i> Flujo recomendado</h3>
+        </div>
+        <div class="panel-card-body">
+            <div class="workflow-steps">
+                <div class="step-mini">
+                    <div class="num">1</div>
+                    <h4>Calibración</h4>
+                    <p>Valida precisión y estándares.</p>
+                </div>
+                <div class="step-mini">
+                    <div class="num">2</div>
+                    <h4>Vibración</h4>
+                    <p>Verifica diagnóstico (95%).</p>
+                </div>
+                <div class="step-mini">
+                    <div class="num">3</div>
+                    <h4>Diagnóstico</h4>
+                    <p>Define ventana inicio/fin.</p>
+                </div>
+                <div class="step-mini">
+                    <div class="num">4</div>
+                    <h4>Informe</h4>
+                    <p>Calcula tiempo de entrega.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- AYUDA / REPORTES BI -->
 <div class="help-banner">
     <i class="fa-solid fa-circle-info"></i>
     <div>
-        <strong>Consejo operativo:</strong> Para habilitar el <strong>Tiempo de Informe</strong> de un equipo,
-        primero debe existir su <strong>Diagnóstico Predictivo</strong> con fecha y hora de finalización.
-        Los porcentajes de efectividad se calculan automáticamente a partir de los 3 indicadores de Calibración y Vibración.
+        <strong>Analítica y Reportes BI:</strong> consulta la comparativa consolidada de calibraciones, órdenes de vibración y desempeño por cliente desde
+        <a href="{% url 'panel_ingeniero:reportes_bi' %}" style="color:#1d4ed8; font-weight:600;">Reportes BI</a>
+        o directamente en el módulo <a href="/bi/" style="color:#1d4ed8; font-weight:600;">Ir al BI</a>.
     </div>
 </div>
 
