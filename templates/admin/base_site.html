@@ -311,11 +311,77 @@
         text-decoration: underline !important;
         font-weight: bold !important;
     }
+
+    /* =========================================
+       CAMPO DE CONTRASEÑA CON OJO (MOSTRAR/OCULTAR)
+       ========================================= */
+    .password-wrapper {
+        position: relative !important;
+        display: inline-block !important;
+        width: 100% !important;
+        max-width: 600px !important;
+        vertical-align: middle !important;
+    }
+
+    .password-wrapper input[type="password"],
+    .password-wrapper input[type="text"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 8px 42px 8px 12px !important;
+        box-sizing: border-box !important;
+        background-color: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 4px !important;
+        color: #1e293b !important;
+        font-size: 14px !important;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+        height: auto !important;
+    }
+
+    .password-wrapper input[type="password"]:focus,
+    .password-wrapper input[type="text"]:focus {
+        outline: none !important;
+        border-color: #4a7c8c !important;
+        box-shadow: 0 0 0 3px rgba(74, 124, 140, 0.2) !important;
+    }
+
+    /* Override con !important para que no herede el estilo global de button */
+    button.toggle-password {
+        position: absolute !important;
+        top: 50% !important;
+        right: 6px !important;
+        transform: translateY(-50%) !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        color: #64748b !important;
+        font-size: 15px !important;
+        padding: 6px 8px !important;
+        margin: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        line-height: 1 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 4px !important;
+        transition: color 0.2s ease, background-color 0.2s ease !important;
+    }
+
+    button.toggle-password:hover,
+    button.toggle-password:focus {
+        background-color: rgba(74, 124, 140, 0.12) !important;
+        color: #4a7c8c !important;
+        outline: none !important;
+    }
 </style>
 {% endblock %}
 
 {% block extrahead %}
 {{ block.super }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script>
 // Función para Diagnóstico Predictivo
 function actualizarClienteYServicio(equipoSeleccionado) {
@@ -418,8 +484,49 @@ function verificarDiagnostico(equipoSeleccionado) {
         .catch(error => console.error('Error al verificar diagnóstico:', error));
 }
 
+// Función para añadir el ojo a todos los campos de contraseña
+function inicializarTogglePassword() {
+    const passwordInputs = document.querySelectorAll('input[type="password"]');
+
+    passwordInputs.forEach(function (input) {
+        if (input.dataset.eyeAttached === 'true') return;
+        if (input.closest('.password-wrapper')) return;
+
+        input.dataset.eyeAttached = 'true';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'password-wrapper';
+
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toggle-password';
+        btn.setAttribute('aria-label', 'Mostrar u ocultar contraseña');
+        btn.setAttribute('title', 'Mostrar / ocultar contraseña');
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+
+        btn.addEventListener('click', function () {
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+
+            btn.innerHTML = isHidden
+                ? '<i class="fa-solid fa-eye-slash"></i>'
+                : '<i class="fa-solid fa-eye"></i>';
+
+            input.focus();
+        });
+
+        wrapper.appendChild(btn);
+    });
+}
+
 // Ejecutar al cargar la página
 document.addEventListener('DOMContentLoaded', function() {
+    // Ojo para contraseñas
+    inicializarTogglePassword();
+
     // Para Diagnóstico Predictivo
     const equipoSelect = document.getElementById('id_equipo');
     if (equipoSelect && equipoSelect.value) {
