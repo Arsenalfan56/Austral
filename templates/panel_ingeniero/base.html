@@ -33,7 +33,7 @@
         .navbar {
             background: linear-gradient(90deg, #064e3b, #0f766e);
             color: #fff;
-            padding: 0 28px;
+            padding: 0 20px;
             height: 64px;
             display: flex;
             align-items: center;
@@ -43,30 +43,32 @@
             top: 0;
             z-index: 50;
         }
-        .navbar-left { display: flex; align-items: center; gap: 28px; }
+        .navbar-left { display: flex; align-items: center; gap: 18px; }
         .brand {
             font-weight: 700;
-            font-size: 18px;
+            font-size: 17px;
             letter-spacing: 0.3px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             color: #fff;
             text-decoration: none;
+            white-space: nowrap;
         }
         .brand i { color: #fbbf24; }
-        .nav-links { display: flex; align-items: center; gap: 6px; }
+        .nav-links { display: flex; align-items: center; gap: 4px; }
         .nav-links a {
             color: rgba(255,255,255,0.85);
             text-decoration: none;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 500;
-            padding: 8px 14px;
+            padding: 7px 10px;
             border-radius: 8px;
             transition: all 0.2s;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
+            white-space: nowrap;
         }
         .nav-links a:hover, .nav-links a.active {
             background: rgba(255,255,255,0.16);
@@ -75,15 +77,16 @@
         .nav-right a {
             color: #fde68a;
             text-decoration: none;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 500;
-            padding: 8px 14px;
+            padding: 7px 12px;
             border-radius: 8px;
             border: 1px solid rgba(253,230,138,0.35);
             transition: all 0.2s;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
+            white-space: nowrap;
         }
         .nav-right a:hover { background: rgba(253,230,138,0.15); }
 
@@ -123,15 +126,7 @@
         .btn-blue { background: var(--accent); color: #fff; }
         .btn-blue:hover { background: #1d4ed8; }
 
-        @media (max-width: 768px) {
-            .navbar { padding: 0 14px; }
-            .nav-links { display: none; }
-        }
-        /* Variantes de botones para acciones */
-        .btn-success {
-            background: var(--success);
-            color: #fff;
-        }
+        .btn-success { background: var(--success); color: #fff; }
         .btn-success:hover { background: #15803d; color: #fff; }
 
         .btn-outline-blue {
@@ -145,6 +140,11 @@
             color: #1d4ed8;
         }
         .btn-sm { padding: 7px 12px; font-size: 12.5px; }
+
+        @media (max-width: 900px) {
+            .navbar { padding: 0 14px; }
+            .nav-links { display: none; }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
@@ -161,19 +161,19 @@
                 <i class="fa-solid fa-gauge-high"></i> Dashboard
             </a>
             <a href="{% url 'panel_ingeniero:calibraciones_lista' %}"
-               class="{% if 'calibracion' in request.resolver_match.url_name %}active{% endif %}">
+               class="{% if 'calibracion' in request.resolver_match.url_name|default:'' %}active{% endif %}">
                 <i class="fa-solid fa-sliders"></i> Calibraciones
             </a>
             <a href="{% url 'panel_ingeniero:ordenes_lista' %}"
-               class="{% if 'orden' in request.resolver_match.url_name %}active{% endif %}">
+               class="{% if 'orden' in request.resolver_match.url_name|default:'' %}active{% endif %}">
                 <i class="fa-solid fa-wave-square"></i> Órdenes
             </a>
             <a href="{% url 'panel_ingeniero:diagnosticos_lista' %}"
-               class="{% if 'diagnostico' in request.resolver_match.url_name %}active{% endif %}">
+               class="{% if 'diagnostico' in request.resolver_match.url_name|default:'' %}active{% endif %}">
                 <i class="fa-solid fa-chart-line"></i> Diagnósticos
             </a>
             <a href="{% url 'panel_ingeniero:informes_lista' %}"
-               class="{% if 'informe' in request.resolver_match.url_name %}active{% endif %}">
+               class="{% if 'informe' in request.resolver_match.url_name|default:'' %}active{% endif %}">
                 <i class="fa-solid fa-file-lines"></i> Informes
             </a>
             <a href="{% url 'panel_ingeniero:reportes_bi' %}"
