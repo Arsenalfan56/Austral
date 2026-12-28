@@ -129,22 +129,22 @@
         }
         /* Variantes de botones para acciones */
         .btn-success {
-        background: var(--success);
-        color: #fff;
+            background: var(--success);
+            color: #fff;
         }
-    .btn-success:hover { background: #15803d; color: #fff; }
+        .btn-success:hover { background: #15803d; color: #fff; }
 
-    .btn-outline-blue {
-    background: #fff;
-    color: var(--accent);
-    border-color: #bfdbfe;
-    }
-.btn-outline-blue:hover {
-    background: #eff6ff;
-    border-color: var(--accent);
-    color: #1d4ed8;
-}
-.btn-sm { padding: 7px 12px; font-size: 12.5px; }
+        .btn-outline-blue {
+            background: #fff;
+            color: var(--accent);
+            border-color: #bfdbfe;
+        }
+        .btn-outline-blue:hover {
+            background: #eff6ff;
+            border-color: var(--accent);
+            color: #1d4ed8;
+        }
+        .btn-sm { padding: 7px 12px; font-size: 12.5px; }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
@@ -159,6 +159,22 @@
             <a href="{% url 'panel_ingeniero:dashboard' %}"
                class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
                 <i class="fa-solid fa-gauge-high"></i> Dashboard
+            </a>
+            <a href="{% url 'panel_ingeniero:calibraciones_lista' %}"
+               class="{% if 'calibracion' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fa-solid fa-sliders"></i> Calibraciones
+            </a>
+            <a href="{% url 'panel_ingeniero:ordenes_lista' %}"
+               class="{% if 'orden' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fa-solid fa-wave-square"></i> Órdenes
+            </a>
+            <a href="{% url 'panel_ingeniero:diagnosticos_lista' %}"
+               class="{% if 'diagnostico' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fa-solid fa-chart-line"></i> Diagnósticos
+            </a>
+            <a href="{% url 'panel_ingeniero:informes_lista' %}"
+               class="{% if 'informe' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fa-solid fa-file-lines"></i> Informes
             </a>
             <a href="{% url 'panel_ingeniero:reportes_bi' %}"
                class="{% if request.resolver_match.url_name == 'reportes_bi' %}active{% endif %}">
